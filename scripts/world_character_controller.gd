@@ -1,0 +1,208 @@
+extends CharacterBody3D
+## Movement and spring-arm camera from Prism Route's world_character_controller.gd.
+
+signal respawned
+signal landed(impact_speed: float)
+signal braked(travel: Vector2)
+
+const SURFACE_MOTION := preload("res://scripts/surface_motion.gd")
+const LOCOMOTION := preload("res://scripts/characters/lumine_locomotion.gd")
+const MAX_WADING_SLOWDOWN := 0.14
+const WADING_RESPONSE_SECONDS := 0.16
+const DEFAULT_CAMERA_PITCH := -0.16
+
+@export var walking_speed := 1.6
+@export var running_speed := 4.2
+@export var jump_speed := 7.0
+@export var gravity_strength := 22.0
+@export var surface_step_height := 0.18
+@export var camera_min_distance := 0.45
+@export var camera_max_distance := 10.0
+@export var camera_min_pitch := -1.35
+@export var camera_max_pitch := 1.25
+@export var camera_pivot_height := 0.96
+@export_range(0.01, 0.2, 0.005, "suffix:s") var camera_rotation_response_seconds := 0.07
+
+@onready var visual: Node3D = $Visual
+@onready var actor: LOCOMOTION = $Visual/Locomotion
+@onready var camera_pivot: Node3D = $CameraPivot
+@onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
+@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
+
+var respawn_transform := Transform3D.IDENTITY
+var automation_enabled := false
+var test_move := Vector2.ZERO
+var test_running := false
+var test_jump := false
+var dragging_camera := false
+var jump_requested := false
+var jump_time := 1.0
+var landing_time := 0.0
+var greeting := false
+var water_surface: Callable
+var _wading_speed_scale := 1.0
+var _camera_target_pitch := DEFAULT_CAMERA_PITCH
+var _camera_yaw_remaining := 0.0
+var _camera_angular_velocity := Vector2.ZERO
+
+
+func _ready() -> void:
+	floor_snap_length = 0.45
+	floor_max_angle = deg_to_rad(48)
+	_camera_target_pitch = camera_pivot.rotation.x
+	spring_arm.add_excluded_object(get_rid())
+	actor.animation_player.animation_finished.connect(_on_animation_finished)
+
+
+func _process(delta: float) -> void:
+	var view := camera_pivot.rotation
+	var error := Vector2(_camera_target_pitch - view.x, _camera_yaw_remaining)
+	if error.is_zero_approx() and _camera_angular_velocity.is_zero_approx():
+		return
+
+	# Advance the critically damped spring while carrying velocity between mouse events.
+	var response := maxf(camera_rotation_response_seconds, 0.001)
+	var decay := exp(-delta / response)
+	var spring := error / response - _camera_angular_velocity
+	var remaining := (error + spring * delta) * decay
+	_camera_angular_velocity = (_camera_angular_velocity + spring * (delta / response)) * decay
+	var step := error - remaining
+	_camera_yaw_remaining = remaining.y
+	view.y = wrapf(view.y + step.y, -PI, PI)
+	var pitch := view.x + step.x
+	var clamped_pitch := clampf(pitch, camera_min_pitch, camera_max_pitch)
+	if clamped_pitch != pitch:
+		_camera_angular_velocity.x = 0.0
+	view.x = clamped_pitch
+	camera_pivot.rotation = view
+
+
+func _physics_process(delta: float) -> void:
+	var movement := test_move if automation_enabled else Vector2(
+		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	var running := test_running if automation_enabled else Input.is_physical_key_pressed(KEY_SHIFT)
+	if automation_enabled and test_jump:
+		jump_requested = true
+		test_jump = false
+	var was_grounded := is_on_floor()
+	var jumped := false
+	if jump_requested and was_grounded:
+		velocity.y = jump_speed
+		jump_time = 0.0
+		landing_time = 0.0
+		greeting = false
+		jumped = true
+	elif was_grounded:
+		actor.check_foot_contacts()
+		velocity.y = -0.5
+	else:
+		velocity.y -= gravity_strength * delta
+	jump_requested = false
+	jump_time += delta
+	landing_time = maxf(0.0, landing_time - delta)
+	var direction := camera_pivot.global_basis * Vector3(movement.x, 0.0, movement.y)
+	direction.y = 0.0
+	direction = direction.normalized() * minf(movement.length(), 1.0)
+	_update_wading_speed(delta, was_grounded and not jumped)
+	var desired := direction * (running_speed if running else walking_speed) * _wading_speed_scale
+	var acceleration := 12.0 if was_grounded else 6.0
+	var previous_travel := Vector2(velocity.x, velocity.z)
+	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
+	velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
+	if direction.length_squared() > 0.001:
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), minf(delta * 12.0, 1.0))
+		greeting = false
+	var impact_speed := -velocity.y
+	SURFACE_MOTION.move(self, delta, surface_step_height)
+	if not was_grounded and is_on_floor():
+		landing_time = 0.22
+		if impact_speed > 2.0:
+			landed.emit(impact_speed)
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var brake_speed := running_speed * 0.65
+	if (was_grounded and is_on_floor() and direction.is_zero_approx() and speed < brake_speed
+			and previous_travel.length_squared() >= brake_speed * brake_speed):
+		braked.emit(previous_travel)
+	if jumped or not is_on_floor():
+		actor.set_state(&"jump_start" if jump_time < 0.14 else &"jump_air")
+	elif landing_time > 0.0:
+		actor.set_state(&"jump_land")
+	elif speed > 0.12:
+		actor.set_state(&"run" if running else &"walk")
+	elif greeting:
+		actor.set_state(&"greet")
+	else:
+		actor.set_state(&"idle")
+	if actor.state in [&"walk", &"run"]:
+		actor.animation_player.speed_scale = clampf(speed / (running_speed if actor.state == &"run" else walking_speed), 0.6, 1.35)
+	else:
+		actor.animation_player.speed_scale = 1.0
+	if global_position.y < -25.0:
+		reset_to_respawn()
+
+
+func _update_wading_speed(delta: float, grounded: bool) -> void:
+	var target_scale := 1.0
+	if grounded and water_surface.is_valid():
+		var water_level: float = water_surface.call(global_position)
+		var depth := water_level - global_position.y
+		target_scale -= MAX_WADING_SLOWDOWN * smoothstep(0.04, 0.85, depth)
+	_wading_speed_scale = lerpf(_wading_speed_scale, target_scale, 1.0 - exp(-delta / WADING_RESPONSE_SECONDS))
+
+
+func _on_animation_finished(animation: StringName) -> void:
+	if animation == &"greet":
+		greeting = false
+
+
+func set_spawn(point: Vector3, heading: float) -> void:
+	global_position = point
+	rotation = Vector3.ZERO
+	visual.rotation = Vector3(0.0, heading + PI, 0.0)
+	camera_pivot.position = Vector3(0.0, camera_pivot_height, 0.0)
+	_camera_target_pitch = DEFAULT_CAMERA_PITCH
+	_camera_yaw_remaining = 0.0
+	_camera_angular_velocity = Vector2.ZERO
+	camera_pivot.rotation = Vector3(DEFAULT_CAMERA_PITCH, heading, 0.0)
+	velocity = Vector3.ZERO
+	_wading_speed_scale = 1.0
+	respawn_transform = Transform3D(Basis(Vector3.UP, heading), point)
+	jump_time = 1.0
+	landing_time = 0.0
+	jump_requested = false
+	greeting = false
+	actor.set_state(&"idle")
+	_reset_springs.call_deferred()
+
+
+func reset_to_respawn() -> void:
+	set_spawn(respawn_transform.origin, respawn_transform.basis.get_euler().y)
+	respawned.emit()
+
+
+func _reset_springs() -> void:
+	var controller := actor.character.find_child("VRMSpringBoneController", true, false) as VRMSpringBoneController
+	var simulation := actor.skeleton.get_node_or_null("VRMSpringBoneSimulation")
+	if controller and simulation:
+		simulation.setup(controller.spring_bones, controller.collider_groups)
+		simulation.active = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode if event.physical_keycode != 0 else event.keycode:
+			KEY_SPACE: jump_requested = true
+			KEY_R: reset_to_respawn()
+			KEY_G: greeting = is_on_floor()
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			dragging_camera = event.pressed
+		elif event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
+			_camera_target_pitch = DEFAULT_CAMERA_PITCH
+			spring_arm.spring_length = 4.0
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			spring_arm.spring_length = clampf(spring_arm.spring_length + (0.25 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -0.25), camera_min_distance, camera_max_distance)
+	if event is InputEventMouseMotion and dragging_camera:
+		_camera_yaw_remaining -= event.relative.x * 0.004
+		_camera_target_pitch = clampf(_camera_target_pitch - event.relative.y * 0.003, camera_min_pitch, camera_max_pitch)

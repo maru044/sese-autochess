@@ -1,0 +1,315 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/clover_island/l1_west_garden.glb" id="1_joinery"]
+[ext_resource type="Script" path="res://scripts/l1_west_garden_lighting.gd" id="2_finishes"]
+
+[node name="WestEntryGarden" type="Node3D"]
+script = ExtResource("2_finishes")
+daylight_receiver_layer = 15
+
+[node name="Joinery" parent="." instance=ExtResource("1_joinery")]
+
+[node name="Daylight" type="Node3D" parent="."]
+
+[node name="West_Glass_Soft_Daylight" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0.0969101, 0.3826366, -0.9188023, 0, 0.9231474, 0.3844461, 0.9952931, -0.0372567, 0.0894623, 0.8700008, 6.2399998, 15.3100004)
+light_color = Color(1, 0.972, 0.929, 1)
+light_energy = 2.38
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 5.75
+area_attenuation = 0.95
+area_size = Vector2(3.2, 1.54)
+
+[node name="Main_Entry_Soft_Daylight" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(-0.9210607, 0.2059329, -0.330513, 0, 0.8487335, 0.5288208, 0.3894191, 0.4870761, -0.781735, 5.2200007, 6.3099999, 5.9200006)
+light_color = Color(1, 0.968, 0.925, 1)
+light_energy = 2.85
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 5.8
+area_attenuation = 0.95
+area_size = Vector2(3.35, 1.7)
+
+[node name="Middle_Plant_Fill" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0.0048073, -0.6214628, 0.7834289, 0, 0.7834379, 0.62147, -0.9999884, -0.0029876, 0.0037662, 5.420001, 6.5799999, 11.29)
+light_color = Color(1, 0.948, 0.86, 1)
+light_energy = 2.65
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 4.65
+area_attenuation = 0.95
+area_size = Vector2(3.8, 1.58)
+
+[node name="West_Garden_Leaf_Rim" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0.567958, 0.2560207, -0.7822258, 0, 0.9503901, 0.3110605, 0.8230576, -0.1766693, 0.5397817, 1.8500009, 6.1199999, 13.1100006)
+light_color = Color(1, 0.923, 0.778, 1)
+light_energy = 2.05
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 4.1
+area_attenuation = 0.95
+area_size = Vector2(2.27, 1.25)
+
+[node name="South_Plant_Fill" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(-0.822192, -0.4365813, 0.3652357, 0, 0.6416534, 0.7669948, -0.5692102, 0.630617, -0.5275623, 4.2700009, 6.8299999, 17.3600006)
+light_color = Color(1, 0.953, 0.86, 1)
+light_energy = 2.4
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 4.1
+area_attenuation = 0.95
+area_size = Vector2(2.55, 1.12)
+
+[node name="Teak_Warm_Reflected_Fill" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0.7828232, 0.2645373, 0.5632121, 0, 0.9051303, -0.4251343, -0.6222442, 0.332805, 0.708557, 6.170001, 4.1799998, 14.0600004)
+light_color = Color(1, 0.922, 0.808, 1)
+light_energy = 1.16
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.65
+area_attenuation = 0.95
+area_size = Vector2(3.4, 1.01)
+
+[node name="Main_Foyer_Reflected_Fill" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0.4688896, 0.5806301, 0.6655909, 0, 0.7535644, -0.6573741, -0.8832568, 0.3082359, 0.3533385, 8.2700005, 4.1999998, 8.1100006)
+light_color = Color(1, 0.95, 0.865, 1)
+light_energy = 0.96
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.4
+area_attenuation = 0.95
+area_size = Vector2(2.46, 1.03)
+
+[node name="WarmLighting" type="Node3D" parent="."]
+
+[node name="Middle_Cove_Wash" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.0149241, 0.4524392, 0.8916704, 0, 0.8917697, -0.4524896, -0.9998886, 0.006753, 0.0133088, 4.0800009, 7.1399999, 11.5200005)
+light_color = Color(1, 0.854, 0.702, 1)
+light_energy = 2.22
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.75
+area_attenuation = 0.95
+area_size = Vector2(4.41, 0.68)
+
+[node name="Main_Cove_Wash" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.4594232, 0.4102029, 0.7878222, 0, 0.88697, -0.4618271, -0.8882175, 0.2121741, 0.4074946, 6.710001, 7.1399999, 7.3800006)
+light_color = Color(1, 0.867, 0.72, 1)
+light_energy = 1.81
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.6
+area_attenuation = 0.95
+area_size = Vector2(3.57, 0.62)
+
+[node name="Bench_Underseat_Wash" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0, 0.4036392, -0.9149182, 0, 0.9149182, 0.4036392, 1, 0, 0, 5.4100008, 4.1999998, 12.1700001)
+light_color = Color(1, 0.859, 0.718, 1)
+light_energy = 1.03
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.2
+area_attenuation = 0.95
+area_size = Vector2(2.16, 0.17)
+
+[node name="North_Planter_Underlight" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.5734623, -0.2970905, 0.7634646, 0, 0.9319273, 0.3626452, -0.8192319, 0.2079634, -0.5344252, 8.4100008, 4.1399999, 6.9800005)
+light_color = Color(1, 0.86, 0.696, 1)
+light_energy = 0.65
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.86
+area_attenuation = 0.95
+area_size = Vector2(0.78, 0.15)
+
+[node name="Inner_Arc_Indirect_01" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.7313535, -0.3614584, -0.5783336, 0, 0.8479984, -0.5299988, 0.6819985, -0.3876165, -0.6201866, 9.2712145, 7.2800002, 8.8566294)
+light_color = Color(1, 0.863, 0.701, 1)
+light_energy = 0.99
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.98
+area_attenuation = 0.95
+area_size = Vector2(2.65, 0.42)
+
+[node name="Inner_Arc_Indirect_02" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.4848099, -0.4635475, -0.7416759, 0, 0.8479983, -0.529999, 0.8746195, -0.2569488, -0.411118, 7.6531954, 7.2800002, 10.9275999)
+light_color = Color(1, 0.863, 0.701, 1)
+light_energy = 0.99
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.98
+area_attenuation = 0.95
+area_size = Vector2(2.65, 0.42)
+
+[node name="Inner_Arc_Indirect_03" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.1736476, -0.5219474, -0.8351152, 0, 0.8479981, -0.5299993, 0.9848079, -0.0920331, -0.1472528, 6.7276158, 7.2800002, 13.5413561)
+light_color = Color(1, 0.863, 0.701, 1)
+light_energy = 0.99
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.98
+area_attenuation = 0.95
+area_size = Vector2(2.65, 0.42)
+
+[node name="Inner_Arc_Indirect_04" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.1736499, -0.5219471, -0.8351149, 0, 0.8479982, -0.5299991, 0.9848075, 0.0920343, 0.1472548, 6.7276158, 7.2800002, 16.4586449)
+light_color = Color(1, 0.863, 0.701, 1)
+light_energy = 0.99
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.98
+area_attenuation = 0.95
+area_size = Vector2(2.65, 0.42)
+
+[node name="West_Entry_Cove_Reflected_Wash" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.4472136, -0.4824666, -0.7531441, 0, 0.8420407, -0.539414, 0.8944272, 0.2412333, 0.376572, 1.72, 6.91, 14.85)
+light_color = Color(1, 0.897, 0.749, 1)
+light_energy = 1.1
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.45
+area_attenuation = 0.95
+area_size = Vector2(2.66, 0.61)
+
+[node name="Main_Foyer_Limestone_Soft_Wash" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.5122783, 0.6354466, -0.5777357, 0, 0.6727091, 0.7399071, 0.8588195, 0.3790383, -0.3446143, 7.39, 6.86, 7.64)
+light_color = Color(1, 0.933, 0.831, 1)
+light_energy = 0.92
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.02
+area_attenuation = 0.95
+area_size = Vector2(2.18, 0.92)
+
+[node name="West_Entry_Canopy_Soft_Fill" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.5841427, -0.4402441, 0.6818815, 0, 0.8401167, 0.5424057, -0.811651, 0.3168424, -0.490748, 3.87, 6.18, 15.42)
+light_color = Color(1, 0.952, 0.87, 1)
+light_energy = 1.6
+light_cull_mask = 8192
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.51
+area_attenuation = 0.95
+area_size = Vector2(2.36, 1.27)
+
+[node name="Bench_Linen_Reflected_Soft_Fill" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.453762, -0.6196792, 0.6403887, 0, 0.7186312, 0.6953914, -0.8911229, -0.3155422, 0.3260875, 5.95, 6.51, 12.83)
+light_color = Color(1, 0.945, 0.849, 1)
+light_energy = 0.71
+light_cull_mask = 16384
+light_specular = 0.08
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.38
+area_attenuation = 0.95
+area_size = Vector2(2.78, 1.21)
+
+[node name="PlantUplights" type="Node3D" parent="."]
+
+[node name="West_Entry_Traveler_Uplight" type="SpotLight3D" parent="PlantUplights"]
+transform = Transform3D(-0.9125093, -0.3994693, -0.0880398, 0, 0.2152267, -0.9765641, 0.4090559, -0.8911239, -0.1963964, 1.69, 4.308, 16.1)
+light_color = Color(1, 0.896, 0.733, 1)
+light_energy = 2.1
+light_cull_mask = 8192
+light_specular = 0.045
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+spot_range = 2.24
+spot_attenuation = 1.05
+spot_angle = 37.0
+spot_angle_attenuation = 1.14
+
+[node name="Middle_West_Palm_Uplight" type="SpotLight3D" parent="PlantUplights"]
+transform = Transform3D(0.8357055, -0.5334655, -0.1304259, 0, 0.237493, -0.9713893, 0.5491779, 0.8117953, 0.1984742, 2.39, 4.477, 13.11)
+light_color = Color(1, 0.904, 0.762, 1)
+light_energy = 2.55
+light_cull_mask = 8192
+light_specular = 0.045
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+spot_range = 2.48
+spot_attenuation = 1.05
+spot_angle = 36.0
+spot_angle_attenuation = 1.14
+
+[node name="Middle_Monstera_Uplight" type="SpotLight3D" parent="PlantUplights"]
+transform = Transform3D(0.8320503, 0.4872652, 0.2650752, 0, 0.4778712, -0.8784299, -0.5547002, 0.7308979, 0.3976129, 3.51, 4.477, 12.51)
+light_color = Color(1, 0.922, 0.803, 1)
+light_energy = 1.58
+light_cull_mask = 8192
+light_specular = 0.045
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+spot_range = 1.93
+spot_attenuation = 1.05
+spot_angle = 40.0
+spot_angle_attenuation = 1.14
+
+[node name="Middle_Traveler_Uplight" type="SpotLight3D" parent="PlantUplights"]
+transform = Transform3D(0.7844156, 0.5922657, 0.1841563, 0, 0.2969134, -0.9549044, -0.6202356, 0.7490419, 0.2329035, 4.36, 4.477, 10.3)
+light_color = Color(1, 0.91, 0.762, 1)
+light_energy = 2.42
+light_cull_mask = 8192
+light_specular = 0.045
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+spot_range = 2.49
+spot_attenuation = 1.05
+spot_angle = 38.0
+spot_angle_attenuation = 1.14
+
+[node name="Main_Foyer_Traveler_Uplight" type="SpotLight3D" parent="PlantUplights"]
+transform = Transform3D(0.7863183, -0.5799762, -0.212911, 0, 0.3446157, -0.9387439, 0.6178216, 0.7381515, 0.2709776, 8.17, 4.335, 6.73)
+light_color = Color(1, 0.922, 0.795, 1)
+light_energy = 1.86
+light_cull_mask = 8192
+light_specular = 0.045
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+spot_range = 2.16
+spot_attenuation = 1.05
+spot_angle = 36.0
+spot_angle_attenuation = 1.14
+
+[node name="Ocean_Seat_Palm_Uplight" type="SpotLight3D" parent="PlantUplights"]
+transform = Transform3D(-0.7848828, 0.5905245, 0.1877227, 0, 0.3029524, -0.9530057, -0.6196443, -0.7479977, -0.2377821, 3.31, 4.437, 18.52)
+light_color = Color(1, 0.898, 0.739, 1)
+light_energy = 2.03
+light_cull_mask = 8192
+light_specular = 0.045
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+spot_range = 2.26
+spot_attenuation = 1.05
+spot_angle = 39.0
+spot_angle_attenuation = 1.14

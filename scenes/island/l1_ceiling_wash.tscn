@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[node name="L1CeilingWash" type="Node3D"]
+
+[node name="EntryGarden" type="Node3D" parent="."]
+
+[node name="MainEntry" type="AreaLight3D" parent="EntryGarden"]
+transform = Transform3D(0.3254877, -0.8588727, -0.3954686, -0.291968, 0.306513, -0.9059826, 0.89934, 0.4103503, -0.1509971, 5.58, 6.18, 8.95)
+light_color = Color(1, 0.908, 0.764, 1)
+light_energy = 2.48
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.93
+area_attenuation = 0.9
+area_size = Vector2(4.4, 2.15)
+
+[node name="CentralGrove" type="AreaLight3D" parent="EntryGarden"]
+transform = Transform3D(0.0026525, -0.9284767, -0.3713812, 0.0066311, 0.3713907, -0.928453, 0.9999745, 0, 0.0071419, 3.8, 6.14, 12.18)
+light_color = Color(1, 0.915, 0.779, 1)
+light_energy = 2.554
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.03
+area_attenuation = 0.9
+area_size = Vector2(4.7, 2.18)
+
+[node name="WestEntry" type="AreaLight3D" parent="EntryGarden"]
+transform = Transform3D(-0.0798875, -0.9310114, -0.35614, 0.1850704, 0.3372167, -0.9230568, 0.9794728, -0.1396517, 0.1453633, 3.28, 6.17, 15.54)
+light_color = Color(1, 0.914, 0.778, 1)
+light_energy = 2.455
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.92
+area_attenuation = 0.9
+area_size = Vector2(4.05, 2.16)
+
+[node name="SeaSideLounge" type="AreaLight3D" parent="EntryGarden"]
+transform = Transform3D(0.3576367, -0.9131045, -0.1957961, -0.0170612, 0.2032394, -0.9789804, 0.9337049, 0.3534598, 0.0571072, 4.7, 6.24, 18.58)
+light_color = Color(1, 0.921, 0.797, 1)
+light_energy = 2.009
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.78
+area_attenuation = 0.9
+area_size = Vector2(3.54, 1.89)
+
+[node name="PublicLounge" type="Node3D" parent="."]
+
+[node name="West" type="AreaLight3D" parent="PublicLounge"]
+transform = Transform3D(0.9163636, 0.3091737, -0.2543412, -0.3146125, 0.1632437, -0.9350778, -0.2475819, 0.9368901, 0.2468605, 10.97, 6.19, 4.88)
+light_color = Color(1, 0.914, 0.78, 1)
+light_energy = 1.349
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.89
+area_attenuation = 0.9
+area_size = Vector2(4.12, 2.08)
+
+[node name="Center" type="AreaLight3D" parent="PublicLounge"]
+transform = Transform3D(0.9997232, 0, -0.0235274, -0.0234397, -0.0862911, -0.9959942, -0.0020302, 0.99627, -0.0862672, 14.87, 6.17, 3.97)
+light_color = Color(1, 0.922, 0.795, 1)
+light_energy = 1.413
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.0
+area_attenuation = 0.9
+area_size = Vector2(4.7, 2.04)
+
+[node name="East" type="AreaLight3D" parent="PublicLounge"]
+transform = Transform3D(0.9435635, -0.3119784, 0.1111636, 0.1472051, 0.0943864, -0.9845922, 0.2966792, 0.9453892, 0.1349844, 18.43, 6.2, 4.82)
+light_color = Color(1, 0.917, 0.786, 1)
+light_energy = 1.299
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.8
+area_attenuation = 0.9
+area_size = Vector2(3.85, 1.92)
+
+[node name="OpenConnector" type="Node3D" parent="."]
+
+[node name="LoungeSide" type="AreaLight3D" parent="OpenConnector"]
+transform = Transform3D(0.6527155, -0.7260307, -0.21643, 0.0119063, 0.2954724, -0.9552771, 0.7575095, 0.6209473, 0.2015038, 21.64, 6.16, 6.87)
+light_color = Color(1, 0.925, 0.806, 1)
+light_energy = 2.342
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.62
+area_attenuation = 0.9
+area_size = Vector2(3.33, 1.95)
+
+[node name="ShopSide" type="AreaLight3D" parent="OpenConnector"]
+transform = Transform3D(0.5867162, -0.7668252, 0.2602752, 0.3198553, -0.0758278, -0.9444272, 0.7439466, 0.6373612, 0.2007837, 23.74, 6.17, 8.85)
+light_color = Color(1, 0.926, 0.81, 1)
+light_energy = 2.342
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.62
+area_attenuation = 0.9
+area_size = Vector2(3.38, 1.96)
+
+[node name="SummoningShop" type="Node3D" parent="."]
+
+[node name="North" type="AreaLight3D" parent="SummoningShop"]
+transform = Transform3D(-0.3222612, -0.9433422, -0.0790767, -0.0044758, 0.0850505, -0.9963666, 0.9466402, -0.3207364, -0.0316307, 25.72, 6.18, 11.31)
+light_color = Color(1, 0.932, 0.818, 1)
+light_energy = 2.292
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.93
+area_attenuation = 0.9
+area_size = Vector2(4.17, 2.05)
+
+[node name="Center" type="AreaLight3D" parent="SummoningShop"]
+transform = Transform3D(0.0031055, -0.9911596, 0.1326386, -0.0231999, -0.1326749, -0.9908881, 0.999726, 0, -0.0234068, 26.49, 6.17, 14.89)
+light_color = Color(1, 0.925, 0.804, 1)
+light_energy = 2.508
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.03
+area_attenuation = 0.9
+area_size = Vector2(4.66, 2.08)
+
+[node name="South" type="AreaLight3D" parent="SummoningShop"]
+transform = Transform3D(0.3230721, 0.9447239, -0.0558679, 0.0197547, -0.0657528, -0.9976404, -0.9461682, 0.3212061, -0.0399056, 25.67, 6.19, 18.46)
+light_color = Color(1, 0.931, 0.817, 1)
+light_energy = 2.292
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.91
+area_attenuation = 0.9
+area_size = Vector2(4.05, 2.04)
+
+[node name="PanoramicDining" type="Node3D" parent="."]
+
+[node name="West" type="AreaLight3D" parent="PanoramicDining"]
+transform = Transform3D(0.9423572, -0.3300698, -0.054926, -0.0725177, -0.0412123, -0.9965153, 0.3266559, 0.9430565, -0.0627726, 11.21, 6.17, 25.57)
+light_color = Color(1, 0.911, 0.772, 1)
+light_energy = 1.911
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.93
+area_attenuation = 0.9
+area_size = Vector2(4.13, 2.1)
+
+[node name="Center" type="AreaLight3D" parent="PanoramicDining"]
+transform = Transform3D(0.9999685, 0, -0.007934, -0.0079318, -0.0238028, -0.9996852, -0.0001889, 0.9997167, -0.023802, 14.94, 6.18, 26.24)
+light_color = Color(1, 0.912, 0.775, 1)
+light_energy = 2.02
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.0
+area_attenuation = 0.9
+area_size = Vector2(4.69, 2.05)
+
+[node name="East" type="AreaLight3D" parent="PanoramicDining"]
+transform = Transform3D(0.9405844, 0.3387113, 0.02399, 0.0279885, -0.0069248, -0.9995843, -0.3384044, 0.9408649, -0.0159933, 18.81, 6.19, 25.61)
+light_color = Color(1, 0.913, 0.78, 1)
+light_energy = 1.911
+light_cull_mask = 4096
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.94
+area_attenuation = 0.9
+area_size = Vector2(4.15, 2.08)

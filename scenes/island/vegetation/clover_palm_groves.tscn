@@ -1,0 +1,391 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/island/vegetation/palm_graceful.tscn" id="1_graceful"]
+[ext_resource type="PackedScene" path="res://scenes/island/vegetation/palm_leaning.tscn" id="2_leaning"]
+[ext_resource type="PackedScene" path="res://scenes/island/vegetation/palm_young.tscn" id="3_young"]
+[ext_resource type="PackedScene" path="res://assets/vegetation/models/palm_cluster_fern.glb" id="4_fern"]
+[ext_resource type="PackedScene" path="res://assets/vegetation/models/palm_cluster_broadleaf.glb" id="5_broadleaf"]
+
+[node name="Palms" type="Node3D"]
+
+[node name="WestPoint" type="Node3D" parent="."]
+position = Vector3(30.2411, 0, 62.2678)
+
+[node name="Palm_01" parent="WestPoint" instance=ExtResource("1_graceful")]
+position = Vector3(-1.2311, 2.2497, -0.1178)
+rotation = Vector3(0, 2.56563, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Palm_02" parent="WestPoint" instance=ExtResource("2_leaning")]
+position = Vector3(0.3689, 2.3048, -0.5978)
+rotation = Vector3(0, 5.21853, 0)
+scale = Vector3(0.99, 0.99, 0.99)
+
+[node name="Palm_03" parent="WestPoint" instance=ExtResource("3_young")]
+position = Vector3(1.0389, 1.5985, 0.7322)
+rotation = Vector3(0, 4.43314, 0)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Fern_01" parent="WestPoint" instance=ExtResource("4_fern")]
+position = Vector3(-1.7511, 1.9936, 0.6622)
+rotation = Vector3(0, 0.94248, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="Broadleaf_02" parent="WestPoint" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.9611, 2.2929, -0.5178)
+rotation = Vector3(0, 1.309, 0)
+scale = Vector3(1.32, 1.32, 1.32)
+
+[node name="Fern_03" parent="WestPoint" instance=ExtResource("4_fern")]
+position = Vector3(-0.0111, 2.1327, -0.0078)
+rotation = Vector3(0, 2.89725, 0)
+scale = Vector3(1.16, 1.5776, 1.16)
+
+[node name="Broadleaf_04" parent="WestPoint" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.8289, 2.5281, -1.6778)
+rotation = Vector3(0, 4.32842, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Fern_05" parent="WestPoint" instance=ExtResource("4_fern")]
+position = Vector3(1.3389, 1.5881, 0.3122)
+rotation = Vector3(0, 0.50615, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="Broadleaf_06" parent="WestPoint" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.3789, 1.6088, 1.2122)
+rotation = Vector3(0, 2.63545, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="WestSlope" type="Node3D" parent="."]
+position = Vector3(34.8429, 0, 51.3571)
+
+[node name="Palm_01" parent="WestSlope" instance=ExtResource("2_leaning")]
+position = Vector3(-1.2929, 1.5478, -0.9471)
+rotation = Vector3(0, 2.6529, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Palm_02" parent="WestSlope" instance=ExtResource("1_graceful")]
+position = Vector3(0.5371, 2.5311, 0.1229)
+rotation = Vector3(0, 5.44543, 0)
+scale = Vector3(0.93, 0.93, 0.93)
+
+[node name="Fern_01" parent="WestSlope" instance=ExtResource("4_fern")]
+position = Vector3(-1.7129, 1.4242, -0.4371)
+rotation = Vector3(0, 3.50811, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Broadleaf_02" parent="WestSlope" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.4429, 1.9185, -0.7371)
+rotation = Vector3(0, 0.36652, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Fern_03" parent="WestSlope" instance=ExtResource("4_fern")]
+position = Vector3(0.3171, 2.3606, -0.0371)
+rotation = Vector3(0, 5.044, 0)
+scale = Vector3(1.09, 1.4824, 1.09)
+
+[node name="Fern_04" parent="WestSlope" instance=ExtResource("4_fern")]
+position = Vector3(1.1171, 3.0407, 1.4829)
+rotation = Vector3(0, 2.35619, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="Broadleaf_05" parent="WestSlope" instance=ExtResource("5_broadleaf")]
+position = Vector3(1.4771, 3.0357, 0.5529)
+rotation = Vector3(0, 5.84685, 0)
+scale = Vector3(1.19, 1.19, 1.19)
+
+[node name="NorthBeach" type="Node3D" parent="."]
+position = Vector3(35.3343, 0, 34.3214)
+
+[node name="Palm_01" parent="NorthBeach" instance=ExtResource("1_graceful")]
+position = Vector3(-1.1243, 1.5062, -0.3714)
+rotation = Vector3(0, 3.10669, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Palm_02" parent="NorthBeach" instance=ExtResource("3_young")]
+position = Vector3(1.1757, 1.8051, 0.3286)
+rotation = Vector3(0, 0.15708, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="Fern_01" parent="NorthBeach" instance=ExtResource("4_fern")]
+position = Vector3(-1.6843, 1.5179, -0.2014)
+rotation = Vector3(0, 5.32325, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Broadleaf_02" parent="NorthBeach" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.5043, 1.3908, -0.7214)
+rotation = Vector3(0, 0.90757, 0)
+scale = Vector3(1.31, 1.31, 1.31)
+
+[node name="Fern_03" parent="NorthBeach" instance=ExtResource("4_fern")]
+position = Vector3(0.2057, 1.8635, 0.4686)
+rotation = Vector3(0, 2.89725, 0)
+scale = Vector3(1.04, 1.4144, 1.04)
+
+[node name="Broadleaf_04" parent="NorthBeach" instance=ExtResource("5_broadleaf")]
+position = Vector3(1.3657, 2.1316, 0.8786)
+rotation = Vector3(0, 3.59538, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Fern_05" parent="NorthBeach" instance=ExtResource("4_fern")]
+position = Vector3(0.5657, 1.5252, -0.3814)
+rotation = Vector3(0, 0.33161, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="BeachRise" type="Node3D" parent="."]
+position = Vector3(46.3586, 0, 31.4543)
+
+[node name="Palm_01" parent="BeachRise" instance=ExtResource("1_graceful")]
+position = Vector3(-0.9586, 1.9788, 0.3057)
+rotation = Vector3(0, 2.89725, 0)
+scale = Vector3(0.99, 0.99, 0.99)
+
+[node name="Palm_02" parent="BeachRise" instance=ExtResource("2_leaning")]
+position = Vector3(1.0514, 2.1748, -0.3043)
+rotation = Vector3(0, 0.19199, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Fern_01" parent="BeachRise" instance=ExtResource("4_fern")]
+position = Vector3(-1.5786, 1.6573, -0.0143)
+rotation = Vector3(0, 2.54818, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Broadleaf_02" parent="BeachRise" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.5586, 1.9031, -0.0143)
+rotation = Vector3(0, 0.83776, 0)
+scale = Vector3(1.57, 1.57, 1.57)
+
+[node name="Fern_03" parent="BeachRise" instance=ExtResource("4_fern")]
+position = Vector3(0.0114, 2.3762, 0.5057)
+rotation = Vector3(0, 5.07891, 0)
+scale = Vector3(1.21, 1.6456, 1.21)
+
+[node name="Broadleaf_04" parent="BeachRise" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.8514, 1.8387, -0.7743)
+rotation = Vector3(0, 3.66519, 0)
+scale = Vector3(1.29, 1.29, 1.29)
+
+[node name="Fern_05" parent="BeachRise" instance=ExtResource("4_fern")]
+position = Vector3(1.1814, 2.6121, 0.2957)
+rotation = Vector3(0, 5.74213, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="RidgeWest" type="Node3D" parent="."]
+position = Vector3(41.9233, 0, 42.5667)
+
+[node name="Palm_01" parent="RidgeWest" instance=ExtResource("1_graceful")]
+position = Vector3(-0.1933, 5.6439, -1.5267)
+rotation = Vector3(0, 1.78024, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Palm_02" parent="RidgeWest" instance=ExtResource("2_leaning")]
+position = Vector3(1.1367, 6.7131, 0.0133)
+rotation = Vector3(0, 4.76475, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Palm_03" parent="RidgeWest" instance=ExtResource("3_young")]
+position = Vector3(-1.2433, 5.1843, 0.5933)
+rotation = Vector3(0, 3.38594, 0)
+scale = Vector3(0.78, 0.78, 0.78)
+
+[node name="Broadleaf_01" parent="RidgeWest" instance=ExtResource("5_broadleaf")]
+position = Vector3(-1.3633, 5.0356, -0.2467)
+rotation = Vector3(0, 0.43633, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Fern_02" parent="RidgeWest" instance=ExtResource("4_fern")]
+position = Vector3(-0.7933, 5.4948, 1.0433)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Fern_03" parent="RidgeWest" instance=ExtResource("4_fern")]
+position = Vector3(0.1967, 5.9863, -0.9567)
+rotation = Vector3(0, 4.27606, 0)
+scale = Vector3(1.06, 1.4416, 1.06)
+
+[node name="Broadleaf_04" parent="RidgeWest" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.6667, 6.3838, -0.2067)
+rotation = Vector3(0, 2.18166, 0)
+scale = Vector3(1.38, 1.38, 1.38)
+
+[node name="Fern_05" parent="RidgeWest" instance=ExtResource("4_fern")]
+position = Vector3(1.6667, 6.9603, 0.6233)
+rotation = Vector3(0, 0.48869, 0)
+scale = Vector3(0.98, 0.98, 0.98)
+
+[node name="Broadleaf_06" parent="RidgeWest" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.0733, 5.9435, 0.6633)
+rotation = Vector3(0, 4.04916, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="RidgeCrown" type="Node3D" parent="."]
+position = Vector3(51.19, 0, 36.6767)
+
+[node name="Palm_01" parent="RidgeCrown" instance=ExtResource("2_leaning")]
+position = Vector3(-1.75, 6.3723, -0.3267)
+rotation = Vector3(0, 3.87463, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Palm_02" parent="RidgeCrown" instance=ExtResource("1_graceful")]
+position = Vector3(0.6, 6.0631, -1.0167)
+rotation = Vector3(0, 0.83776, 0)
+scale = Vector3(1.09, 1.09, 1.09)
+
+[node name="Palm_03" parent="RidgeCrown" instance=ExtResource("3_young")]
+position = Vector3(1.41, 7.2054, 1.2633)
+rotation = Vector3(0, 5.41052, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Fern_01" parent="RidgeCrown" instance=ExtResource("4_fern")]
+position = Vector3(-2.33, 6.3734, -0.2567)
+rotation = Vector3(0, 2.33874, 0)
+scale = Vector3(0.99, 0.99, 0.99)
+
+[node name="Broadleaf_02" parent="RidgeCrown" instance=ExtResource("5_broadleaf")]
+position = Vector3(-1.15, 6.1113, -0.7867)
+rotation = Vector3(0, 3.33358, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Fern_03" parent="RidgeCrown" instance=ExtResource("4_fern")]
+position = Vector3(-0.15, 6.6339, 0.1633)
+rotation = Vector3(0, 0.36652, 0)
+scale = Vector3(1.09, 1.4824, 1.09)
+
+[node name="Fern_04" parent="RidgeCrown" instance=ExtResource("4_fern")]
+position = Vector3(0.61, 5.751, -1.6267)
+rotation = Vector3(0, 1.62316, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Broadleaf_05" parent="RidgeCrown" instance=ExtResource("5_broadleaf")]
+position = Vector3(1.12, 6.9627, 0.7833)
+rotation = Vector3(0, 4.34587, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Fern_06" parent="RidgeCrown" instance=ExtResource("4_fern")]
+position = Vector3(1.64, 7.3493, 1.8033)
+rotation = Vector3(0, 5.53269, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="NorthCape" type="Node3D" parent="."]
+position = Vector3(59.2329, 0, 26.2129)
+
+[node name="Palm_01" parent="NorthCape" instance=ExtResource("1_graceful")]
+position = Vector3(-1.3229, 2.4223, -0.8329)
+rotation = Vector3(0, 1.97222, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Palm_02" parent="NorthCape" instance=ExtResource("2_leaning")]
+position = Vector3(1.1471, 2.5297, 0.6671)
+rotation = Vector3(0, 6.17847, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Fern_01" parent="NorthCape" instance=ExtResource("4_fern")]
+position = Vector3(-1.8629, 2.2601, -0.6329)
+rotation = Vector3(0, 0.95993, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="Broadleaf_02" parent="NorthCape" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.7729, 2.5321, -0.6329)
+rotation = Vector3(0, 3.9619, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Fern_03" parent="NorthCape" instance=ExtResource("4_fern")]
+position = Vector3(0.2371, 2.6185, 0.0571)
+rotation = Vector3(0, 2.60054, 0)
+scale = Vector3(1.08, 1.4688, 1.08)
+
+[node name="Broadleaf_04" parent="NorthCape" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.7771, 2.8017, 0.9671)
+rotation = Vector3(0, 0.34907, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="Fern_05" parent="NorthCape" instance=ExtResource("4_fern")]
+position = Vector3(1.7971, 2.0492, 0.4071)
+rotation = Vector3(0, 4.57276, 0)
+scale = Vector3(0.81, 0.81, 0.81)
+
+[node name="EastFlank" type="Node3D" parent="."]
+position = Vector3(65.53, 0, 37.7178)
+
+[node name="Palm_01" parent="EastFlank" instance=ExtResource("1_graceful")]
+position = Vector3(-1.48, 3.7799, -1.0778)
+rotation = Vector3(0, 3.7001, 0)
+scale = Vector3(0.99, 0.99, 0.99)
+
+[node name="Palm_02" parent="EastFlank" instance=ExtResource("2_leaning")]
+position = Vector3(0.69, 2.9383, -0.6678)
+rotation = Vector3(0, 0.31416, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="Palm_03" parent="EastFlank" instance=ExtResource("3_young")]
+position = Vector3(0.84, 3.061, 1.0322)
+rotation = Vector3(0, 5.27089, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="Fern_01" parent="EastFlank" instance=ExtResource("4_fern")]
+position = Vector3(-1.78, 3.9155, -0.5378)
+rotation = Vector3(0, 0.41888, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Broadleaf_02" parent="EastFlank" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.66, 3.6046, -1.2078)
+rotation = Vector3(0, 1.20428, 0)
+scale = Vector3(1.33, 1.33, 1.33)
+
+[node name="Fern_03" parent="EastFlank" instance=ExtResource("4_fern")]
+position = Vector3(0.16, 3.2424, -0.4478)
+rotation = Vector3(0, 3.21141, 0)
+scale = Vector3(1.08, 1.4688, 1.08)
+
+[node name="Broadleaf_04" parent="EastFlank" instance=ExtResource("5_broadleaf")]
+position = Vector3(1.0, 2.6588, -0.3578)
+rotation = Vector3(0, 5.35816, 0)
+scale = Vector3(1.35, 1.35, 1.35)
+
+[node name="Fern_05" parent="EastFlank" instance=ExtResource("4_fern")]
+position = Vector3(0.95, 3.1975, 1.8022)
+rotation = Vector3(0, 1.71042, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Broadleaf_06" parent="EastFlank" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.28, 3.5356, 1.4622)
+rotation = Vector3(0, 3.92699, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="EastShoulder" type="Node3D" parent="."]
+position = Vector3(58.9286, 0, 44.1171)
+
+[node name="Palm_01" parent="EastShoulder" instance=ExtResource("2_leaning")]
+position = Vector3(-1.3686, 6.783, -0.5671)
+rotation = Vector3(0, 2.93215, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Palm_02" parent="EastShoulder" instance=ExtResource("3_young")]
+position = Vector3(1.1814, 6.0818, 0.3029)
+rotation = Vector3(0, 5.68977, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Fern_01" parent="EastShoulder" instance=ExtResource("4_fern")]
+position = Vector3(-1.5486, 6.5099, -0.0471)
+rotation = Vector3(0, 4.06662, 0)
+scale = Vector3(0.91, 0.91, 0.91)
+
+[node name="Broadleaf_02" parent="EastShoulder" instance=ExtResource("5_broadleaf")]
+position = Vector3(-0.5286, 6.6364, -0.2971)
+rotation = Vector3(0, 1.16937, 0)
+scale = Vector3(1.37, 1.37, 1.37)
+
+[node name="Fern_03" parent="EastShoulder" instance=ExtResource("4_fern")]
+position = Vector3(0.0714, 6.4659, -0.0171)
+rotation = Vector3(0, 3.64774, 0)
+scale = Vector3(1.06, 1.4416, 1.06)
+
+[node name="Broadleaf_04" parent="EastShoulder" instance=ExtResource("5_broadleaf")]
+position = Vector3(1.4714, 5.7281, 0.8329)
+rotation = Vector3(0, 5.93412, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Fern_05" parent="EastShoulder" instance=ExtResource("4_fern")]
+position = Vector3(0.7214, 6.2996, -0.2071)
+rotation = Vector3(0, 2.82743, 0)
+scale = Vector3(0.83, 0.83, 0.83)

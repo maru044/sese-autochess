@@ -1,0 +1,30 @@
+# Godot 4+ & local editor caches
+.godot/
+Godot/
+/android/
+*.import
+*.uid
+*.TMP
+*.log
+
+# Heavy 3D models, textures, heightfields, and native libraries (kept local)
+*.glb
+*.gltf
+*.vrm
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.f32
+*.dll
+*.so
+*.dylib
+*.template_debug
+*.template_release
+
+# Large baked character motion .tres files (keep small material .tres like sunroom_glass.tres)
+assets/characters/roster/motions/
+assets/characters/motion_review/
+
+# Third-party VRM plugin (excluded to keep repository minimal)
+addons/vrm/

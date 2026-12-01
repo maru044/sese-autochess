@@ -1,0 +1,143 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/island/sunroom.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/sunroom_reflections.gd" id="2_reflections"]
+
+[sub_resource type="BoxShape3D" id="Box_deck"]
+size = Vector3(5.4, 0.16, 9.16)
+
+[sub_resource type="BoxShape3D" id="Box_boardwalk"]
+size = Vector3(1.93, 0.16, 6.85)
+
+[sub_resource type="BoxShape3D" id="Box_side_wall"]
+size = Vector3(0.12, 3.02, 7.6)
+
+[sub_resource type="BoxShape3D" id="Box_picture_window"]
+size = Vector3(4.4, 3.02, 0.12)
+
+[sub_resource type="BoxShape3D" id="Box_entry_sidelight"]
+size = Vector3(1.38, 3.02, 0.12)
+
+[sub_resource type="BoxShape3D" id="Box_roof"]
+size = Vector3(5.08, 0.14, 8.13)
+
+[sub_resource type="BoxShape3D" id="Box_boardwalk_rail"]
+size = Vector3(0.08, 0.91, 3.71)
+
+[sub_resource type="BoxShape3D" id="Box_bench"]
+size = Vector3(0.61, 0.58, 2.37)
+
+[sub_resource type="BoxShape3D" id="Box_planter"]
+size = Vector3(0.51, 0.45, 0.51)
+
+[sub_resource type="BoxShape3D" id="Box_shower_tray"]
+size = Vector3(1.34, 0.085, 2.02)
+
+[sub_resource type="BoxShape3D" id="Box_shower_side"]
+size = Vector3(0.027, 2.2, 1.98)
+
+[sub_resource type="BoxShape3D" id="Box_shower_end"]
+size = Vector3(1.28, 2.2, 0.027)
+
+[node name="Sunroom" type="Node3D"]
+script = ExtResource("2_reflections")
+
+[node name="Architecture" parent="." instance=ExtResource("1_model")]
+
+[node name="ShoreSpawn" type="Marker3D" parent="."]
+position = Vector3(2.25, 0, 11.85)
+
+[node name="SolidSurfaces" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(0, 0.92, -0.12)
+shape = SubResource("Box_deck")
+
+[node name="Boardwalk" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(0, 0.715, 7.86)
+rotation = Vector3(0.06, 0, 0)
+shape = SubResource("Box_boardwalk")
+
+[node name="WestWall" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(-2.2, 2.5, 0)
+shape = SubResource("Box_side_wall")
+
+[node name="EastWall" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(2.2, 2.5, 0)
+shape = SubResource("Box_side_wall")
+
+[node name="PictureWindow" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(0, 2.5, -3.8)
+shape = SubResource("Box_picture_window")
+
+[node name="EntrySidelightWest" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(-1.51, 2.5, 3.8)
+shape = SubResource("Box_entry_sidelight")
+
+[node name="EntrySidelightEast" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(1.51, 2.5, 3.8)
+shape = SubResource("Box_entry_sidelight")
+
+[node name="Roof" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(0, 3.75, 0)
+rotation = Vector3(0, 0, 0.1046)
+shape = SubResource("Box_roof")
+
+[node name="BoardwalkRailWest" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(-0.82, 1.33, 6.52)
+rotation = Vector3(0.06, 0, 0)
+shape = SubResource("Box_boardwalk_rail")
+
+[node name="BoardwalkRailEast" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(0.82, 1.33, 6.52)
+rotation = Vector3(0.06, 0, 0)
+shape = SubResource("Box_boardwalk_rail")
+
+[node name="WindowBench" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(-1.57, 1.29, -1.11)
+shape = SubResource("Box_bench")
+
+[node name="EntrancePlanter" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(1.57, 1.22, 2.91)
+shape = SubResource("Box_planter")
+
+[node name="SeaPlanter" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(1.56, 1.22, -2.95)
+shape = SubResource("Box_planter")
+
+[node name="ShowerTray" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(1.42, 1.039, 1.23)
+shape = SubResource("Box_shower_tray")
+
+[node name="ShowerAisleGlass" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(0.78, 2.18, 1.23)
+shape = SubResource("Box_shower_side")
+
+[node name="ShowerOuterGlass" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(2.06, 2.18, 1.23)
+shape = SubResource("Box_shower_side")
+
+[node name="ShowerEndGlass" type="CollisionShape3D" parent="SolidSurfaces"]
+position = Vector3(1.42, 2.18, 0.25)
+shape = SubResource("Box_shower_end")
+
+[node name="ReviewViews" type="Node3D" parent="."]
+
+[node name="Exterior" type="Marker3D" parent="ReviewViews"]
+position = Vector3(9.2, 5.65, -13.3)
+
+[node name="ExteriorAim" type="Marker3D" parent="ReviewViews"]
+position = Vector3(0, 1.74, 1.25)
+
+[node name="Interior" type="Marker3D" parent="ReviewViews"]
+position = Vector3(0.69, 2.56, 3.21)
+
+[node name="InteriorAim" type="Marker3D" parent="ReviewViews"]
+position = Vector3(0.05, 2.28, -5)
+
+[node name="Shower" type="Marker3D" parent="ReviewViews"]
+position = Vector3(-0.85, 2.40, 3.55)
+
+[node name="ShowerAim" type="Marker3D" parent="ReviewViews"]
+position = Vector3(1.43, 1.82, 1.09)

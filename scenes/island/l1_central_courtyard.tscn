@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/l1_central_courtyard.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/clover_island/l1_central_courtyard.glb" id="2_joinery"]
+[ext_resource type="PackedScene" path="res://assets/vegetation/models/palm_cluster_fern.glb" id="3_fern"]
+
+[node name="CentralCourtyard" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="CourtyardJoinery" parent="." instance=ExtResource("2_joinery")]
+
+[node name="Fern_NE" parent="." instance=ExtResource("3_fern")]
+position = Vector3(18.72, 3.39, 10.06)
+rotation = Vector3(0, 0.26, 0)
+scale = Vector3(0.58, 0.58, 0.58)
+
+[node name="Fern_NW" parent="." instance=ExtResource("3_fern")]
+position = Vector3(9.95, 3.39, 11.47)
+rotation = Vector3(0, 1.31, 0)
+scale = Vector3(0.56, 0.56, 0.56)
+
+[node name="Fern_SW" parent="." instance=ExtResource("3_fern")]
+position = Vector3(11.28, 3.39, 19.94)
+rotation = Vector3(0, 2.27, 0)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Fern_SE" parent="." instance=ExtResource("3_fern")]
+position = Vector3(20.05, 3.39, 18.53)
+rotation = Vector3(0, 3.66, 0)
+scale = Vector3(0.58, 0.58, 0.58)

@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/vegetation/models/shrub_medium_rounded_canopy.glb" id="1"]
+[ext_resource type="Shader" path="res://assets/vegetation/shaders/vegetation_wind.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/vegetation/textures/shrub_leaf_lobes_billboard_flat_v3.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="ShrubMaterial"]
+shader = ExtResource("2")
+shader_parameter/albedo_texture = ExtResource("3")
+shader_parameter/color_tint = Color(0.9, 0.99, 0.87, 1)
+shader_parameter/use_y_billboard = true
+shader_parameter/use_billboard_pivot_data = true
+shader_parameter/card_edge_fade = 0.025
+shader_parameter/alpha_cutoff = 0.48
+shader_parameter/alpha_antialiasing_edge = 0.26
+shader_parameter/light_wrap = 0.42
+shader_parameter/wind_strength = 0.012
+shader_parameter/wind_speed = 0.58
+shader_parameter/root_tone = 0.95
+shader_parameter/tip_tone = 1.025
+
+[node name="CoastalShrub" instance=ExtResource("1")]
+
+[node name="Shrub_Rounded_Foliage_5BillboardLobes" parent="." index="0"]
+position = Vector3(0, -0.29, 0)
+material_override = SubResource("ShrubMaterial")
+extra_cull_margin = 0.6

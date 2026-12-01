@@ -1,0 +1,149 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/clover_island/l1_summoning_shop.glb" id="1_joinery"]
+[ext_resource type="Script" path="res://scripts/l1_public_lounge.gd" id="2_finishes"]
+
+[node name="SummoningShop" type="Node3D"]
+script = ExtResource("2_finishes")
+daylight_receiver_layer = 17
+
+[node name="Joinery" parent="." instance=ExtResource("1_joinery")]
+
+[node name="Daylight" type="Node3D" parent="."]
+
+[node name="Shop_Gallery_Daylight_North" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(-0.1251348, -0.0000001, -0.9921398, -0.3096206, 0.9500579, 0.0390511, 0.9425902, 0.3120735, -0.1188853, 28.5900002, 6.2300005, 12.8900003)
+light_color = Color(1.0000000, 0.9770000, 0.9350000, 1.0000000)
+light_energy = 2.65
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 5.7
+area_attenuation = 1.03
+area_size = Vector2(3.2000000, 1.7400000)
+
+[node name="Shop_Gallery_Daylight_South" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0.1025271, -0.0000002, -0.9947302, -0.3130681, 0.9491823, -0.0322682, 0.9441804, 0.3147267, 0.0973168, 28.5900002, 6.2100010, 17.0200005)
+light_color = Color(1.0000000, 0.9710000, 0.9180000, 1.0000000)
+light_energy = 2.52
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 5.7
+area_attenuation = 1.03
+area_size = Vector2(3.2000000, 1.7400000)
+
+[node name="Shop_Soft_Teak_Bounce" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0.0499390, 0.0000003, -0.9987523, 0.9951762, 0.0845472, 0.0497602, 0.0844418, -0.9964195, 0.0042219, 25.2999992, 4.0900006, 14.9499998)
+light_color = Color(1, 0.94, 0.837, 1)
+light_energy = 1.34
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 4.2
+area_attenuation = 0.89
+area_size = Vector2(3.9800000, 2.4700000)
+
+[node name="WarmLighting" type="Node3D" parent="."]
+
+[node name="Shop_Tidal_Relief_Wash" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.9820065, -0.0000000, -0.1888470, -0.1648151, 0.4881784, -0.8570402, 0.0921910, 0.8727438, 0.4793944, 25.4699993, 7.0800004, 11.0900002)
+light_color = Color(1.0000000, 0.8540000, 0.7000000, 1.0000000)
+light_energy = 1.8
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.72
+area_attenuation = 0.94
+area_size = Vector2(1.49, 0.37)
+
+[node name="Shop_Terminal_And_Planter_Fill" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.9082195, 0.0000000, -0.4184942, -0.3666095, 0.4822738, 0.7956190, 0.2018288, 0.8760206, -0.4380105, 25.6200008, 6.9800010, 18.0699997)
+light_color = Color(1, 0.891, 0.769, 1)
+light_energy = 1.63
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.27
+area_attenuation = 0.89
+area_size = Vector2(1.81, 0.75)
+
+[node name="Shop_Cove_Indirect_North" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.24696, -0.6115954, 0.7516394, -0.0037073, -0.7762557, -0.6304072, 0.9690186, 0.1528989, -0.1939715, 27.63, 6.91, 12.33)
+light_color = Color(1.0000000, 0.8310000, 0.6400000, 1.0000000)
+light_energy = 0.87
+light_cull_mask = 65536
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.24
+area_attenuation = 0.86
+area_size = Vector2(3.26, 0.8)
+
+[node name="Shop_Cove_Indirect_Middle" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0, -0.5720128, 0.8202447, 0, -0.8202447, -0.5720128, 1, 0, 0, 28, 6.9, 14.94)
+light_color = Color(1.0000000, 0.8310000, 0.6400000, 1.0000000)
+light_energy = 0.94
+light_cull_mask = 65536
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.34
+area_attenuation = 0.85
+area_size = Vector2(3.67, 0.85)
+
+[node name="Shop_Cove_Indirect_South" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(-0.2359567, -0.6159242, 0.7516394, 0.0176221, -0.7760645, -0.6304072, 0.9716038, -0.1355033, 0.1939715, 27.6, 6.91, 17.54)
+light_color = Color(1.0000000, 0.8310000, 0.6400000, 1.0000000)
+light_energy = 0.85
+light_cull_mask = 65536
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.24
+area_attenuation = 0.86
+area_size = Vector2(3.25, 0.81)
+
+[node name="Shop_Atrium_Reflected_Fill" type="AreaLight3D" parent="Daylight"]
+transform = Transform3D(0, 0, 1, 0.3755645, 0.92679626, -0, -0.92679626, 0.3755645, 0, 22.65, 5.86, 14.93)
+light_color = Color(1, 0.948, 0.87, 1)
+light_energy = 1.92
+light_specular = 0.05
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 4.5
+area_attenuation = 0.88
+area_size = Vector2(4.39, 1.24)
+
+[node name="Shop_Summoning_Platform_Soft_Pool" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0, 0, 1, 0.95363745, -0.30095783, 0, 0.30095783, 0.95363745, 0, 25.93, 6.76, 14.95)
+light_color = Color(1, 0.908, 0.771, 1)
+light_energy = 1.68
+light_specular = 0.05
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.6
+area_attenuation = 0.93
+area_size = Vector2(4.68, 1.42)
+
+[node name="Shop_Relief_Footlight_Reflection" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.90426073, -0.2680815, 0.33233243, 0, 0.77833124, 0.62785387, -0.42698072, -0.5677436, 0.70381437, 24.67, 4.43, 11.76)
+light_color = Color(1, 0.895, 0.753, 1)
+light_energy = 1.27
+light_specular = 0.05
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.76
+area_attenuation = 0.89
+area_size = Vector2(1.2, 0.35)
+
+[node name="Shop_Terminal_Approach_Pier_Wash" type="AreaLight3D" parent="WarmLighting"]
+transform = Transform3D(0.99938689, -0.00981282, 0.03360892, -0, -0.95992149, -0.28026905, 0.03501215, 0.28009721, -0.95933295, 24.78, 5.76, 18.4)
+light_color = Color(1, 0.886, 0.756, 1)
+light_energy = 2.18
+light_specular = 0.05
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.67
+area_attenuation = 0.94
+area_size = Vector2(1.06, 1.27)
