@@ -1,0 +1,45 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/clover_island/l2_northwest_viewing_connector.glb" id="1_connector"]
+
+[node name="NorthwestViewingConnector" type="Node3D"]
+
+[node name="Details" parent="." instance=ExtResource("1_connector")]
+
+[node name="IndirectLighting" type="Node3D" parent="."]
+
+[node name="Tide_Panel_Soft_Wall_Wash" type="AreaLight3D" parent="IndirectLighting"]
+transform = Transform3D(-0.903004, 0.000000, -0.429633, -0.297391, 0.721708, 0.625057, 0.310069, 0.692198, -0.651705, 6.042543, 9.698000, 9.316992)
+light_color = Color(1, 0.948, 0.878, 1)
+light_energy = 0.54
+light_cull_mask = 512
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.58
+area_attenuation = 0.92
+area_size = Vector2(1.06, 0.51)
+
+[node name="Curved_Soffit_Wash_From_Planter" type="AreaLight3D" parent="IndirectLighting"]
+transform = Transform3D(-0.647702, 0.000000, 0.761894, -0.706081, 0.375692, -0.600255, -0.286237, -0.926745, -0.243336, 7.126679, 8.220000, 7.709595)
+light_color = Color(1, 0.948, 0.88, 1)
+light_energy = 1.27
+light_cull_mask = 512
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.04
+area_attenuation = 0.92
+area_size = Vector2(1.46, 0.77)
+
+[node name="Curved_Soffit_Return_Wash" type="AreaLight3D" parent="IndirectLighting"]
+transform = Transform3D(0.200887, -0.000000, 0.979614, -0.382526, 0.920609, 0.078443, -0.901842, -0.390486, 0.184938, 5.856300, 9.565000, 9.359575)
+light_color = Color(1, 0.949, 0.884, 1)
+light_energy = 0.59
+light_cull_mask = 512
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.35
+area_attenuation = 0.92
+area_size = Vector2(1.26, 0.72)

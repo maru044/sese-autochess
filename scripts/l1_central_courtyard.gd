@@ -9,8 +9,18 @@ const SEAGLASS_SHADER := preload("res://shaders/render/courtyard_seaglass.gdshad
 const COURTYARD_CENTER := Vector2(66.2, 66.2)
 const COURTYARD_SPAN := 15.0
 const FP_RES := 1024
+const GRID_SIZE := 10
+const PLAYER_ROWS := 5
+const TILE_AVAILABLE := Color(0.40, 0.78, 0.85, 0.10)
+const TILE_OCCUPIED := Color(0.20, 0.74, 0.90, 0.47)
+const TILE_SELECTED := Color(1.0, 0.67, 0.23, 0.92)
+const TILE_RANGE := Color(0.98, 0.60, 0.72, 0.25)
 
 var _board_material: ShaderMaterial
+var _board_mesh: MeshInstance3D
+var _board_center := Vector3.ZERO
+var _grid_step_x := Vector3.ZERO
+var _grid_step_y := Vector3.ZERO
 var _sand_material: ShaderMaterial
 var _tile_state_image: Image
 var _tile_state_tex: ImageTexture
@@ -25,7 +35,7 @@ func _ready() -> void:
 
 
 func _setup_materials() -> void:
-	_tile_state_image = Image.create_empty(10, 10, false, Image.FORMAT_RGBA8)
+	_tile_state_image = Image.create_empty(GRID_SIZE, GRID_SIZE, false, Image.FORMAT_RGBA8)
 	_tile_state_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	_tile_state_tex = ImageTexture.create_from_image(_tile_state_image)
 
@@ -76,6 +86,7 @@ func _setup_materials() -> void:
 	for mesh: MeshInstance3D in $CourtyardJoinery.find_children("*", "MeshInstance3D", true, false):
 		var mname := str(mesh.name)
 		if mname.contains("Courtyard_Board_Tiles"):
+			_configure_board_grid(mesh)
 			mesh.material_override = _board_material
 		elif mname.contains("Courtyard_Crescent_Sand"):
 			mesh.material_override = _sand_material
@@ -95,6 +106,71 @@ func _setup_materials() -> void:
 			mesh.material_override = mat_sg_milk
 		elif mname.contains("Courtyard_SeaGlass_Pebbles_Aqua"):
 			mesh.material_override = mat_sg_aqua
+
+
+func _configure_board_grid(mesh: MeshInstance3D) -> void:
+	_board_mesh = mesh
+	var bounds := mesh.get_aabb()
+	_board_center = bounds.get_center()
+	_board_center.y = bounds.end.y
+	_grid_step_x = Vector3(bounds.size.x / GRID_SIZE, 0.0, 0.0)
+	_grid_step_y = Vector3(0.0, 0.0, bounds.size.z / GRID_SIZE)
+
+	# The authored tiles are diamond-aligned inside the AABB. Their top-center UVs
+	# give the two exact lattice vectors and use the same axes as tile_state_tex.
+	var centers := {}
+	for surface in mesh.mesh.get_surface_count():
+		var arrays := mesh.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		for i in mini(vertices.size(), uv.size()):
+			if not is_equal_approx(vertices[i].y, bounds.end.y):
+				continue
+			var cell := uv[i] * GRID_SIZE - Vector2(0.5, 0.5)
+			var grid := Vector2i(cell.round())
+			if cell.distance_squared_to(Vector2(grid)) < 0.000001:
+				centers[grid] = vertices[i]
+	var first := Vector2i.ZERO
+	var end_x := Vector2i(GRID_SIZE - 1, 0)
+	var end_y := Vector2i(0, GRID_SIZE - 1)
+	if centers.has(first) and centers.has(end_x) and centers.has(end_y):
+		_grid_step_x = (centers[end_x] - centers[first]) / float(GRID_SIZE - 1)
+		_grid_step_y = (centers[end_y] - centers[first]) / float(GRID_SIZE - 1)
+
+
+func grid_to_world(x: int, y: int) -> Vector3:
+	var mesh_cell := _mesh_cell(Vector2i(x, y))
+	var middle := (GRID_SIZE - 1) * 0.5
+	var center := _board_center + _grid_step_x * (mesh_cell.x - middle) + _grid_step_y * (mesh_cell.y - middle)
+	return _board_mesh.to_global(center)
+
+
+func _mesh_cell(cell: Vector2i) -> Vector2i:
+	# Rows start at the southeast stand. Columns follow its left-to-right view.
+	return Vector2i(cell.x, GRID_SIZE - 1 - cell.y)
+
+
+func set_board_highlights(occupied_cells: Array[Vector2i], selected_cell: Vector2i, range_cells: Array[Vector2i], deploy_mode: bool) -> void:
+	if _tile_state_image == null:
+		return
+	_tile_state_image.fill(Color.TRANSPARENT)
+	if deploy_mode:
+		for row in PLAYER_ROWS:
+			for col in GRID_SIZE:
+				_write_board_cell(Vector2i(col, row), TILE_AVAILABLE)
+	for cell in range_cells:
+		_write_board_cell(cell, TILE_RANGE)
+	for cell in occupied_cells:
+		_write_board_cell(cell, TILE_OCCUPIED)
+	_write_board_cell(selected_cell, TILE_SELECTED)
+	_tile_state_tex.update(_tile_state_image)
+	var active := deploy_mode or not occupied_cells.is_empty() or not range_cells.is_empty()
+	_board_material.set_shader_parameter("board_fx_strength", 0.85 if active else 0.0)
+
+
+func _write_board_cell(cell: Vector2i, color: Color) -> void:
+	if cell.x >= 0 and cell.x < GRID_SIZE and cell.y >= 0 and cell.y < GRID_SIZE:
+		_tile_state_image.set_pixelv(_mesh_cell(cell), color)
 
 
 func _seaglass_mat(tint: Color) -> ShaderMaterial:
@@ -183,9 +259,9 @@ func clear_courtyard_footprints() -> void:
 
 
 func set_tile_state(col: int, row: int, color: Color) -> void:
-	if _tile_state_image == null or col < 0 or col >= 10 or row < 0 or row >= 10:
+	if _tile_state_image == null or col < 0 or col >= GRID_SIZE or row < 0 or row >= GRID_SIZE:
 		return
-	_tile_state_image.set_pixel(col, row, color)
+	_write_board_cell(Vector2i(col, row), color)
 	_tile_state_tex.update(_tile_state_image)
 
 

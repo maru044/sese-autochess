@@ -1,0 +1,2478 @@
+{
+  "schema": 1,
+  "profiles": [
+    {
+      "id": "keqing",
+      "label": "刻晴",
+      "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+      "model_sha256": "46b7f282b78fd72b585207251c3be12bc8f8bc8f2a3b24c07698dec395d3ff01"
+    },
+    {
+      "id": "ganyu",
+      "label": "甘雨",
+      "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+      "model_sha256": "03f292d54cb40da06c219e3b35e0b300e8f8b46de8f1e9bc0b13685b99279b72"
+    },
+    {
+      "id": "hutao",
+      "label": "胡桃",
+      "model": "res://assets/characters/import_tests_local/hutao/hutao_fixed.vrm",
+      "model_sha256": "a62ad4f384cc03f0b70937c5f9720036f98b8c5fed8ca6cb9a735a5ec07ab915"
+    },
+    {
+      "id": "huahuo",
+      "label": "花火",
+      "model": "res://assets/characters/import_tests_local/huahuo/huahuo_fixed.vrm",
+      "model_sha256": "60075651511ad4e94717c7c7cf56c663e19dc7cc81d2c8bf04a4e1b479d26108"
+    }
+  ],
+  "readme_sha256": "d8222151d5c14cfe626d2485bf3fceaf19a1354dedeae965359c6f8937b621f9",
+  "packs": [
+    {
+      "id": "mmd_0a3f6ba5f5de",
+      "label": "Armchair Paizuri - By Ademar440",
+      "selected": true,
+      "shared": true,
+      "duration": 84.93333333333334,
+      "frame_start": 0,
+      "frame_end": 2548,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Armchair Paizuri - By Ademar440/Armchair Paizuri - Izumi.vmd",
+          "sha256": "601f5b2f68662737558ab2f646df4cdb79a92ecb110fb1fd1b90f05e8633e153"
+        },
+        {
+          "file": "Armchair Paizuri - By Ademar440/Armchair Paizuri - Maran.vmd",
+          "sha256": "3fc15cf1cc0d051846ffb17c11731edef722143bff0b5677d41a976e71a68198"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_0a3f6ba5f5de_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉方 (女) - 双膝跪于床前地面，俯身贴合侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_0a3f6ba5f5de_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "竿役受纳方 (男) - 仰躺/半靠于床沿，双腿微曲垂向地面"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_0a3f6ba5f5de_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_0a3f6ba5f5de_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "床沿仰卧胸部侍奉",
+      "category": "foreplay",
+      "category_zh": "前戏互动",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床沿/软榻",
+        "base_height": 0.45,
+        "ground_offset": 0.0,
+        "prop_needed": "床沿 / 软榻边沿 (高度 ~0.45m，竿役半躺床面，双腿下垂)"
+      },
+      "roles_desc": {
+        "A": "侍奉方 (女) - 双膝跪于床前地面，俯身贴合侍奉",
+        "B": "竿役受纳方 (男) - 仰躺/半靠于床沿，双腿微曲垂向地面"
+      },
+      "description_zh": "床沿仰卧亲密侍奉姿态。竿役（受纳方）半仰躺于床沿或软榻表面（依托高度约0.42m~0.48m），双腿垂向床前地面；女方双膝跪于床前地面，俯身进行温柔胸部侍奉，伴随躯干起伏与深情头部互动。本动作实际交互依托为床沿，并非单人椅。",
+      "display_label": "【前戏互动】床沿仰卧胸部侍奉 (Armchair Paizuri - By Ademar440)"
+    },
+    {
+      "id": "mmd_16a2ecfb7781",
+      "label": "BJ in Bed",
+      "selected": true,
+      "shared": true,
+      "duration": 66.33333333333333,
+      "frame_start": 0,
+      "frame_end": 1990,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "BJ in Bed/Blowjob in Bed - Izumi.vmd",
+          "sha256": "ec60c551dbd27fbf813e4011158b343fb0352e9dd5c95ef19756ae302266a5b9"
+        },
+        {
+          "file": "BJ in Bed/Blowjob in Bed - Maran.vmd",
+          "sha256": "e4b4203fd3d4d0e0cfd527765de1d6f38f74470c87f8065792f4c2feb9256334"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_16a2ecfb7781_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力方 (女) - 双膝跪趴在男方双腿之间执行口交侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_16a2ecfb7781_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役方 (男) - 平躺仰卧于地面，双臂自然垂放"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_16a2ecfb7781_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_16a2ecfb7781_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双人平躺口交侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面通用/卧姿",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 地毯 / 低榻（地上通用，默认无需家具）"
+      },
+      "roles_desc": {
+        "A": "施力方 (女) - 双膝跪趴在男方双腿之间执行口交侍奉",
+        "B": "受役方 (男) - 平躺仰卧于地面，双臂自然垂放"
+      },
+      "description_zh": "标准的通用地面平躺口交侍奉动作。男方完全平躺仰卧于地面基准面（0.00m），女方双膝跪趴在男方两腿之间俯首进行深情而细致的口部侍奉。此动作为地面与床榻通用的平躺动作，默认直接在地面/地毯播放，无需额外家具依托。",
+      "display_label": "【口交侍奉】双人平躺口交侍奉 (BJ in Bed)"
+    },
+    {
+      "id": "mmd_67d58e9d607e",
+      "label": "Dominating FJ",
+      "selected": true,
+      "shared": true,
+      "duration": 37.333333333333336,
+      "frame_start": 0,
+      "frame_end": 1120,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Dominating FJ/izumi.vmd",
+          "sha256": "60f152b726c39020f8779030347c586ffa6b6faf8f2c180920449fcd9cc6a7ef"
+        },
+        {
+          "file": "Dominating FJ/guy.vmd",
+          "sha256": "902d48c973cb4735bf6796471136acb16272daac99f40b37b86a244dd4dd5300"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_67d58e9d607e_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力方 (女) - 居高临下站立，单脚踩踏抚弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_67d58e9d607e_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役方 (男) - 平躺在地面，仰视并承受足部踩踏侍奉"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_67d58e9d607e_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_67d58e9d607e_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "女王踩踏足交",
+      "category": "foreplay",
+      "category_zh": "前戏互动",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "施力方 (女) - 居高临下站立，单脚踩踏抚弄",
+        "B": "受役方 (男) - 平躺在地面，仰视并承受足部踩踏侍奉"
+      },
+      "description_zh": "极具支配感的女王踩踏足交。女方高傲站立在地面（0.00m），单脚抬起踩在男方要害处反复碾磨抚弄；男方平躺在地面仰视承受。具有极高的角色性格反差与互动张力，适合傲娇、御姐或主仆角色调教情境。",
+      "display_label": "【前戏互动】女王踩踏足交 (Dominating FJ)"
+    },
+    {
+      "id": "mmd_6e891982bb51",
+      "label": "Loop 02",
+      "selected": true,
+      "shared": true,
+      "duration": 21.333333333333332,
+      "frame_start": 0,
+      "frame_end": 640,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 02/Izumi Enjoys.vmd",
+          "sha256": "9f1cef1fe8b68bd93f4d3151dd9974ae9a8c0c077f95470eaea9e1214f73cd11"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_6e891982bb51_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "自慰女主角 - 仰卧半倚，单手抚弄敏感处，身体起伏微颤"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_6e891982bb51_a_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "单人沉醉自慰循环",
+      "category": "solo",
+      "category_zh": "单人自慰",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床铺/高台",
+        "base_height": 0.48,
+        "ground_offset": -0.48,
+        "prop_needed": "床铺 / 软垫 (高度 ~0.48m)"
+      },
+      "roles_desc": {
+        "A": "自慰女主角 - 仰卧半倚，单手抚弄敏感处，身体起伏微颤"
+      },
+      "description_zh": "细腻的单人仰卧自慰循环动作。角色仰卧在床榻上，一手抚摸胸前一手轻抚腿心，伴随迷离的头部轻晃与呼吸喘息起伏。源动作依托约 0.48m 高的床面，贴地播放时可应用 -0.48m 下沉补偿贴紧草地或地毯。",
+      "display_label": "【单人自慰】单人沉醉自慰循环 (Loop 02)"
+    },
+    {
+      "id": "mmd_71dec5bd8390",
+      "label": "Loop 03",
+      "selected": true,
+      "shared": true,
+      "duration": 16.0,
+      "frame_start": 0,
+      "frame_end": 480,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 03/Izumi.vmd",
+          "sha256": "72c8b919c6b5f50f9ce856cd0a562b3ebd03e680a33dbf0230d78e19d9ef5c9f"
+        },
+        {
+          "file": "Loop 03/Kaat.vmd",
+          "sha256": "656bfe4b2312d920b69cd9b2ace2f8695f3b044e2228adc1bdcdbba96d0640bc"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "抚弄女方 - 侧坐于床榻边缘，双脚垂地，探手轻抚身旁少女"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受抚女方 - 倚坐于床榻，单腿屈起搭在床面，娇羞迎合手指温存"
+        }
+      ],
+      "references": [
+        "res://assets/characters/mmd_validation/shared/shared_mmd_role_a_reference.json",
+        "res://assets/characters/mmd_validation/shared/shared_mmd_role_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女床沿闲坐温存",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床沿/软榻/沙发",
+        "base_height": 0.52,
+        "ground_offset": -0.52,
+        "prop_needed": "双人床 / 床沿 / 软榻沙发 (座高 ~0.50m~0.55m)"
+      },
+      "roles_desc": {
+        "A": "抚弄女方 - 侧坐于床榻边缘，双脚垂地，探手轻抚身旁少女",
+        "B": "受抚女方 - 倚坐于床榻，单腿屈起搭在床面，娇羞迎合手指温存"
+      },
+      "description_zh": "细腻的双女床沿温存爱抚。两名少女依偎在床榻或沙发边缘（座面高约0.50m~0.55m），B角色单腿屈起坐在床面娇羞迎合，A角色侧坐床沿伸手探入其双腿之间轻柔挑逗慢捻。无男性骨骼依赖，非常适合卧室大床或窗边软榻的百合私密互动。",
+      "display_label": "【百合互慰】双女床沿闲坐温存 (Loop 03)"
+    },
+    {
+      "id": "mmd_aec34d147925",
+      "label": "Loop 05",
+      "selected": true,
+      "shared": true,
+      "duration": 20.333333333333332,
+      "frame_start": 0,
+      "frame_end": 610,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 05/Izumi.vmd",
+          "sha256": "e403de5641a9aa92f2093c4118dae941d7065fb8b28078cd4d8c5e714cd2e47e"
+        },
+        {
+          "file": "Loop 05/Kaat.vmd",
+          "sha256": "49fc9d824deb94fdef289c8055ce6a9da22ecea7f5bdf711ea2e82d1c6f84a77"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_aec34d147925_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受抚女方 - 仰卧在床沿表面，双腿大开屈膝迎合深入"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_aec34d147925_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "抚弄女方 - 站立于床沿前地面，俯身向床上的少女热烈抚摸"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_aec34d147925_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_aec34d147925_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女床沿深层爱抚",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "placement": {
+        "type": "bed_edge",
+        "type_zh": "床沿/软榻边沿",
+        "base_height": 0.46,
+        "ground_offset": 0.0,
+        "prop_needed": "双人床沿 (床面高 0.46m，抚弄方立于床前地面，受抚方卧于床面)"
+      },
+      "roles_desc": {
+        "A": "受抚女方 - 仰卧在床沿表面，双腿大开屈膝迎合深入",
+        "B": "抚弄女方 - 站立于床沿前地面，俯身向床上的少女热烈抚摸"
+      },
+      "description_zh": "高落差的百合双女床沿爱抚动作。受抚少女（A角色）平躺仰卧在约0.46m高的床面近床沿处，双腿大开屈膝迎合；抚弄少女（B角色）站立于床沿正前方地面（0.00m），俯身将手探向床上少女腿心深入快速抽送爱抚。属于典型的床沿高低差交互动作。",
+      "display_label": "【百合互慰】双女床沿深层爱抚 (Loop 05)"
+    },
+    {
+      "id": "mmd_9957977a1355",
+      "label": "Loop 08",
+      "selected": true,
+      "shared": true,
+      "duration": 33.4,
+      "frame_start": 0,
+      "frame_end": 1002,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 08/Izumi.vmd",
+          "sha256": "cb56be8e601fa9effa62b342577134d949421ec2d29c4ea8ee7939e638284dff"
+        },
+        {
+          "file": "Loop 08/Kaat.vmd",
+          "sha256": "495a5f7e601081a7a06e4a9126d441608629ff303da0b92116797444af6bf17d"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_9957977a1355_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "百合女方 1 - 平躺屈腿，骨盆与对方紧密交错相贴"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_9957977a1355_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "百合女方 2 - 跨交相拥，双腿交错磨蹭摩擦"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_9957977a1355_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_9957977a1355_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女百合磨豆腐",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 软垫 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "百合女方 1 - 平躺屈腿，骨盆与对方紧密交错相贴",
+        "B": "百合女方 2 - 跨交相拥，双腿交错磨蹭摩擦"
+      },
+      "description_zh": "极其珍稀的纯百合贴面摩擦（Tribadism / 磨豆腐）。两位女主角在地面上双腿交错、跨部紧紧贴合在一起，通过骨盆的辗转研磨与相互摩擦达到高潮。无任何外置模型或男性依赖，是纯正双女角色的顶级浪漫资产。",
+      "display_label": "【百合互慰】双女百合磨豆腐 (Loop 08)"
+    },
+    {
+      "id": "mmd_fcc0340f8227",
+      "label": "Loop 13 - KBJ",
+      "selected": true,
+      "shared": true,
+      "duration": 37.3,
+      "frame_start": 0,
+      "frame_end": 1119,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 13 - KBJ/Izumi.vmd",
+          "sha256": "ccbb2e4281c9657858049259f9f494dda0450dc8e0ff9923e9f8e2fe70110cf8"
+        },
+        {
+          "file": "Loop 13 - KBJ/Sin Sack.vmd",
+          "sha256": "c0344ddc7c2b39861fa6cd54e2176693ccb825362f6e020e159fcdea71f5e7c1"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fcc0340f8227_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 双膝跪地，仰头专注口交侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fcc0340f8227_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "站立男方 - 挺立在地面，低头抚摸女方头部"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fcc0340f8227_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fcc0340f8227_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "站姿受纳跪地侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 双膝跪地，仰头专注口交侍奉",
+        "B": "站立男方 - 挺立在地面，低头抚摸女方头部"
+      },
+      "description_zh": "高低位差强烈的经典站跪口交。男方自然站立在地面（0.00m），女方温顺地双膝跪地仰视男方，双手环抱男方大腿深情吞吐。适合在任何走廊、墙角、野外树下随时触发，极具征服感与侍奉温情。",
+      "display_label": "【口交侍奉】站姿受纳跪地侍奉 (Loop 13 - KBJ)"
+    },
+    {
+      "id": "mmd_8c5c490fb87c",
+      "label": "Loop 17 - Chikan 01",
+      "selected": true,
+      "shared": true,
+      "duration": 33.333333333333336,
+      "frame_start": 0,
+      "frame_end": 1000,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 17 - Chikan 01/Loop 17 - Chickan 01 - Izumi.vmd",
+          "sha256": "a44c20ce24ca736e516536347a292c07e720c9c4dd34d3ec09c947225ab3bafc"
+        },
+        {
+          "file": "Loop 17 - Chikan 01/Loop 17 - Chickan 01 - SS 18-22.vmd",
+          "sha256": "ca868cfa6c53353c6feb081aa7a9732553d5e0b52a39075362255bb40e342e6e"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_8c5c490fb87c_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "被拥女方 - 亭亭玉立，感受背后传来的温度与抚弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_8c5c490fb87c_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "环抱方 - 从背后贴身环抱，双手在胸腹间游移探抚"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_8c5c490fb87c_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_8c5c490fb87c_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "背后贴身亲密爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "被拥女方 - 亭亭玉立，感受背后传来的温度与抚弄",
+        "B": "环抱方 - 从背后贴身环抱，双手在胸腹间游移探抚"
+      },
+      "description_zh": "站姿背后温存贴身爱抚。男方从后方完全贴住女方后背，下巴抵在女方肩颈处，双臂环绕在其腰腹与胸前缓缓游移抚摸；女方微微后仰依偎在怀中。既可作为日常拥抱亲昵，也可作为情挑前戏。",
+      "display_label": "【日常温存】背后贴身亲密爱抚 (Loop 17 - Chikan 01)"
+    },
+    {
+      "id": "mmd_beee0d2eb57b",
+      "label": "Loop 20 - Chikan 03",
+      "selected": true,
+      "shared": true,
+      "duration": 33.6,
+      "frame_start": 0,
+      "frame_end": 1008,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 20 - Chikan 03/Loop 20 - Chikan 03 - Izumi.vmd",
+          "sha256": "059af21df0ed821017ee343ad187d98ba4908fb5c584197a9c4eb1a2159011ea"
+        },
+        {
+          "file": "Loop 20 - Chikan 03/Loop 20 - Chikan 03 - SS 18-22.vmd",
+          "sha256": "5a386b02e54b7dcf9bf6e639e3d74fb501f62b600bf0111361294d04fb2d8be9"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_beee0d2eb57b_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 被主人宠溺抱在膝头怀里，娇躯依偎任由随性把玩"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_beee0d2eb57b_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "主人位 (男) - 端坐于座椅或床沿，双脚踏地，怀抱少女随性扣弄把玩"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_beee0d2eb57b_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_beee0d2eb57b_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "坐姿膝上怀抱把玩",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "placement": {
+        "type": "seat",
+        "type_zh": "座椅/沙发/床沿",
+        "base_height": 0.48,
+        "ground_offset": 0.0,
+        "prop_needed": "沙发 / 椅子 / 床沿 (座高 ~0.45m~0.50m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 被主人宠溺抱在膝头怀里，娇躯依偎任由随性把玩",
+        "B": "主人位 (男) - 端坐于座椅或床沿，双脚踏地，怀抱少女随性扣弄把玩"
+      },
+      "description_zh": "深度契合设定集的坐姿怀抱温存常驻动作。男方以主人姿态端坐在沙发、椅凳或床沿上（座高约0.48m，双脚踏地），将受役少女宠溺地抱在膝头大腿上，单手揽抱入怀，另一手随性扣弄抚弄把玩；少女娇躯微颤温顺依偎。与站姿的Loop 17形成完美的一站一坐常驻待机互补。",
+      "display_label": "【日常温存】坐姿膝上怀抱把玩 (Loop 20 - Chikan 03)"
+    },
+    {
+      "id": "mmd_7869c66910b9",
+      "label": "Loop 27 - Twin Angels-V2",
+      "selected": true,
+      "shared": true,
+      "duration": 66.66666666666667,
+      "frame_start": 0,
+      "frame_end": 2000,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - Izumi.vmd",
+          "sha256": "954da1c0447e4552384891378422378c3b97e04100674a68385488b1f7e2e355"
+        },
+        {
+          "file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - Rin.vmd",
+          "sha256": "98027b4f0986a46e56a4cca4314180e2dbe2a94941ff0c980fd39b76a452c6cb"
+        },
+        {
+          "file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - SS 18-22.vmd",
+          "sha256": "54a30eaa8bf403028add3247c0eceb77400a9e6ec73bad4187b8202ea738d08c"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 1 - 跪趴在左侧，专注亲吻抚弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 2 - 跪趴在右侧，协同包夹挑逗"
+        },
+        {
+          "id": "C",
+          "label": "角色 C",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_c.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 - 仰面享受两位少女的左右侍奉"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_b_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_c_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女天使合璧侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.2,
+        "prop_needed": "地面 / 大床 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 1 - 跪趴在左侧，专注亲吻抚弄",
+        "B": "侍奉女方 2 - 跪趴在右侧，协同包夹挑逗",
+        "C": "受役男方 - 仰面享受两位少女的左右侍奉"
+      },
+      "description_zh": "豪华的三人 3P 双飞口交大作。两名少女宛如双生天使般分别跪在男方身体两侧，一人主攻一人从旁协助，双手与唇齿交替侍奉。源动作手膝略微下沉 0.20m，通过 +0.20m 补偿后贴地效果绝佳。",
+      "display_label": "【口交侍奉】双女天使合璧侍奉 (Loop 27 - Twin Angels-V2)"
+    },
+    {
+      "id": "mmd_781d8c87fd79",
+      "label": "Welcome - BJV2 2021 Uptade",
+      "selected": true,
+      "shared": true,
+      "duration": 140.03333333333333,
+      "frame_start": 0,
+      "frame_end": 4201,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Welcome - BJV2 2021 Uptade/Welcome - Blowjob V2 - Izumi.vmd",
+          "sha256": "f1a9247add8211d0bfedfec6076b3d3a0ee347cff3bad191a953050c9eaa15ae"
+        },
+        {
+          "file": "Welcome - BJV2 2021 Uptade/Welcome - Blowjob V2 - Maran.vmd",
+          "sha256": "972b43dea9f54516c3b9017822388dcd779bf1fbda32d232a0097088563f844a"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_781d8c87fd79_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.512
+          ],
+          "label_zh": "侍奉方 (女) - 双膝跪在单人椅前地面(0.00m)，微仰头为主人进行深情口交侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_781d8c87fd79_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.512
+          ],
+          "label_zh": "受役方 (男) - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双手自然扶倚享受侍奉"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_781d8c87fd79_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_781d8c87fd79_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "沙发端坐受纳口交",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "seat",
+        "type_zh": "座椅/沙发",
+        "base_height": 0.42,
+        "ground_offset": 0.0,
+        "prop_needed": "单人沙发 / 靠背扶手椅 (座高 ~0.42m，定位点 Anchor_Seat)"
+      },
+      "roles_desc": {
+        "A": "侍奉方 (女) - 双膝跪在单人椅前地面(0.00m)，微仰头为主人进行深情口交侍奉",
+        "B": "受役方 (男) - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双手自然扶倚享受侍奉"
+      },
+      "description_zh": "舒适高雅的单人椅口交侍奉姿态。男方精准对齐单人椅座面定位点（Anchor_Seat 0.42m，双脚稳踏地面），女方双膝跪在椅子正前方地面锚点（Anchor_Chair_Front 0.00m）进行深情侍奉。角色严格对齐家具锚点，家具在场景中保持静止无需移动。",
+      "display_label": "【口交侍奉】沙发端坐受纳口交 (Welcome - BJV2 2021 Uptade)"
+    },
+    {
+      "id": "mmd_87e004f6db53",
+      "label": "Bath House Service V2",
+      "selected": true,
+      "shared": true,
+      "duration": 61.13333333333333,
+      "frame_start": 0,
+      "frame_end": 1834,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Bath House Service V2/Missionary - Izumi.vmd",
+          "sha256": "cbb6c6a90cf2798d7d846b2463abb5dc5b99ed711d847aad19a2341a9a772521"
+        },
+        {
+          "file": "Bath House Service V2/Missionary - Maran.vmd",
+          "sha256": "b92adbdf5926f12f2df0453a8b9a4b6e59dee55fcd02ffb587a823d6f52b4fa2"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_87e004f6db53_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 仰卧平躺地面，双腿曲起分开迎合抽插"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_87e004f6db53_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 双膝跪在女方两腿之间俯身撞击"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_87e004f6db53_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_87e004f6db53_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "日式温泉仰卧正常位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面/水面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 浴室 / 温泉池底 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 仰卧平躺地面，双腿曲起分开迎合抽插",
+        "B": "施力男方 - 双膝跪在女方两腿之间俯身撞击"
+      },
+      "description_zh": "最经典的仰卧面对面正常位（Missionary）。女方平躺在地面双腿架在男方腰际，男方跪姿俯身双手撑地有力律动，双方视线交汇、情感交流最充沛。基准高度完美贴紧 0.00m，适合草地、温泉、地毯等任何场景。",
+      "display_label": "【本番性爱】日式温泉仰卧正常位 (Bath House Service V2)"
+    },
+    {
+      "id": "mmd_43916ffe3d35",
+      "label": "Just Tonight - By Ademar440",
+      "selected": true,
+      "shared": true,
+      "duration": 234.33333333333334,
+      "frame_start": 0,
+      "frame_end": 7030,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Just Tonight - By Ademar440/Just Tonight - Izumi.vmd",
+          "sha256": "3bc9566ddfeddae881c598494b5a5052060d5b20f37014a3c5504f5e63371d6c"
+        },
+        {
+          "file": "Just Tonight - By Ademar440/Just Tonight - Sin Sack.vmd",
+          "sha256": "28dd96746e8f2e53fa60daa7f243ebc02c57a81cb81bf2fb3c040cdd0780a4bc"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_43916ffe3d35_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 跨坐在男方身上，主动摇摆腰肢起伏套弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_43916ffe3d35_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 平躺仰卧享受女方的主动骑乘"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_43916ffe3d35_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_43916ffe3d35_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双人夜色卧姿骑乘",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床铺",
+        "base_height": 0.52,
+        "ground_offset": -0.52,
+        "prop_needed": "双人床 / 席梦思 (高度 ~0.52m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 跨坐在男方身上，主动摇摆腰肢起伏套弄",
+        "B": "施力男方 - 平躺仰卧享受女方的主动骑乘"
+      },
+      "description_zh": "Ademar440 殿堂级卧姿骑乘位（Cowgirl）。长达 234 秒超完整起伏过程，女方跨坐在仰卧男方身上掌握主动权，包含慢速磨蹭、深套骑乘与高潮起伏。原作依托 0.52m 床面，野外播放时启用 -0.52m 补偿即可稳坐地面。",
+      "display_label": "【本番性爱】双人夜色卧姿骑乘 (Just Tonight - By Ademar440)"
+    },
+    {
+      "id": "mmd_2864892bd378",
+      "label": "LHDS V3 - By Ademar440",
+      "selected": true,
+      "shared": true,
+      "duration": 66.9,
+      "frame_start": 0,
+      "frame_end": 2007,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "LHDS V3 - By Ademar440/Love Hotel DS Loop Bikini Izumi.vmd",
+          "sha256": "1183fad9a11b0eac6b30a2b4f9443cb51b2b659596d4a5774f699101aa8ed80e"
+        },
+        {
+          "file": "LHDS V3 - By Ademar440/Love Hotel DS Loop Maran.vmd",
+          "sha256": "c0629dfbfb6b970a47eaffbe05d7f26a29f55b6ab98dd3110e995341f6fb618b"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_2864892bd378_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 双膝跪地双手撑地，臀部翘起承受后入"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_2864892bd378_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 跪在女方身后握住纤腰沉稳撞击"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_2864892bd378_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_2864892bd378_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "情趣后背跪趴位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 榻榻米 / 地毯 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 双膝跪地双手撑地，臀部翘起承受后入",
+        "B": "施力男方 - 跪在女方身后握住纤腰沉稳撞击"
+      },
+      "description_zh": "后背位（Doggy style）的王牌标准动作。女方四肢着地翘臀诱人，男方跪在身后双手扣紧女方骨盆有节奏地前后冲刺。动作循环极其流畅自然，高度精确贴紧地面 0.00m，随时随地都能展开狂野后入。",
+      "display_label": "【本番性爱】情趣后背跪趴位 (LHDS V3 - By Ademar440)"
+    },
+    {
+      "id": "mmd_160b1e7a411c",
+      "label": "Lap Sitting",
+      "selected": true,
+      "shared": true,
+      "duration": 78.0,
+      "frame_start": 0,
+      "frame_end": 2340,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Lap Sitting/Lap Sitting - Izumi.vmd",
+          "sha256": "3f164d731c42479e19074e68499138ab0d4959d072fb121c23cf010d5f9fad96"
+        },
+        {
+          "file": "Lap Sitting/Lap Sitting - Guy.vmd",
+          "sha256": "8c2c6bda01d55645677747d401cd1c6367544ab5ac524d72b86952c77b3c9953"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_160b1e7a411c_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.558
+          ],
+          "label_zh": "受役女方 - 背对男方坐在大腿上，腰肢随撞击上下弹动"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_160b1e7a411c_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.558
+          ],
+          "label_zh": "施力男方 - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双脚踩地，双手环抱女方腰肢"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_160b1e7a411c_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_160b1e7a411c_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "浪漫情侣背面坐位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "seat",
+        "type_zh": "座椅/沙发",
+        "base_height": 0.42,
+        "ground_offset": 0.0,
+        "prop_needed": "单人沙发 / 靠背扶手椅 (座高 ~0.42m，定位点 Anchor_Seat)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 背对男方坐在大腿上，腰肢随撞击上下弹动",
+        "B": "施力男方 - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双脚踩地，双手环抱女方腰肢"
+      },
+      "description_zh": "极为浪漫的单人沙发情侣背面坐位。男方端坐在 0.42m 高度的科技单人椅中央座面（对齐 Anchor_Seat 定位点，双脚稳稳踩在地面），女方背对男方坐在其大腿上（骨盆高 0.68m），男方双手托住女方小腹与胸口自下而上顶弄。家具保持静止，角色严格对齐座面锚点。",
+      "display_label": "【本番性爱】浪漫情侣背面坐位 (Lap Sitting)"
+    },
+    {
+      "id": "mmd_1256ad646811",
+      "label": "Loop 07 - Spooning",
+      "selected": true,
+      "shared": true,
+      "duration": 30.3,
+      "frame_start": 0,
+      "frame_end": 909,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 07 - Spooning/Loop 07 - Spooning - Izumi.vmd",
+          "sha256": "30c415e937215f29f74b79469d7717ba99f699f0ee87cdbafa03994a56b1cb61"
+        },
+        {
+          "file": "Loop 07 - Spooning/Loop 07 - Spooning - Maran.vmd",
+          "sha256": "23bb3e3ac4fa296399d4f383737cb4c8abe722d414f66f4f83a8e22451061910"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_1256ad646811_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 侧躺微屈双腿，背部贴紧男方胸膛迎合深入"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_1256ad646811_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 侧躺贴紧女方身后，单臂搂抱深情抽送"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_1256ad646811_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_1256ad646811_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双人侧卧相拥汤匙位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面通用/被褥",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 地毯 / 床面通用 (0.00m，默认无需家具)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 侧躺微屈双腿，背部贴紧男方胸膛迎合深入",
+        "B": "施力男方 - 侧躺贴紧女方身后，单臂搂抱深情抽送"
+      },
+      "description_zh": "汤匙位（Spooning / 侧卧后入位）。两人像两把叠在一起的汤匙一样朝向同一侧侧躺，男方胸膛紧贴女方美背，单臂搂住女方腰身在后方缓缓抽送。此动作为地面与床榻通用的卧姿动作，骨骼基准面在 0.00m 地面，默认无需配置床具，可直接在地面、地毯或任意平面上自然播放。",
+      "display_label": "【本番性爱】双人侧卧相拥汤匙位 (Loop 07 - Spooning)"
+    },
+    {
+      "id": "mmd_c63e75bc7057",
+      "label": "Loop 33 - Suspended Congress",
+      "selected": true,
+      "shared": true,
+      "duration": 33.333333333333336,
+      "frame_start": 0,
+      "frame_end": 1000,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 33 - Suspended Congress/Loop 33 - Suspended Congress - Izumi.vmd",
+          "sha256": "3130e9f3270225568b3b23e30be87c955b0ad153c45fa3ef5f3e58a45f3dcae7"
+        },
+        {
+          "file": "Loop 33 - Suspended Congress/Loop 33 - Suspended Congress - Maran.vmd",
+          "sha256": "afc7a1f2353386d8b876bccbbb8195f86c276ad6e1da65a5b4abaaae2bd263d2"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_c63e75bc7057_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 双臂勾住男方脖颈，双腿盘腰完全悬空在空中"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_c63e75bc7057_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 双脚站立地面，有力抱起女方一边走动一边深顶"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_c63e75bc7057_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_c63e75bc7057_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "逆火车便当悬空抱操",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "air",
+        "type_zh": "悬空抱操",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "无道具（男方站立承重，女方悬空 1.00m）"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 双臂勾住男方脖颈，双腿盘腰完全悬空在空中",
+        "B": "施力男方 - 双脚站立地面，有力抱起女方一边走动一边深顶"
+      },
+      "description_zh": "震撼的逆向站姿悬空抱操（火车便当）。男方双脚稳踏地面（0.00m），依靠强大的臂力将女方整个抱离地面（女方骨盆悬空在 1.01m 处，双腿紧紧盘绕在男方腰际）。无需任何家具支撑，在野外探险或任意空地上即可凌空狂野交互！",
+      "display_label": "【本番性爱】逆火车便当悬空抱操 (Loop 33 - Suspended Congress)"
+    },
+    {
+      "id": "mmd_fca4bab1635f",
+      "label": "TSFB V2",
+      "selected": true,
+      "shared": true,
+      "duration": 56.7,
+      "frame_start": 0,
+      "frame_end": 1701,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "TSFB V2/Table Sex From Behind Loop Izumi.vmd",
+          "sha256": "7ab2e6adddccc53c7c870ba96e26f4634db9ad6bc66bf2393fd46d406dd3fd0e"
+        },
+        {
+          "file": "TSFB V2/Table Sex From Behind Loop Maran.vmd",
+          "sha256": "59ebc63506e67054596819c31060c399a5796478ce5f7cdbffb92ffe16f5701d"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fca4bab1635f_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "label_zh": "受役女方 - 双脚立地，上半身俯伏在长案桌面上翘臀迎合"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fca4bab1635f_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "label_zh": "施力男方 - 站在女方身后按住细腰激烈撞击"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fca4bab1635f_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fca4bab1635f_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "经典俯身扶桌后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "table",
+        "type_zh": "桌面/科技长案",
+        "base_height": 0.838,
+        "ground_offset": 0.0,
+        "prop_needed": "科技长案桌 / 折纸几何案台 / 办公桌 (台面高 0.838m，双手撑于 Anchor_Desk_Surface)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 双脚立地，上半身俯伏在长案桌面上翘臀迎合",
+        "B": "施力男方 - 站在女方身后按住细腰激烈撞击"
+      },
+      "description_zh": "高人气的经典俯身扶桌后背位（Table Sex From Behind / TSFB V2）。男女双方双脚站立在地面（0.00m），女方上身向前俯伏在 0.838m 高的定制折纸科技长案桌边缘，双手稳定支撑于桌面定位点 Anchor_Desk_Surface，臀部后翘承受男方强烈的站姿后入冲刺。长案下沿配有内嵌发光灯带与外倾八字折棱桌腿，空间开阔无穿模。",
+      "display_label": "【本番性爱】经典俯身扶桌后背位 (TSFB V2)"
+    },
+    {
+      "id": "mmd_86e40adc8f14",
+      "label": "Thigh service",
+      "selected": true,
+      "shared": true,
+      "duration": 49.63333333333333,
+      "frame_start": 0,
+      "frame_end": 1489,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Thigh service/Thigh service - Izumi.vmd",
+          "sha256": "747f6029b0864c0adf940c994ce03bbeab90a26d8073ff6139f37efccd2a8370"
+        },
+        {
+          "file": "Thigh service/Thigh service -Guy.vmd",
+          "sha256": "554417aee5576d6828701c2b61d2c5304c6c3590b8bc49ea30d33afab0536c02"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_86e40adc8f14_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "亲昵女方 - 站立紧贴男方，双腿夹紧男方大腿柔情磨蹭"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_86e40adc8f14_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "相拥男方 - 站立紧搂女方腰身，深情相拥温存摩擦"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_86e40adc8f14_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_86e40adc8f14_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "站姿相拥股间素股",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "亲昵女方 - 站立紧贴男方，双腿夹紧男方大腿柔情磨蹭",
+        "B": "相拥男方 - 站立紧搂女方腰身，深情相拥温存摩擦"
+      },
+      "description_zh": "站姿紧密相拥的大腿夹蹭（素股 / Thigh service）。男女双方站立在地面（0.00m）紧紧相拥，女方将双腿夹住男方大腿内侧轻轻磨蹭，双手环抱男方颈背。动作既是深情的站立拥抱，又带有脸红心跳的素股调情，日常互动极佳。",
+      "display_label": "【日常温存】站姿相拥股间素股 (Thigh service)"
+    }
+  ],
+  "clips": [
+    {
+      "id": "mmd_0a3f6ba5f5de_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_0a3f6ba5f5de_a.tres",
+      "frames": 2549,
+      "duration": 84.93333333333334,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 9246368,
+      "source": ".model_import_build/mmd_selected/mmd_0a3f6ba5f5de_a.glb",
+      "source_sha256": "053d62a05c37906104bcd010dfbc17604b3f7f2de30b44d456a9f0ce1b897449",
+      "output_sha256": "f9b2d72b5284a51b3f4f13043423b34e3af8aecd6635d26aa97ddd7c22bf0153",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_0a3f6ba5f5de_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.6113547477158985e-06,
+      "standardize_elapsed_s": 3.0426300999242812,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 5.900558791525164e-07,
+      "pack": "mmd_0a3f6ba5f5de",
+      "role": "A",
+      "source_file": "Armchair Paizuri - By Ademar440/Armchair Paizuri - Izumi.vmd",
+      "source_vmd_sha256": "601f5b2f68662737558ab2f646df4cdb79a92ecb110fb1fd1b90f05e8633e153"
+    },
+    {
+      "id": "mmd_0a3f6ba5f5de_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_0a3f6ba5f5de_b.tres",
+      "frames": 2549,
+      "duration": 84.93333333333334,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 9143613,
+      "source": ".model_import_build/mmd_selected/mmd_0a3f6ba5f5de_b.glb",
+      "source_sha256": "c86a5d12fbd1b034526dd42ff91f19598be911d4b45a1bbcaa660c9f5e76e085",
+      "output_sha256": "0d17006bf9a62a7e3f3d7135694574703ab9e835e1fedd23ecfa4a75009114a1",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_0a3f6ba5f5de_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.5162664751371124e-08,
+      "standardize_elapsed_s": 3.908688099938445,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 4.498201265371913e-07,
+      "pack": "mmd_0a3f6ba5f5de",
+      "role": "B",
+      "source_file": "Armchair Paizuri - By Ademar440/Armchair Paizuri - Maran.vmd",
+      "source_vmd_sha256": "3fc15cf1cc0d051846ffb17c11731edef722143bff0b5677d41a976e71a68198"
+    },
+    {
+      "id": "mmd_16a2ecfb7781_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_16a2ecfb7781_a.tres",
+      "frames": 1991,
+      "duration": 66.33333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 7200374,
+      "source": ".model_import_build/mmd_selected/mmd_16a2ecfb7781_a.glb",
+      "source_sha256": "29b845f3c27b38dfaf1ff1fb1ba2dc7078f611c26742d1d8fdca51365918a168",
+      "output_sha256": "6509a1f3ff01dcccd443376da88c350dcdf3f6176390aea038779e94bf3df64b",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_16a2ecfb7781_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 5.079500878739374e-06,
+      "standardize_elapsed_s": 3.1548043000511825,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 6.152934677023464e-07,
+      "pack": "mmd_16a2ecfb7781",
+      "role": "A",
+      "source_file": "BJ in Bed/Blowjob in Bed - Izumi.vmd",
+      "source_vmd_sha256": "ec60c551dbd27fbf813e4011158b343fb0352e9dd5c95ef19756ae302266a5b9"
+    },
+    {
+      "id": "mmd_16a2ecfb7781_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_16a2ecfb7781_b.tres",
+      "frames": 1991,
+      "duration": 66.33333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 2,
+      "bytes": 7087799,
+      "source": ".model_import_build/mmd_selected/mmd_16a2ecfb7781_b.glb",
+      "source_sha256": "b70174a0ad373f8959371b37e44023157c2d8b7ad4e5dfc96c61e2c3dc4ea790",
+      "output_sha256": "cd1c26b11b46b3582cff095561a6da55d8b0e82ae2e0e123dc940f527398e923",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_16a2ecfb7781_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.410317036071307e-07,
+      "standardize_elapsed_s": 3.2418334999820217,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 5.405651672845201e-07,
+      "pack": "mmd_16a2ecfb7781",
+      "role": "B",
+      "source_file": "BJ in Bed/Blowjob in Bed - Maran.vmd",
+      "source_vmd_sha256": "e4b4203fd3d4d0e0cfd527765de1d6f38f74470c87f8065792f4c2feb9256334"
+    },
+    {
+      "id": "mmd_67d58e9d607e_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_67d58e9d607e_a.tres",
+      "frames": 1121,
+      "duration": 37.333333333333336,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 4161188,
+      "source": ".model_import_build/mmd_selected/mmd_67d58e9d607e_a.glb",
+      "source_sha256": "1b89045328d2f1efa62069916474b6c71c695caaecc78ab5d3293c922de7224f",
+      "output_sha256": "779495c76e4ed5470f19cf12ec5e8321ee8fea8d224cd8e33ff682af5b915ca2",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_67d58e9d607e_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 4.786801939861418e-07,
+      "standardize_elapsed_s": 1.881390399998054,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 1.0185859287757791e-06,
+      "pack": "mmd_67d58e9d607e",
+      "role": "A",
+      "source_file": "Dominating FJ/izumi.vmd",
+      "source_vmd_sha256": "60f152b726c39020f8779030347c586ffa6b6faf8f2c180920449fcd9cc6a7ef"
+    },
+    {
+      "id": "mmd_67d58e9d607e_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_67d58e9d607e_b.tres",
+      "frames": 1121,
+      "duration": 37.333333333333336,
+      "tracks": 59,
+      "constant_rotation_tracks": 32,
+      "bytes": 1901205,
+      "source": ".model_import_build/mmd_selected/mmd_67d58e9d607e_b.glb",
+      "source_sha256": "64619d59b69f37086379efde398dabfad26fd23f72f93fdd081c0e7a9e3f3edf",
+      "output_sha256": "b8b673d90023ebec067532046429405242fe9dd6ad3556510192182e1712b94c",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_67d58e9d607e_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.1200484983930892e-11,
+      "standardize_elapsed_s": 1.7650097999721766,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 4.1201104410584245e-07,
+      "pack": "mmd_67d58e9d607e",
+      "role": "B",
+      "source_file": "Dominating FJ/guy.vmd",
+      "source_vmd_sha256": "902d48c973cb4735bf6796471136acb16272daac99f40b37b86a244dd4dd5300"
+    },
+    {
+      "id": "mmd_6e891982bb51_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_6e891982bb51_a.tres",
+      "frames": 641,
+      "duration": 21.333333333333332,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 2292980,
+      "source": ".model_import_build/mmd_selected/mmd_6e891982bb51_a.glb",
+      "source_sha256": "a5b14c744de09d404e864e3a73d4e2445642333b79d276e3af64bef12e9fbfc5",
+      "output_sha256": "d42727412b484ed269ad6ae788e17a905dd5a369fdd80d0b50ebf491d12688f5",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_6e891982bb51_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.997630845213983e-07,
+      "standardize_elapsed_s": 1.0524970999686047,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 8.805565060790871e-07,
+      "pack": "mmd_6e891982bb51",
+      "role": "A",
+      "source_file": "Loop 02/Izumi Enjoys.vmd",
+      "source_vmd_sha256": "9f1cef1fe8b68bd93f4d3151dd9974ae9a8c0c077f95470eaea9e1214f73cd11"
+    },
+    {
+      "id": "mmd_71dec5bd8390_a",
+      "resource": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+      "frames": 481,
+      "duration": 16.0,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 1743004,
+      "source": "assets/characters/mmd_validation/keqing_vrm_loop03.tres",
+      "source_sha256": "78aa229b809100f558d0339bebbf31557872712e16656427f04af435c934b8cf",
+      "output_sha256": "b624be654302b0a51e4504e82ee57f285b9de2f1de26f9b9b16bedfc88e80692",
+      "reference_height": 0.9838524702936413,
+      "source_semantic_pelvis": "下半身",
+      "source_body_root": "Hips",
+      "reference": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a_reference.json",
+      "reused": true,
+      "pack": "mmd_71dec5bd8390",
+      "role": "A",
+      "source_file": "Loop 03/Izumi.vmd",
+      "source_vmd_sha256": "72c8b919c6b5f50f9ce856cd0a562b3ebd03e680a33dbf0230d78e19d9ef5c9f"
+    },
+    {
+      "id": "mmd_71dec5bd8390_b",
+      "resource": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+      "frames": 481,
+      "duration": 16.0,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 1715255,
+      "source": "assets/characters/mmd_validation/paired/ganyu_role_b.tres",
+      "source_sha256": "bb1c4987faaa3646eb726c89f1e89082c7ffc574eb56d825edfd97f4cea6feb8",
+      "output_sha256": "9edf2d92605ba1fe08e0c3d9008568ef0c73c89f6f0ef0dcadbfe794fb0c0aca",
+      "reference_height": 0.9769537867977787,
+      "source_semantic_pelvis": "下半身",
+      "source_body_root": "腰",
+      "reference": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b_reference.json",
+      "reused": true,
+      "pack": "mmd_71dec5bd8390",
+      "role": "B",
+      "source_file": "Loop 03/Kaat.vmd",
+      "source_vmd_sha256": "656bfe4b2312d920b69cd9b2ace2f8695f3b044e2228adc1bdcdbba96d0640bc"
+    },
+    {
+      "id": "mmd_aec34d147925_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_aec34d147925_a.tres",
+      "frames": 611,
+      "duration": 20.333333333333332,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 2233527,
+      "source": ".model_import_build/mmd_selected/mmd_aec34d147925_a.glb",
+      "source_sha256": "b411408bb345842e0bd02c1c6af3b3322557faac829dd11a3a4628f4e53f090f",
+      "output_sha256": "5d6b5eb079c031831c9a82bbbe78f88f64552005bbde763ea4ceb44451053ef7",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_aec34d147925_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 7.15007179297178e-08,
+      "standardize_elapsed_s": 1.0079232000280172,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 6.920622896989061e-07,
+      "pack": "mmd_aec34d147925",
+      "role": "A",
+      "source_file": "Loop 05/Izumi.vmd",
+      "source_vmd_sha256": "e403de5641a9aa92f2093c4118dae941d7065fb8b28078cd4d8c5e714cd2e47e"
+    },
+    {
+      "id": "mmd_aec34d147925_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_aec34d147925_b.tres",
+      "frames": 611,
+      "duration": 20.333333333333332,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 2206861,
+      "source": ".model_import_build/mmd_selected/mmd_aec34d147925_b.glb",
+      "source_sha256": "e80360fcde29cca3f080d030a243a73dbc5e8e6995dce27191c5c3a645aa5d3c",
+      "output_sha256": "6fe37c73016fdc799102fa88a3cfe0ef7c9816029a49c42da7971fe70de58d81",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_aec34d147925_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 3.834412578007651e-07,
+      "standardize_elapsed_s": 1.079947100020945,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 6.492273648722308e-07,
+      "pack": "mmd_aec34d147925",
+      "role": "B",
+      "source_file": "Loop 05/Kaat.vmd",
+      "source_vmd_sha256": "49fc9d824deb94fdef289c8055ce6a9da22ecea7f5bdf711ea2e82d1c6f84a77"
+    },
+    {
+      "id": "mmd_9957977a1355_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_9957977a1355_a.tres",
+      "frames": 1003,
+      "duration": 33.4,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 3598089,
+      "source": ".model_import_build/mmd_selected/mmd_9957977a1355_a.glb",
+      "source_sha256": "5618d5af0bee93b53a937ad6066a68187be8f38c69ab6ddb5ae1a5620eab6e98",
+      "output_sha256": "dcb5cad5e1e6046ad6ad577dca1633d3b908aa89577fb618fad625f7d4471e7b",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_9957977a1355_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.0041156443263421e-06,
+      "standardize_elapsed_s": 1.6753932000137866,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 7.336457744295103e-07,
+      "pack": "mmd_9957977a1355",
+      "role": "A",
+      "source_file": "Loop 08/Izumi.vmd",
+      "source_vmd_sha256": "cb56be8e601fa9effa62b342577134d949421ec2d29c4ea8ee7939e638284dff"
+    },
+    {
+      "id": "mmd_9957977a1355_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_9957977a1355_b.tres",
+      "frames": 1003,
+      "duration": 33.4,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 3673963,
+      "source": ".model_import_build/mmd_selected/mmd_9957977a1355_b.glb",
+      "source_sha256": "75779bcfb407becc060ec5dc07f4d3cce14be040e4f604e5826a3a0d624f3063",
+      "output_sha256": "51dbf6058562ccfb659801104b448acafe917b3cb0fc468c058853a3f8bae5a9",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_9957977a1355_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.1134788726340226e-06,
+      "standardize_elapsed_s": 1.6740592999849468,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 7.133906604996815e-07,
+      "pack": "mmd_9957977a1355",
+      "role": "B",
+      "source_file": "Loop 08/Kaat.vmd",
+      "source_vmd_sha256": "495a5f7e601081a7a06e4a9126d441608629ff303da0b92116797444af6bf17d"
+    },
+    {
+      "id": "mmd_fcc0340f8227_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_fcc0340f8227_a.tres",
+      "frames": 1120,
+      "duration": 37.3,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 4094418,
+      "source": ".model_import_build/mmd_selected/mmd_fcc0340f8227_a.glb",
+      "source_sha256": "388dfbe48b9d807f6350018e297fc60c3a96f4138f515c7f210aae8ca256805f",
+      "output_sha256": "94987b4a67e735a4e9efee1b481d698e3699bb142cf3a37d9c04134fb40131ee",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_fcc0340f8227_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.7014763825938815e-07,
+      "standardize_elapsed_s": 1.9055862999521196,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 6.294748585040695e-07,
+      "pack": "mmd_fcc0340f8227",
+      "role": "A",
+      "source_file": "Loop 13 - KBJ/Izumi.vmd",
+      "source_vmd_sha256": "ccbb2e4281c9657858049259f9f494dda0450dc8e0ff9923e9f8e2fe70110cf8"
+    },
+    {
+      "id": "mmd_fcc0340f8227_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_fcc0340f8227_b.tres",
+      "frames": 1120,
+      "duration": 37.3,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 4178146,
+      "source": ".model_import_build/mmd_selected/mmd_fcc0340f8227_b.glb",
+      "source_sha256": "81b438a092ed3352321897993b19697c3bc649aa718bd365b2fd486182f084f5",
+      "output_sha256": "057e2d8e27b846086fad49e6548f497e10f6be453c7012dfff9936a1dc89927b",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_fcc0340f8227_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.8136065971230408e-07,
+      "standardize_elapsed_s": 1.8814679000061005,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 7.539457464619601e-07,
+      "pack": "mmd_fcc0340f8227",
+      "role": "B",
+      "source_file": "Loop 13 - KBJ/Sin Sack.vmd",
+      "source_vmd_sha256": "c0344ddc7c2b39861fa6cd54e2176693ccb825362f6e020e159fcdea71f5e7c1"
+    },
+    {
+      "id": "mmd_8c5c490fb87c_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_8c5c490fb87c_a.tres",
+      "frames": 1001,
+      "duration": 33.333333333333336,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 3707751,
+      "source": ".model_import_build/mmd_selected/mmd_8c5c490fb87c_a.glb",
+      "source_sha256": "ab34117a2bb5c1e1caaaac1d164a13d8c8f0b511e81e8eafb8ecd647835d1578",
+      "output_sha256": "7127130ba4dc48774189918f81e2ee988baf79796b5bcadca0bc7d91a6743938",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_8c5c490fb87c_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 4.7451533805031865e-07,
+      "standardize_elapsed_s": 1.689622199977748,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 7.646311476799563e-07,
+      "pack": "mmd_8c5c490fb87c",
+      "role": "A",
+      "source_file": "Loop 17 - Chikan 01/Loop 17 - Chickan 01 - Izumi.vmd",
+      "source_vmd_sha256": "a44c20ce24ca736e516536347a292c07e720c9c4dd34d3ec09c947225ab3bafc"
+    },
+    {
+      "id": "mmd_8c5c490fb87c_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_8c5c490fb87c_b.tres",
+      "frames": 1001,
+      "duration": 33.333333333333336,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 3677564,
+      "source": ".model_import_build/mmd_selected/mmd_8c5c490fb87c_b.glb",
+      "source_sha256": "5e2f53795fa0594817e7d7185605e870434c69e0c8b4a001d7b366d78abb90a3",
+      "output_sha256": "9a30099083814c5d2e635efe2334e79a1812ff2c7a75ee3c2ddfa95e1004fe35",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_8c5c490fb87c_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 3.287396904694262e-07,
+      "standardize_elapsed_s": 1.6751323000062257,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 9.94701341884055e-07,
+      "pack": "mmd_8c5c490fb87c",
+      "role": "B",
+      "source_file": "Loop 17 - Chikan 01/Loop 17 - Chickan 01 - SS 18-22.vmd",
+      "source_vmd_sha256": "ca868cfa6c53353c6feb081aa7a9732553d5e0b52a39075362255bb40e342e6e"
+    },
+    {
+      "id": "mmd_beee0d2eb57b_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_beee0d2eb57b_a.tres",
+      "frames": 1009,
+      "duration": 33.6,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 3666078,
+      "source": ".model_import_build/mmd_selected/mmd_beee0d2eb57b_a.glb",
+      "source_sha256": "7a5329b1c22a077ae8f704d2d8d589ce0fa32e7b59de565d0af7cce9a6b436d6",
+      "output_sha256": "a57917af94c3cd4754c9d56d1a4f5f9e3ef785cae55c9b87574e9e7e1e68b90e",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_beee0d2eb57b_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 6.465063901589518e-07,
+      "standardize_elapsed_s": 1.6486441000597551,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 7.030862473134451e-07,
+      "pack": "mmd_beee0d2eb57b",
+      "role": "A",
+      "source_file": "Loop 20 - Chikan 03/Loop 20 - Chikan 03 - Izumi.vmd",
+      "source_vmd_sha256": "059af21df0ed821017ee343ad187d98ba4908fb5c584197a9c4eb1a2159011ea"
+    },
+    {
+      "id": "mmd_beee0d2eb57b_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_beee0d2eb57b_b.tres",
+      "frames": 1009,
+      "duration": 33.6,
+      "tracks": 59,
+      "constant_rotation_tracks": 10,
+      "bytes": 3022712,
+      "source": ".model_import_build/mmd_selected/mmd_beee0d2eb57b_b.glb",
+      "source_sha256": "974afd65e894ad545afd4fc986010d34780f06fb32c4e815e84515263c189728",
+      "output_sha256": "081263a10e8cabc32ee3834f2aa1a43d0633561344777f0976b468fb9efc0ffd",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_beee0d2eb57b_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 9.392884214864949e-07,
+      "standardize_elapsed_s": 1.6224952000193298,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 5.650359849187571e-07,
+      "pack": "mmd_beee0d2eb57b",
+      "role": "B",
+      "source_file": "Loop 20 - Chikan 03/Loop 20 - Chikan 03 - SS 18-22.vmd",
+      "source_vmd_sha256": "5a386b02e54b7dcf9bf6e639e3d74fb501f62b600bf0111361294d04fb2d8be9"
+    },
+    {
+      "id": "mmd_7869c66910b9_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_a.tres",
+      "frames": 2001,
+      "duration": 66.66666666666667,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 7313737,
+      "source": ".model_import_build/mmd_selected/mmd_7869c66910b9_a.glb",
+      "source_sha256": "c041f6843e2f998e083a6b116e54c517cdc8f48c66d86d4bdd4fada71eea2cd0",
+      "output_sha256": "04386c29a8deb89a2444cc5cc8c2c9f4b76260654f7e9f289f7171e31717cb35",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.2700391915653206e-06,
+      "standardize_elapsed_s": 3.227603599894792,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 5.202970492296138e-07,
+      "pack": "mmd_7869c66910b9",
+      "role": "A",
+      "source_file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - Izumi.vmd",
+      "source_vmd_sha256": "954da1c0447e4552384891378422378c3b97e04100674a68385488b1f7e2e355"
+    },
+    {
+      "id": "mmd_7869c66910b9_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_b.tres",
+      "frames": 2001,
+      "duration": 66.66666666666667,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 7299959,
+      "source": ".model_import_build/mmd_selected/mmd_7869c66910b9_b.glb",
+      "source_sha256": "e407b6b5a827615507a4b6c5d58d46ca824ac5be1b16748fa26932888f5a2b91",
+      "output_sha256": "bbbe4d23fccdfc279fa2321c1e1cdebb9e3825613d0d0991b1813d23fc8cfe07",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 4.6699096206345714e-08,
+      "standardize_elapsed_s": 3.050035799969919,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 6.320931322419289e-07,
+      "pack": "mmd_7869c66910b9",
+      "role": "B",
+      "source_file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - Rin.vmd",
+      "source_vmd_sha256": "98027b4f0986a46e56a4cca4314180e2dbe2a94941ff0c980fd39b76a452c6cb"
+    },
+    {
+      "id": "mmd_7869c66910b9_c",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_c.tres",
+      "frames": 2001,
+      "duration": 66.66666666666667,
+      "tracks": 59,
+      "constant_rotation_tracks": 10,
+      "bytes": 6098581,
+      "source": ".model_import_build/mmd_selected/mmd_7869c66910b9_c.glb",
+      "source_sha256": "ed512b36ffd4ac830d84ac7396e874f4f3387362a5639c8950cef3db7cddbfcc",
+      "output_sha256": "9e68d1c5a08391f5ec13a0902249fe051d5a08213b8daeda7f7d4c060aac3827",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_c_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 7.102068419473362e-08,
+      "standardize_elapsed_s": 3.1608224000083283,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 5.388294709156935e-07,
+      "pack": "mmd_7869c66910b9",
+      "role": "C",
+      "source_file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - SS 18-22.vmd",
+      "source_vmd_sha256": "54a30eaa8bf403028add3247c0eceb77400a9e6ec73bad4187b8202ea738d08c"
+    },
+    {
+      "id": "mmd_781d8c87fd79_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_781d8c87fd79_a.tres",
+      "frames": 4202,
+      "duration": 140.03333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 0,
+      "bytes": 15560868,
+      "source": ".model_import_build/mmd_selected/mmd_781d8c87fd79_a.glb",
+      "source_sha256": "7fa3e46cca2285feebe524d2af3987b0c16fd62cc4b10f2963f3531c8aff3d6c",
+      "output_sha256": "ec60321ed329525cba0d98c66ad2f373f52a9e44469e4cf9ebd989996dad3ecb",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_781d8c87fd79_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.1749809442074266e-07,
+      "standardize_elapsed_s": 6.764377700048499,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 6.704798136100249e-07,
+      "pack": "mmd_781d8c87fd79",
+      "role": "A",
+      "source_file": "Welcome - BJV2 2021 Uptade/Welcome - Blowjob V2 - Izumi.vmd",
+      "source_vmd_sha256": "f1a9247add8211d0bfedfec6076b3d3a0ee347cff3bad191a953050c9eaa15ae"
+    },
+    {
+      "id": "mmd_781d8c87fd79_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_781d8c87fd79_b.tres",
+      "frames": 4202,
+      "duration": 140.03333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 8,
+      "bytes": 13445951,
+      "source": ".model_import_build/mmd_selected/mmd_781d8c87fd79_b.glb",
+      "source_sha256": "dc654204c341b910a4b1cc5bd8395568aa633cdd744318307a3a3fcd4a59491b",
+      "output_sha256": "363aeaefb06073ab2db4bf19c032a3b35d8e11b9039b219ecb0872f534e2d086",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_781d8c87fd79_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 6.855806777839035e-08,
+      "standardize_elapsed_s": 6.771677799988538,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 6.419616707723855e-07,
+      "pack": "mmd_781d8c87fd79",
+      "role": "B",
+      "source_file": "Welcome - BJV2 2021 Uptade/Welcome - Blowjob V2 - Maran.vmd",
+      "source_vmd_sha256": "972b43dea9f54516c3b9017822388dcd779bf1fbda32d232a0097088563f844a"
+    },
+    {
+      "id": "mmd_87e004f6db53_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_87e004f6db53_a.tres",
+      "frames": 1835,
+      "duration": 61.13333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 6603636,
+      "source": ".model_import_build/mmd_selected/mmd_87e004f6db53_a.glb",
+      "source_sha256": "f996003ad8fe6c3d0dbacb252ccb17828759adf83425a581a17c176be6f07a03",
+      "output_sha256": "5e5d65f9acf7a87886328cf853fef9abc4b740aba2092a9f8dda4011f175124d",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_87e004f6db53_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.386212046984193e-06,
+      "standardize_elapsed_s": 2.8894585000816733,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 4.851466594964178e-07,
+      "pack": "mmd_87e004f6db53",
+      "role": "A",
+      "source_file": "Bath House Service V2/Missionary - Izumi.vmd",
+      "source_vmd_sha256": "cbb6c6a90cf2798d7d846b2463abb5dc5b99ed711d847aad19a2341a9a772521"
+    },
+    {
+      "id": "mmd_87e004f6db53_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_87e004f6db53_b.tres",
+      "frames": 1835,
+      "duration": 61.13333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 6713491,
+      "source": ".model_import_build/mmd_selected/mmd_87e004f6db53_b.glb",
+      "source_sha256": "e6a2052e8c92ec9f55366b232873c0906d607a136ab18655b395dfb19f800adb",
+      "output_sha256": "0ec10b6f756c305a5195e57d5971ccde757ae0d0cc802c2f8beec870148535f4",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_87e004f6db53_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.116561467506827e-06,
+      "standardize_elapsed_s": 2.9051316999830306,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 4.867209748165212e-07,
+      "pack": "mmd_87e004f6db53",
+      "role": "B",
+      "source_file": "Bath House Service V2/Missionary - Maran.vmd",
+      "source_vmd_sha256": "b92adbdf5926f12f2df0453a8b9a4b6e59dee55fcd02ffb587a823d6f52b4fa2"
+    },
+    {
+      "id": "mmd_43916ffe3d35_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_43916ffe3d35_a.tres",
+      "frames": 7031,
+      "duration": 234.33333333333334,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 25562355,
+      "source": ".model_import_build/mmd_selected/mmd_43916ffe3d35_a.glb",
+      "source_sha256": "4d9c9047921c1dca5bd382d9076947852f379d5a1c156d61b5c4c95863f4d659",
+      "output_sha256": "ebe1cb7384de73012713b009a50c386e83031f115de7447de2248f142ac1d870",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_43916ffe3d35_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.2505270462481732e-06,
+      "standardize_elapsed_s": 10.792086099972948,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 7.450953116640914e-07,
+      "pack": "mmd_43916ffe3d35",
+      "role": "A",
+      "source_file": "Just Tonight - By Ademar440/Just Tonight - Izumi.vmd",
+      "source_vmd_sha256": "3bc9566ddfeddae881c598494b5a5052060d5b20f37014a3c5504f5e63371d6c"
+    },
+    {
+      "id": "mmd_43916ffe3d35_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_43916ffe3d35_b.tres",
+      "frames": 7031,
+      "duration": 234.33333333333334,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 25637877,
+      "source": ".model_import_build/mmd_selected/mmd_43916ffe3d35_b.glb",
+      "source_sha256": "3187abf950875ffce754dc8762607bcce2ef26715c2350aa089ae84e6207ffa8",
+      "output_sha256": "202c3a69de3983ec372dd3c2081ef3d6163a5bbae0650ab3b74fb05c1eee3933",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_43916ffe3d35_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 4.769917640035093e-07,
+      "standardize_elapsed_s": 10.871034999960102,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 5.015740597160708e-07,
+      "pack": "mmd_43916ffe3d35",
+      "role": "B",
+      "source_file": "Just Tonight - By Ademar440/Just Tonight - Sin Sack.vmd",
+      "source_vmd_sha256": "28dd96746e8f2e53fa60daa7f243ebc02c57a81cb81bf2fb3c040cdd0780a4bc"
+    },
+    {
+      "id": "mmd_2864892bd378_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_2864892bd378_a.tres",
+      "frames": 2008,
+      "duration": 66.9,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 7350415,
+      "source": ".model_import_build/mmd_selected/mmd_2864892bd378_a.glb",
+      "source_sha256": "1abbcd5c9aaa1a0ce719629927882d99deb2e0ae7274942905e620737d6ab20b",
+      "output_sha256": "db3795c3c7ec0852156d4e4dd1268dd0e3aa07a866cbe0df23a0b7c1ff72f611",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_2864892bd378_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.0007610289987654e-06,
+      "standardize_elapsed_s": 3.2062569999834523,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 4.3316012185062867e-07,
+      "pack": "mmd_2864892bd378",
+      "role": "A",
+      "source_file": "LHDS V3 - By Ademar440/Love Hotel DS Loop Bikini Izumi.vmd",
+      "source_vmd_sha256": "1183fad9a11b0eac6b30a2b4f9443cb51b2b659596d4a5774f699101aa8ed80e"
+    },
+    {
+      "id": "mmd_2864892bd378_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_2864892bd378_b.tres",
+      "frames": 2008,
+      "duration": 66.9,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 7322238,
+      "source": ".model_import_build/mmd_selected/mmd_2864892bd378_b.glb",
+      "source_sha256": "d8d2f203f0240c4878690db88001206a7c6b12e35303706c09de4c9a4c6c1cc0",
+      "output_sha256": "03f8e1924f622457084d7557b70c444cad6cb82ea14a924609d89a364606a1a6",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_2864892bd378_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 3.29118228525882e-06,
+      "standardize_elapsed_s": 3.068491299985908,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 4.523219466850188e-07,
+      "pack": "mmd_2864892bd378",
+      "role": "B",
+      "source_file": "LHDS V3 - By Ademar440/Love Hotel DS Loop Maran.vmd",
+      "source_vmd_sha256": "c0629dfbfb6b970a47eaffbe05d7f26a29f55b6ab98dd3110e995341f6fb618b"
+    },
+    {
+      "id": "mmd_160b1e7a411c_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_160b1e7a411c_a.tres",
+      "frames": 2341,
+      "duration": 78.0,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 8516517,
+      "source": ".model_import_build/mmd_selected/mmd_160b1e7a411c_a.glb",
+      "source_sha256": "d8f729ca5a7ebd295aaa39ef6b394147aafee20288c1c3762f19cfaf4b30b5a8",
+      "output_sha256": "cb5b4c1cc060163480dbbcf6fe543ad770d59cfbbf581467f80455770ddf055e",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_160b1e7a411c_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.4432899320127035e-15,
+      "standardize_elapsed_s": 3.619700099923648,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 7.233589091908914e-07,
+      "pack": "mmd_160b1e7a411c",
+      "role": "A",
+      "source_file": "Lap Sitting/Lap Sitting - Izumi.vmd",
+      "source_vmd_sha256": "3f164d731c42479e19074e68499138ab0d4959d072fb121c23cf010d5f9fad96"
+    },
+    {
+      "id": "mmd_160b1e7a411c_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_160b1e7a411c_b.tres",
+      "frames": 2341,
+      "duration": 78.0,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 8520669,
+      "source": ".model_import_build/mmd_selected/mmd_160b1e7a411c_b.glb",
+      "source_sha256": "e315a8f9f9ab5e68c4bd72ba35b783876bd842eff5af3ce686c385e2e1b8e81d",
+      "output_sha256": "07e71428cd927900fccfe8b1c966493aec51a72573ff2487ba2f5e1c980b2162",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_160b1e7a411c_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.7763568394002505e-15,
+      "standardize_elapsed_s": 3.575652400031686,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 4.6566128730773926e-07,
+      "pack": "mmd_160b1e7a411c",
+      "role": "B",
+      "source_file": "Lap Sitting/Lap Sitting - Guy.vmd",
+      "source_vmd_sha256": "8c2c6bda01d55645677747d401cd1c6367544ab5ac524d72b86952c77b3c9953"
+    },
+    {
+      "id": "mmd_1256ad646811_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_1256ad646811_a.tres",
+      "frames": 910,
+      "duration": 30.3,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 3287268,
+      "source": ".model_import_build/mmd_selected/mmd_1256ad646811_a.glb",
+      "source_sha256": "68714596f958c7479a9c8193421bd6fc48ab82a9add8940a6dce8c42b0343eb4",
+      "output_sha256": "d834edf5366914ba22961736ffa9722ae715624aadfe83b02e4269110d52a3c7",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_1256ad646811_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.887597331246994e-07,
+      "standardize_elapsed_s": 1.442576100002043,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 6.53658420757349e-07,
+      "pack": "mmd_1256ad646811",
+      "role": "A",
+      "source_file": "Loop 07 - Spooning/Loop 07 - Spooning - Izumi.vmd",
+      "source_vmd_sha256": "30c415e937215f29f74b79469d7717ba99f699f0ee87cdbafa03994a56b1cb61"
+    },
+    {
+      "id": "mmd_1256ad646811_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_1256ad646811_b.tres",
+      "frames": 910,
+      "duration": 30.3,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 3288988,
+      "source": ".model_import_build/mmd_selected/mmd_1256ad646811_b.glb",
+      "source_sha256": "7b9df4b2b1b974356e54ce005b708b37944d2a51e5a0a0059662bbe48e76c535",
+      "output_sha256": "fc25344e8849c9fe03011d9077cf7950fe1accd1163587ec4c1446c275485c09",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_1256ad646811_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.4707961263081835e-07,
+      "standardize_elapsed_s": 1.51217220001854,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 4.5783196376971053e-07,
+      "pack": "mmd_1256ad646811",
+      "role": "B",
+      "source_file": "Loop 07 - Spooning/Loop 07 - Spooning - Maran.vmd",
+      "source_vmd_sha256": "23bb3e3ac4fa296399d4f383737cb4c8abe722d414f66f4f83a8e22451061910"
+    },
+    {
+      "id": "mmd_c63e75bc7057_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_c63e75bc7057_a.tres",
+      "frames": 1001,
+      "duration": 33.333333333333336,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 3628760,
+      "source": ".model_import_build/mmd_selected/mmd_c63e75bc7057_a.glb",
+      "source_sha256": "c3878572e72a01bffc1218e32ddbbd01d4c43ecc5c8845b59faa2a0ccafa6cfb",
+      "output_sha256": "d6a766a48ee608b32bdfcff946a22ff26eadbd9658515f2880c36860d246b338",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_c63e75bc7057_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.403445043597241e-06,
+      "standardize_elapsed_s": 1.566486999974586,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 7.348554137908192e-07,
+      "pack": "mmd_c63e75bc7057",
+      "role": "A",
+      "source_file": "Loop 33 - Suspended Congress/Loop 33 - Suspended Congress - Izumi.vmd",
+      "source_vmd_sha256": "3130e9f3270225568b3b23e30be87c955b0ad153c45fa3ef5f3e58a45f3dcae7"
+    },
+    {
+      "id": "mmd_c63e75bc7057_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_c63e75bc7057_b.tres",
+      "frames": 1001,
+      "duration": 33.333333333333336,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 3635392,
+      "source": ".model_import_build/mmd_selected/mmd_c63e75bc7057_b.glb",
+      "source_sha256": "f99fa07e2a461c804516a8cc3e76dee904fc859373322e949c4609efaa648f6c",
+      "output_sha256": "098be85467923ef4bf86e9398b51e297ccaac367d2c8cb996fafd0c1444f188f",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_c63e75bc7057_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 6.516454440497199e-07,
+      "standardize_elapsed_s": 1.6395245000021532,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 7.474477264526173e-07,
+      "pack": "mmd_c63e75bc7057",
+      "role": "B",
+      "source_file": "Loop 33 - Suspended Congress/Loop 33 - Suspended Congress - Maran.vmd",
+      "source_vmd_sha256": "afc7a1f2353386d8b876bccbbb8195f86c276ad6e1da65a5b4abaaae2bd263d2"
+    },
+    {
+      "id": "mmd_fca4bab1635f_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_fca4bab1635f_a.tres",
+      "frames": 1702,
+      "duration": 56.7,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 6220623,
+      "source": ".model_import_build/mmd_selected/mmd_fca4bab1635f_a.glb",
+      "source_sha256": "6a5812c50bece1a4af45bee1b60b4f761ea40e5ff87d426f19047502958eeb96",
+      "output_sha256": "2a105c617e5e88d4553e3e9955a8639764742c4cea455809edaf74cb0e6bf5d6",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_fca4bab1635f_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 3.6010879921402617e-07,
+      "standardize_elapsed_s": 2.5214578999439254,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 8.379833310247953e-07,
+      "pack": "mmd_fca4bab1635f",
+      "role": "A",
+      "source_file": "TSFB V2/Table Sex From Behind Loop Izumi.vmd",
+      "source_vmd_sha256": "7ab2e6adddccc53c7c870ba96e26f4634db9ad6bc66bf2393fd46d406dd3fd0e"
+    },
+    {
+      "id": "mmd_fca4bab1635f_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_fca4bab1635f_b.tres",
+      "frames": 1702,
+      "duration": 56.7,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 6169055,
+      "source": ".model_import_build/mmd_selected/mmd_fca4bab1635f_b.glb",
+      "source_sha256": "16a228f7617a86130c947a32822aaffc8bdc036d70796a2019364b905d607618",
+      "output_sha256": "2ca5da0385161824ac21dc6321527f2a3e1b59072a26ebba6f2bbebb456b82fa",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_fca4bab1635f_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 1.9719375164012343e-06,
+      "standardize_elapsed_s": 2.628999499953352,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 6.976544803809897e-07,
+      "pack": "mmd_fca4bab1635f",
+      "role": "B",
+      "source_file": "TSFB V2/Table Sex From Behind Loop Maran.vmd",
+      "source_vmd_sha256": "59ebc63506e67054596819c31060c399a5796478ce5f7cdbffb92ffe16f5701d"
+    },
+    {
+      "id": "mmd_86e40adc8f14_a",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_86e40adc8f14_a.tres",
+      "frames": 1490,
+      "duration": 49.63333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 5376979,
+      "source": ".model_import_build/mmd_selected/mmd_86e40adc8f14_a.glb",
+      "source_sha256": "bdcf7ac26fbe7de29a77c90cbd5cef1ffb3e19728f6eefdac19d4121e766d0ed",
+      "output_sha256": "75c9ba6785e3bc4ca05bca987e93b09cda23f00d4503902c19eca3fae6b5b3dc",
+      "reference_height": 0.9838524702936413,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_86e40adc8f14_a_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 3.136857055774378e-07,
+      "standardize_elapsed_s": 2.2618310000980273,
+      "bake_position_checks": 2844,
+      "max_bake_position_error_m": 8.654868426005061e-07,
+      "pack": "mmd_86e40adc8f14",
+      "role": "A",
+      "source_file": "Thigh service/Thigh service - Izumi.vmd",
+      "source_vmd_sha256": "747f6029b0864c0adf940c994ce03bbeab90a26d8073ff6139f37efccd2a8370"
+    },
+    {
+      "id": "mmd_86e40adc8f14_b",
+      "resource": "res://assets/characters/mmd_selected/animations/mmd_86e40adc8f14_b.tres",
+      "frames": 1490,
+      "duration": 49.63333333333333,
+      "tracks": 59,
+      "constant_rotation_tracks": 1,
+      "bytes": 5408944,
+      "source": ".model_import_build/mmd_selected/mmd_86e40adc8f14_b.glb",
+      "source_sha256": "cf5c5a038a9cb52159837bc8774256e59a227e9264cae10a551f533806f817b9",
+      "output_sha256": "6d38b015aeb9fc4696359193086b1f2d63ac04efa7bf8d717e020c4fc3fee464",
+      "reference_height": 0.9769537867977787,
+      "reference": "res://docs/validation/mmd_selected_20261103/references/mmd_86e40adc8f14_b_reference.json",
+      "reused": false,
+      "dense_sampling_max_matrix_error": 2.2555754904118874e-07,
+      "standardize_elapsed_s": 2.2657648000167683,
+      "bake_position_checks": 2835,
+      "max_bake_position_error_m": 8.02452088465541e-07,
+      "pack": "mmd_86e40adc8f14",
+      "role": "B",
+      "source_file": "Thigh service/Thigh service -Guy.vmd",
+      "source_vmd_sha256": "554417aee5576d6828701c2b61d2c5304c6c3590b8bc49ea30d33afab0536c02"
+    }
+  ],
+  "counts": {
+    "groups": 20,
+    "tracks": 40,
+    "new_tracks": 38,
+    "reused_tracks": 2,
+    "deferred_groups": 1
+  },
+  "source_selection": "docs/motion_selection/README.md"
+}

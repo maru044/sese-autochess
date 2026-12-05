@@ -188,18 +188,6 @@ area_range = 2.67
 area_attenuation = 0.84
 area_size = Vector2(2.4, 1.85)
 
-[node name="TerminalWall" type="AreaLight3D" parent="SummoningShop"]
-transform = Transform3D(0.8660254, 0.0711089, 0.4949177, 0, -0.9898354, 0.1422177, 0.5, -0.1231642, -0.8572226, 24.9992475, 6.07, 18.7407953)
-light_color = Color(1, 0.935, 0.85, 1)
-light_energy = 1.08
-light_cull_mask = 2048
-light_specular = 0.0
-light_volumetric_fog_energy = 0.0
-light_bake_mode = 0
-area_range = 2.67
-area_attenuation = 0.84
-area_size = Vector2(2.4, 1.85)
-
 [node name="PanoramicDining" type="Node3D" parent="."]
 
 [node name="WestFascia" type="AreaLight3D" parent="PanoramicDining"]

@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "note": "Separated single-role POV caress (愛撫) animations for future dedicated POV test scene.",
+  "packs": [
+    {
+      "id": "kk_tachi_aibu",
+      "source_library": "koikatsu",
+      "label": "立ち愛撫 · Koikatsu",
+      "title_zh": "站姿日常把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】站姿日常把玩爱抚 (立ち愛撫 · KK)",
+      "description_zh": "商店验货、走廊偶遇或棋盘 Tick 间隙随时进行的站立轻度把玩与爱抚。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面（站立任意区域）"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 站立微颤配合把玩",
+        "B": "主导方 - 站立正面轻柔把玩爱抚"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/00_00_00.unity3d/kha_f_00 · L_A_Loop",
+          "bundle": "h/anim/female/00_00_00.unity3d",
+          "controller": "kha_f_00",
+          "state": "L_A_Loop",
+          "path_id": "2117143164867134941",
+          "prefab": "p_cf_body_bone",
+          "sha256": "0dab44cd52f1025bec8bd357b7bb98b226a34436973e4ce2a0e763f2e04f7c35"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/paired_motion_review/motions/kk_tachi_aibu_a.tres",
+          "report": "res://assets/animations/paired_motion_review/reports/paired__catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 站立微颤配合把玩"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_aomuke_aibu",
+      "source_library": "koikatsu",
+      "label": "仰向け愛撫 · Koikatsu",
+      "title_zh": "仰卧把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】仰卧把玩爱抚 (仰向け愛撫 · KK)",
+      "description_zh": "适合 L2 共享套房大床或战败倒地棋子的仰卧全身把玩与前戏挑逗。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "大床 / 棋盘地面"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 仰卧自然舒展承受把玩",
+        "B": "主导方 - 俯身在侧轻柔爱抚"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/00_00_00.unity3d/kha_f_01 · L_A_Loop",
+          "bundle": "h/anim/female/00_00_00.unity3d",
+          "controller": "kha_f_01",
+          "state": "L_A_Loop",
+          "path_id": "6425651982636165685",
+          "prefab": "p_cf_body_bone",
+          "sha256": "0dab44cd52f1025bec8bd357b7bb98b226a34436973e4ce2a0e763f2e04f7c35"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/paired_motion_review/motions/kk_aomuke_aibu_a.tres",
+          "report": "res://assets/animations/paired_motion_review/reports/paired__catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 仰卧自然舒展承受把玩"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_isu_aibu",
+      "source_library": "koikatsu",
+      "label": "椅子座り愛撫 · Koikatsu",
+      "title_zh": "坐姿沙发把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】坐姿沙发把玩爱抚 (椅子座り愛撫 · KK)",
+      "description_zh": "坐于休息大厅或二层观战沙发上的轻松日常把玩互动。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "L1 休息沙发 / L2 观战沙发 / 椅子"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 端坐沙发微仰承接把玩",
+        "B": "主导方 - 俯身在旁轻柔把玩"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/00_00_00.unity3d/kha_f_03 · L_A_Loop",
+          "bundle": "h/anim/female/00_00_00.unity3d",
+          "controller": "kha_f_03",
+          "state": "L_A_Loop",
+          "path_id": "-9199016548701326342",
+          "prefab": "p_cf_body_bone",
+          "sha256": "0dab44cd52f1025bec8bd357b7bb98b226a34436973e4ce2a0e763f2e04f7c35"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/paired_motion_review/motions/kk_isu_aibu_a.tres",
+          "report": "res://assets/animations/paired_motion_review/reports/paired__catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 端坐沙发微仰承接把玩"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_kabe_back_aibu",
+      "source_library": "koikatsu",
+      "label": "壁バック愛撫 · Koikatsu",
+      "title_zh": "靠墙背后把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】靠墙背后把玩爱抚 (壁バック愛撫 · KK)",
+      "description_zh": "在走廊柱旁或落地窗边从背后环抱进行的轻度把玩与调情。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "墙面 / 廊柱 / 落地窗边"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 扶墙站立承受背后把玩",
+        "B": "主导方 - 从背后贴近环抱爱抚"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/00_00_00.unity3d/kha_f_06 · L_A_Loop",
+          "bundle": "h/anim/female/00_00_00.unity3d",
+          "controller": "kha_f_06",
+          "state": "L_A_Loop",
+          "path_id": "6035748030390963005",
+          "prefab": "p_cf_body_bone",
+          "sha256": "0dab44cd52f1025bec8bd357b7bb98b226a34436973e4ce2a0e763f2e04f7c35"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/paired_motion_review/motions/kk_kabe_back_aibu_a.tres",
+          "report": "res://assets/animations/paired_motion_review/reports/paired__catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 扶墙站立承受背后把玩"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "kk_tachi_aibu_all",
+      "pack": "kk_tachi_aibu",
+      "label": "单人 · 立ち愛撫 · Koikatsu",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "站姿日常把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】站姿日常把玩爱抚 (立ち愛撫 · KK)"
+    },
+    {
+      "id": "kk_aomuke_aibu_all",
+      "pack": "kk_aomuke_aibu",
+      "label": "单人 · 仰向け愛撫 · Koikatsu",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "仰卧把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】仰卧把玩爱抚 (仰向け愛撫 · KK)"
+    },
+    {
+      "id": "kk_isu_aibu_all",
+      "pack": "kk_isu_aibu",
+      "label": "单人 · 椅子座り愛撫 · Koikatsu",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "坐姿沙发把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】坐姿沙发把玩爱抚 (椅子座り愛撫 · KK)"
+    },
+    {
+      "id": "kk_kabe_back_aibu_all",
+      "pack": "kk_kabe_back_aibu",
+      "label": "单人 · 壁バック愛撫 · Koikatsu",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "靠墙背后把玩爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常贴贴",
+      "display_label": "【日常贴贴】靠墙背后把玩爱抚 (壁バック愛撫 · KK)"
+    }
+  ]
+}

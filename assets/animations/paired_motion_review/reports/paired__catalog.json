@@ -1,0 +1,4307 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "default_entry": "mmd_6e891982bb51_all",
+  "coordinate_policy": "preserve_authored_shared_world",
+  "packs": [
+    {
+      "id": "kk_ekiben",
+      "source_library": "koikatsu",
+      "label": "駅弁 · Koikatsu",
+      "display_label": "双人 · 駅弁 · Koikatsu（备用）",
+      "description_zh": "备用动作。优先使用现有的悬空抱操（Loop 33 - Suspended Congress）。",
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/male/02_00_00.unity3d/khs_m_n08 · M_WLoop1",
+          "bundle": "h/anim/male/02_00_00.unity3d",
+          "controller": "khs_m_n08",
+          "state": "M_WLoop1",
+          "path_id": "1412143358049686199",
+          "prefab": "p_cm_body_00",
+          "sha256": "f89f4b0f0ee61a4a85184ba638c115f9350058877b87adaa166d1bfaa3706f58"
+        },
+        {
+          "file": "h/anim/female/02_00_00.unity3d/khs_f_n08 · M_WLoop1",
+          "bundle": "h/anim/female/02_00_00.unity3d",
+          "controller": "khs_f_n08",
+          "state": "M_WLoop1",
+          "path_id": "-3800762451180124815",
+          "prefab": "p_cf_body_bone",
+          "sha256": "af2907df07fd2160f912230025da87ee38e4f8a467b61e0ce450344ff0dafc04"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_ekiben_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_ekiben_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "loop03",
+      "source_library": "mmd",
+      "label": "Loop 03",
+      "duration": 16.0,
+      "frame_start": 0,
+      "frame_end": 480,
+      "source_tracks": [
+        {
+          "file": "Loop 03\\Izumi.vmd",
+          "model": "Izumi Shimizu",
+          "keys": 8105,
+          "bones": 350,
+          "frame_start": 0,
+          "frame_end": 480,
+          "animated_bones": 21,
+          "sha256": "72c8b919c6b5f50f9ce856cd0a562b3ebd03e680a33dbf0230d78e19d9ef5c9f"
+        },
+        {
+          "file": "Loop 03\\Kaat.vmd",
+          "model": "Kaat v2.0 (J&J Model",
+          "keys": 8019,
+          "bones": 149,
+          "frame_start": 0,
+          "frame_end": 480,
+          "animated_bones": 32,
+          "sha256": "656bfe4b2312d920b69cd9b2ace2f8695f3b044e2228adc1bdcdbba96d0640bc"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/keqing_vrm_loop03.tres",
+          "report": "res://assets/characters/mmd_validation/keqing_vrm_build_report.json",
+          "profile": "keqing"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/ganyu_role_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/ganyu_report.json",
+          "profile": "ganyu"
+        }
+      ]
+    },
+    {
+      "id": "shared_walk",
+      "label": "共享走路",
+      "duration": 0.7666666507720947,
+      "frame_start": 0,
+      "frame_end": 23,
+      "source_tracks": [
+        {
+          "file": "assets/characters/motion_sources/independent_cc0/walk.vrma"
+        },
+        {
+          "file": "assets/characters/motion_sources/independent_cc0/walk.vrma"
+        },
+        {
+          "file": "assets/characters/motion_sources/independent_cc0/walk.vrma"
+        },
+        {
+          "file": "assets/characters/motion_sources/independent_cc0/walk.vrma"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "刻晴",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_walk.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "presentation_offset": [
+            -1.7999999999999998,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "B",
+          "label": "甘雨",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_walk.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "presentation_offset": [
+            -0.6,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "C",
+          "label": "胡桃",
+          "model": "res://assets/characters/import_tests_local/hutao/hutao_fixed.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_walk.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "hutao",
+          "shared": true,
+          "presentation_offset": [
+            0.6,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "D",
+          "label": "花火",
+          "model": "res://assets/characters/import_tests_local/huahuo/huahuo_fixed.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_walk.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "huahuo",
+          "shared": true,
+          "presentation_offset": [
+            1.7999999999999998,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        }
+      ],
+      "shared": true,
+      "loop_preview": true
+    },
+    {
+      "id": "shared_mmd_role_a",
+      "source_library": "mmd",
+      "label": "MMD 共享轨道 A",
+      "duration": 16.0,
+      "frame_start": 0,
+      "frame_end": 480,
+      "source_tracks": [
+        {
+          "file": "assets/characters/mmd_validation/keqing_vrm_loop03.tres"
+        },
+        {
+          "file": "assets/characters/mmd_validation/keqing_vrm_loop03.tres"
+        },
+        {
+          "file": "assets/characters/mmd_validation/keqing_vrm_loop03.tres"
+        },
+        {
+          "file": "assets/characters/mmd_validation/keqing_vrm_loop03.tres"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "刻晴",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "presentation_offset": [
+            -1.7999999999999998,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "B",
+          "label": "甘雨",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "presentation_offset": [
+            -0.6,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "C",
+          "label": "胡桃",
+          "model": "res://assets/characters/import_tests_local/hutao/hutao_fixed.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "hutao",
+          "shared": true,
+          "presentation_offset": [
+            0.6,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "D",
+          "label": "花火",
+          "model": "res://assets/characters/import_tests_local/huahuo/huahuo_fixed.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "huahuo",
+          "shared": true,
+          "presentation_offset": [
+            1.7999999999999998,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        }
+      ],
+      "shared": true,
+      "loop_preview": false
+    },
+    {
+      "id": "shared_mmd_role_b",
+      "source_library": "mmd",
+      "label": "MMD 共享轨道 B",
+      "duration": 16.0,
+      "frame_start": 0,
+      "frame_end": 480,
+      "source_tracks": [
+        {
+          "file": "assets/characters/mmd_validation/paired/ganyu_role_b.tres"
+        },
+        {
+          "file": "assets/characters/mmd_validation/paired/ganyu_role_b.tres"
+        },
+        {
+          "file": "assets/characters/mmd_validation/paired/ganyu_role_b.tres"
+        },
+        {
+          "file": "assets/characters/mmd_validation/paired/ganyu_role_b.tres"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "刻晴",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "presentation_offset": [
+            -1.7999999999999998,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "B",
+          "label": "甘雨",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "presentation_offset": [
+            -0.6,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "C",
+          "label": "胡桃",
+          "model": "res://assets/characters/import_tests_local/hutao/hutao_fixed.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "hutao",
+          "shared": true,
+          "presentation_offset": [
+            0.6,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        },
+        {
+          "id": "D",
+          "label": "花火",
+          "model": "res://assets/characters/import_tests_local/huahuo/huahuo_fixed.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "huahuo",
+          "shared": true,
+          "presentation_offset": [
+            1.7999999999999998,
+            0,
+            0
+          ],
+          "translation_policy": "height_scaled"
+        }
+      ],
+      "shared": true,
+      "loop_preview": false
+    },
+    {
+      "id": "shared_pair",
+      "source_library": "mmd",
+      "label": "Loop 03 · 共享人形转换",
+      "duration": 16.0,
+      "frame_start": 0,
+      "frame_end": 480,
+      "source_tracks": [
+        {
+          "file": "assets/characters/mmd_validation/keqing_vrm_loop03.tres"
+        },
+        {
+          "file": "assets/characters/mmd_validation/paired/ganyu_role_b.tres"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "刻晴",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "translation_policy": "shared_world"
+        },
+        {
+          "id": "B",
+          "label": "甘雨",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+          "report": "res://assets/characters/mmd_validation/shared/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "translation_policy": "shared_world"
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "mmd_0a3f6ba5f5de",
+      "source_library": "mmd",
+      "label": "Armchair Paizuri - By Ademar440",
+      "selected": true,
+      "shared": true,
+      "duration": 84.93333333333334,
+      "frame_start": 0,
+      "frame_end": 2548,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Armchair Paizuri - By Ademar440/Armchair Paizuri - Izumi.vmd",
+          "sha256": "601f5b2f68662737558ab2f646df4cdb79a92ecb110fb1fd1b90f05e8633e153"
+        },
+        {
+          "file": "Armchair Paizuri - By Ademar440/Armchair Paizuri - Maran.vmd",
+          "sha256": "3fc15cf1cc0d051846ffb17c11731edef722143bff0b5677d41a976e71a68198"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_0a3f6ba5f5de_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉方 (女) - 双膝跪于床前地面，俯身贴合侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_0a3f6ba5f5de_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "竿役受纳方 (男) - 仰躺/半靠于床沿，双腿微曲垂向地面"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_0a3f6ba5f5de_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_0a3f6ba5f5de_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "床沿仰卧胸部侍奉",
+      "category": "foreplay",
+      "category_zh": "前戏互动",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床沿/软榻",
+        "base_height": 0.45,
+        "ground_offset": 0.0,
+        "prop_needed": "床沿 / 软榻边沿 (高度 ~0.45m，竿役半躺床面，双腿下垂)"
+      },
+      "roles_desc": {
+        "A": "侍奉方 (女) - 双膝跪于床前地面，俯身贴合侍奉",
+        "B": "竿役受纳方 (男) - 仰躺/半靠于床沿，双腿微曲垂向地面"
+      },
+      "description_zh": "床沿仰卧亲密侍奉姿态。竿役（受纳方）半仰躺于床沿或软榻表面（依托高度约0.42m~0.48m），双腿垂向床前地面；女方双膝跪于床前地面，俯身进行温柔胸部侍奉，伴随躯干起伏与深情头部互动。本动作实际交互依托为床沿，并非单人椅。",
+      "display_label": "【前戏互动】床沿仰卧胸部侍奉 (Armchair Paizuri - By Ademar440)"
+    },
+    {
+      "id": "mmd_16a2ecfb7781",
+      "source_library": "mmd",
+      "label": "BJ in Bed",
+      "selected": true,
+      "shared": true,
+      "duration": 66.33333333333333,
+      "frame_start": 0,
+      "frame_end": 1990,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "BJ in Bed/Blowjob in Bed - Izumi.vmd",
+          "sha256": "ec60c551dbd27fbf813e4011158b343fb0352e9dd5c95ef19756ae302266a5b9"
+        },
+        {
+          "file": "BJ in Bed/Blowjob in Bed - Maran.vmd",
+          "sha256": "e4b4203fd3d4d0e0cfd527765de1d6f38f74470c87f8065792f4c2feb9256334"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_16a2ecfb7781_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力方 (女) - 双膝跪趴在男方双腿之间执行口交侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_16a2ecfb7781_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役方 (男) - 平躺仰卧于地面，双臂自然垂放"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_16a2ecfb7781_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_16a2ecfb7781_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双人平躺口交侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面通用/卧姿",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 地毯 / 低榻（地上通用，默认无需家具）"
+      },
+      "roles_desc": {
+        "A": "施力方 (女) - 双膝跪趴在男方双腿之间执行口交侍奉",
+        "B": "受役方 (男) - 平躺仰卧于地面，双臂自然垂放"
+      },
+      "description_zh": "标准的通用地面平躺口交侍奉动作。男方完全平躺仰卧于地面基准面（0.00m），女方双膝跪趴在男方两腿之间俯首进行深情而细致的口部侍奉。此动作为地面与床榻通用的平躺动作，默认直接在地面/地毯播放，无需额外家具依托。",
+      "display_label": "【口交侍奉】双人平躺口交侍奉 (BJ in Bed)"
+    },
+    {
+      "id": "mmd_67d58e9d607e",
+      "source_library": "mmd",
+      "label": "Dominating FJ",
+      "selected": true,
+      "shared": true,
+      "duration": 37.333333333333336,
+      "frame_start": 0,
+      "frame_end": 1120,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Dominating FJ/izumi.vmd",
+          "sha256": "60f152b726c39020f8779030347c586ffa6b6faf8f2c180920449fcd9cc6a7ef"
+        },
+        {
+          "file": "Dominating FJ/guy.vmd",
+          "sha256": "902d48c973cb4735bf6796471136acb16272daac99f40b37b86a244dd4dd5300"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_67d58e9d607e_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力方 (女) - 居高临下站立，单脚踩踏抚弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_67d58e9d607e_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役方 (男) - 平躺在地面，仰视并承受足部踩踏侍奉"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_67d58e9d607e_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_67d58e9d607e_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "女王踩踏足交",
+      "category": "foreplay",
+      "category_zh": "前戏互动",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "施力方 (女) - 居高临下站立，单脚踩踏抚弄",
+        "B": "受役方 (男) - 平躺在地面，仰视并承受足部踩踏侍奉"
+      },
+      "description_zh": "极具支配感的女王踩踏足交。女方高傲站立在地面（0.00m），单脚抬起踩在男方要害处反复碾磨抚弄；男方平躺在地面仰视承受。具有极高的角色性格反差与互动张力，适合傲娇、御姐或主仆角色调教情境。",
+      "display_label": "【前戏互动】女王踩踏足交 (Dominating FJ)"
+    },
+    {
+      "id": "mmd_6e891982bb51",
+      "source_library": "mmd",
+      "label": "Loop 02",
+      "selected": true,
+      "shared": true,
+      "duration": 21.333333333333332,
+      "frame_start": 0,
+      "frame_end": 640,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 02/Izumi Enjoys.vmd",
+          "sha256": "9f1cef1fe8b68bd93f4d3151dd9974ae9a8c0c077f95470eaea9e1214f73cd11"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_6e891982bb51_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "自慰女主角 - 仰卧半倚，单手抚弄敏感处，身体起伏微颤"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_6e891982bb51_a_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "单人沉醉自慰循环",
+      "category": "solo",
+      "category_zh": "单人自慰",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床铺/高台",
+        "base_height": 0.48,
+        "ground_offset": -0.48,
+        "prop_needed": "床铺 / 软垫 (高度 ~0.48m)"
+      },
+      "roles_desc": {
+        "A": "自慰女主角 - 仰卧半倚，单手抚弄敏感处，身体起伏微颤"
+      },
+      "description_zh": "细腻的单人仰卧自慰循环动作。角色仰卧在床榻上，一手抚摸胸前一手轻抚腿心，伴随迷离的头部轻晃与呼吸喘息起伏。源动作依托约 0.48m 高的床面，贴地播放时可应用 -0.48m 下沉补偿贴紧草地或地毯。",
+      "display_label": "【单人自慰】单人沉醉自慰循环 (Loop 02)"
+    },
+    {
+      "id": "mmd_71dec5bd8390",
+      "source_library": "mmd",
+      "label": "Loop 03",
+      "selected": true,
+      "shared": true,
+      "duration": 16.0,
+      "frame_start": 0,
+      "frame_end": 480,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 03/Izumi.vmd",
+          "sha256": "72c8b919c6b5f50f9ce856cd0a562b3ebd03e680a33dbf0230d78e19d9ef5c9f"
+        },
+        {
+          "file": "Loop 03/Kaat.vmd",
+          "sha256": "656bfe4b2312d920b69cd9b2ace2f8695f3b044e2228adc1bdcdbba96d0640bc"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "抚弄女方 - 侧坐于床榻边缘，双脚垂地，探手轻抚身旁少女"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/shared/shared_mmd_role_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受抚女方 - 倚坐于床榻，单腿屈起搭在床面，娇羞迎合手指温存"
+        }
+      ],
+      "references": [
+        "res://assets/characters/mmd_validation/shared/shared_mmd_role_a_reference.json",
+        "res://assets/characters/mmd_validation/shared/shared_mmd_role_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女床沿闲坐温存",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床沿/软榻/沙发",
+        "base_height": 0.52,
+        "ground_offset": -0.52,
+        "prop_needed": "双人床 / 床沿 / 软榻沙发 (座高 ~0.50m~0.55m)"
+      },
+      "roles_desc": {
+        "A": "抚弄女方 - 侧坐于床榻边缘，双脚垂地，探手轻抚身旁少女",
+        "B": "受抚女方 - 倚坐于床榻，单腿屈起搭在床面，娇羞迎合手指温存"
+      },
+      "description_zh": "细腻的双女床沿温存爱抚。两名少女依偎在床榻或沙发边缘（座面高约0.50m~0.55m），B角色单腿屈起坐在床面娇羞迎合，A角色侧坐床沿伸手探入其双腿之间轻柔挑逗慢捻。无男性骨骼依赖，非常适合卧室大床或窗边软榻的百合私密互动。",
+      "display_label": "【百合互慰】双女床沿闲坐温存 (Loop 03)"
+    },
+    {
+      "id": "mmd_aec34d147925",
+      "source_library": "mmd",
+      "label": "Loop 05",
+      "selected": true,
+      "shared": true,
+      "duration": 20.333333333333332,
+      "frame_start": 0,
+      "frame_end": 610,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 05/Izumi.vmd",
+          "sha256": "e403de5641a9aa92f2093c4118dae941d7065fb8b28078cd4d8c5e714cd2e47e"
+        },
+        {
+          "file": "Loop 05/Kaat.vmd",
+          "sha256": "49fc9d824deb94fdef289c8055ce6a9da22ecea7f5bdf711ea2e82d1c6f84a77"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_aec34d147925_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受抚女方 - 仰卧在床沿表面，双腿大开屈膝迎合深入"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_aec34d147925_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "抚弄女方 - 站立于床沿前地面，俯身向床上的少女热烈抚摸"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_aec34d147925_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_aec34d147925_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女床沿深层爱抚",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "placement": {
+        "type": "bed_edge",
+        "type_zh": "床沿/软榻边沿",
+        "base_height": 0.46,
+        "ground_offset": 0.0,
+        "prop_needed": "双人床沿 (床面高 0.46m，抚弄方立于床前地面，受抚方卧于床面)"
+      },
+      "roles_desc": {
+        "A": "受抚女方 - 仰卧在床沿表面，双腿大开屈膝迎合深入",
+        "B": "抚弄女方 - 站立于床沿前地面，俯身向床上的少女热烈抚摸"
+      },
+      "description_zh": "高落差的百合双女床沿爱抚动作。受抚少女（A角色）平躺仰卧在约0.46m高的床面近床沿处，双腿大开屈膝迎合；抚弄少女（B角色）站立于床沿正前方地面（0.00m），俯身将手探向床上少女腿心深入快速抽送爱抚。属于典型的床沿高低差交互动作。",
+      "display_label": "【百合互慰】双女床沿深层爱抚 (Loop 05)"
+    },
+    {
+      "id": "mmd_9957977a1355",
+      "source_library": "mmd",
+      "label": "Loop 08",
+      "selected": true,
+      "shared": true,
+      "duration": 33.4,
+      "frame_start": 0,
+      "frame_end": 1002,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 08/Izumi.vmd",
+          "sha256": "cb56be8e601fa9effa62b342577134d949421ec2d29c4ea8ee7939e638284dff"
+        },
+        {
+          "file": "Loop 08/Kaat.vmd",
+          "sha256": "495a5f7e601081a7a06e4a9126d441608629ff303da0b92116797444af6bf17d"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_9957977a1355_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "百合女方 1 - 平躺屈腿，骨盆与对方紧密交错相贴"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_9957977a1355_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "百合女方 2 - 跨交相拥，双腿交错磨蹭摩擦"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_9957977a1355_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_9957977a1355_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女百合磨豆腐",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 软垫 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "百合女方 1 - 平躺屈腿，骨盆与对方紧密交错相贴",
+        "B": "百合女方 2 - 跨交相拥，双腿交错磨蹭摩擦"
+      },
+      "description_zh": "极其珍稀的纯百合贴面摩擦（Tribadism / 磨豆腐）。两位女主角在地面上双腿交错、跨部紧紧贴合在一起，通过骨盆的辗转研磨与相互摩擦达到高潮。无任何外置模型或男性依赖，是纯正双女角色的顶级浪漫资产。",
+      "display_label": "【百合互慰】双女百合磨豆腐 (Loop 08)"
+    },
+    {
+      "id": "mmd_fcc0340f8227",
+      "source_library": "mmd",
+      "label": "Loop 13 - KBJ",
+      "selected": true,
+      "shared": true,
+      "duration": 37.3,
+      "frame_start": 0,
+      "frame_end": 1119,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 13 - KBJ/Izumi.vmd",
+          "sha256": "ccbb2e4281c9657858049259f9f494dda0450dc8e0ff9923e9f8e2fe70110cf8"
+        },
+        {
+          "file": "Loop 13 - KBJ/Sin Sack.vmd",
+          "sha256": "c0344ddc7c2b39861fa6cd54e2176693ccb825362f6e020e159fcdea71f5e7c1"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fcc0340f8227_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 双膝跪地，仰头专注口交侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fcc0340f8227_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "站立男方 - 挺立在地面，低头抚摸女方头部"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fcc0340f8227_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fcc0340f8227_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "站姿受纳跪地侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 双膝跪地，仰头专注口交侍奉",
+        "B": "站立男方 - 挺立在地面，低头抚摸女方头部"
+      },
+      "description_zh": "高低位差强烈的经典站跪口交。男方自然站立在地面（0.00m），女方温顺地双膝跪地仰视男方，双手环抱男方大腿深情吞吐。适合在任何走廊、墙角、野外树下随时触发，极具征服感与侍奉温情。",
+      "display_label": "【口交侍奉】站姿受纳跪地侍奉 (Loop 13 - KBJ)"
+    },
+    {
+      "id": "mmd_8c5c490fb87c",
+      "source_library": "mmd",
+      "label": "Loop 17 - Chikan 01",
+      "selected": true,
+      "shared": true,
+      "duration": 33.333333333333336,
+      "frame_start": 0,
+      "frame_end": 1000,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 17 - Chikan 01/Loop 17 - Chickan 01 - Izumi.vmd",
+          "sha256": "a44c20ce24ca736e516536347a292c07e720c9c4dd34d3ec09c947225ab3bafc"
+        },
+        {
+          "file": "Loop 17 - Chikan 01/Loop 17 - Chickan 01 - SS 18-22.vmd",
+          "sha256": "ca868cfa6c53353c6feb081aa7a9732553d5e0b52a39075362255bb40e342e6e"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_8c5c490fb87c_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "被拥女方 - 亭亭玉立，感受背后传来的温度与抚弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_8c5c490fb87c_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "环抱方 - 从背后贴身环抱，双手在胸腹间游移探抚"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_8c5c490fb87c_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_8c5c490fb87c_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "背后贴身亲密爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "被拥女方 - 亭亭玉立，感受背后传来的温度与抚弄",
+        "B": "环抱方 - 从背后贴身环抱，双手在胸腹间游移探抚"
+      },
+      "description_zh": "站姿背后温存贴身爱抚。男方从后方完全贴住女方后背，下巴抵在女方肩颈处，双臂环绕在其腰腹与胸前缓缓游移抚摸；女方微微后仰依偎在怀中。既可作为日常拥抱亲昵，也可作为情挑前戏。",
+      "display_label": "【日常温存】背后贴身亲密爱抚 (Loop 17 - Chikan 01)"
+    },
+    {
+      "id": "mmd_beee0d2eb57b",
+      "source_library": "mmd",
+      "label": "Loop 20 - Chikan 03",
+      "selected": true,
+      "shared": true,
+      "duration": 33.6,
+      "frame_start": 0,
+      "frame_end": 1008,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 20 - Chikan 03/Loop 20 - Chikan 03 - Izumi.vmd",
+          "sha256": "059af21df0ed821017ee343ad187d98ba4908fb5c584197a9c4eb1a2159011ea"
+        },
+        {
+          "file": "Loop 20 - Chikan 03/Loop 20 - Chikan 03 - SS 18-22.vmd",
+          "sha256": "5a386b02e54b7dcf9bf6e639e3d74fb501f62b600bf0111361294d04fb2d8be9"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_beee0d2eb57b_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 被主人宠溺抱在膝头怀里，娇躯依偎任由随性把玩"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_beee0d2eb57b_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "主人位 (男) - 端坐于座椅或床沿，双脚踏地，怀抱少女随性扣弄把玩"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_beee0d2eb57b_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_beee0d2eb57b_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "坐姿膝上怀抱把玩",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "placement": {
+        "type": "seat",
+        "type_zh": "座椅/沙发/床沿",
+        "base_height": 0.48,
+        "ground_offset": 0.0,
+        "prop_needed": "沙发 / 椅子 / 床沿 (座高 ~0.45m~0.50m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 被主人宠溺抱在膝头怀里，娇躯依偎任由随性把玩",
+        "B": "主人位 (男) - 端坐于座椅或床沿，双脚踏地，怀抱少女随性扣弄把玩"
+      },
+      "description_zh": "深度契合设定集的坐姿怀抱温存常驻动作。男方以主人姿态端坐在沙发、椅凳或床沿上（座高约0.48m，双脚踏地），将受役少女宠溺地抱在膝头大腿上，单手揽抱入怀，另一手随性扣弄抚弄把玩；少女娇躯微颤温顺依偎。与站姿的Loop 17形成完美的一站一坐常驻待机互补。",
+      "display_label": "【日常温存】坐姿膝上怀抱把玩 (Loop 20 - Chikan 03)"
+    },
+    {
+      "id": "mmd_7869c66910b9",
+      "source_library": "mmd",
+      "label": "Loop 27 - Twin Angels-V2",
+      "selected": true,
+      "shared": true,
+      "duration": 66.66666666666667,
+      "frame_start": 0,
+      "frame_end": 2000,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - Izumi.vmd",
+          "sha256": "954da1c0447e4552384891378422378c3b97e04100674a68385488b1f7e2e355"
+        },
+        {
+          "file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - Rin.vmd",
+          "sha256": "98027b4f0986a46e56a4cca4314180e2dbe2a94941ff0c980fd39b76a452c6cb"
+        },
+        {
+          "file": "Loop 27 - Twin Angels-V2/Loop 27 - Twin Angels - SS 18-22.vmd",
+          "sha256": "54a30eaa8bf403028add3247c0eceb77400a9e6ec73bad4187b8202ea738d08c"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 1 - 跪趴在左侧，专注亲吻抚弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 2 - 跪趴在右侧，协同包夹挑逗"
+        },
+        {
+          "id": "C",
+          "label": "角色 C",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_7869c66910b9_c.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 - 仰面享受两位少女的左右侍奉"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_b_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_7869c66910b9_c_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双女天使合璧侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.2,
+        "prop_needed": "地面 / 大床 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 1 - 跪趴在左侧，专注亲吻抚弄",
+        "B": "侍奉女方 2 - 跪趴在右侧，协同包夹挑逗",
+        "C": "受役男方 - 仰面享受两位少女的左右侍奉"
+      },
+      "description_zh": "豪华的三人 3P 双飞口交大作。两名少女宛如双生天使般分别跪在男方身体两侧，一人主攻一人从旁协助，双手与唇齿交替侍奉。源动作手膝略微下沉 0.20m，通过 +0.20m 补偿后贴地效果绝佳。",
+      "display_label": "【口交侍奉】双女天使合璧侍奉 (Loop 27 - Twin Angels-V2)"
+    },
+    {
+      "id": "mmd_781d8c87fd79",
+      "source_library": "mmd",
+      "label": "Welcome - BJV2 2021 Uptade",
+      "selected": true,
+      "shared": true,
+      "duration": 140.03333333333333,
+      "frame_start": 0,
+      "frame_end": 4201,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Welcome - BJV2 2021 Uptade/Welcome - Blowjob V2 - Izumi.vmd",
+          "sha256": "f1a9247add8211d0bfedfec6076b3d3a0ee347cff3bad191a953050c9eaa15ae"
+        },
+        {
+          "file": "Welcome - BJV2 2021 Uptade/Welcome - Blowjob V2 - Maran.vmd",
+          "sha256": "972b43dea9f54516c3b9017822388dcd779bf1fbda32d232a0097088563f844a"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_781d8c87fd79_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.512
+          ],
+          "label_zh": "侍奉方 (女) - 双膝跪在单人椅前地面(0.00m)，微仰头为主人进行深情口交侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_781d8c87fd79_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.512
+          ],
+          "label_zh": "受役方 (男) - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双手自然扶倚享受侍奉"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_781d8c87fd79_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_781d8c87fd79_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "沙发端坐受纳口交",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "placement": {
+        "type": "seat",
+        "type_zh": "座椅/沙发",
+        "base_height": 0.42,
+        "ground_offset": 0.0,
+        "prop_needed": "单人沙发 / 靠背扶手椅 (座高 ~0.42m，定位点 Anchor_Seat)"
+      },
+      "roles_desc": {
+        "A": "侍奉方 (女) - 双膝跪在单人椅前地面(0.00m)，微仰头为主人进行深情口交侍奉",
+        "B": "受役方 (男) - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双手自然扶倚享受侍奉"
+      },
+      "description_zh": "舒适高雅的单人椅口交侍奉姿态。男方精准对齐单人椅座面定位点（Anchor_Seat 0.42m，双脚稳踏地面），女方双膝跪在椅子正前方地面锚点（Anchor_Chair_Front 0.00m）进行深情侍奉。角色严格对齐家具锚点，家具在场景中保持静止无需移动。",
+      "display_label": "【口交侍奉】沙发端坐受纳口交 (Welcome - BJV2 2021 Uptade)"
+    },
+    {
+      "id": "mmd_87e004f6db53",
+      "source_library": "mmd",
+      "label": "Bath House Service V2",
+      "selected": true,
+      "shared": true,
+      "duration": 61.13333333333333,
+      "frame_start": 0,
+      "frame_end": 1834,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Bath House Service V2/Missionary - Izumi.vmd",
+          "sha256": "cbb6c6a90cf2798d7d846b2463abb5dc5b99ed711d847aad19a2341a9a772521"
+        },
+        {
+          "file": "Bath House Service V2/Missionary - Maran.vmd",
+          "sha256": "b92adbdf5926f12f2df0453a8b9a4b6e59dee55fcd02ffb587a823d6f52b4fa2"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_87e004f6db53_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 仰卧平躺地面，双腿曲起分开迎合抽插"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_87e004f6db53_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 双膝跪在女方两腿之间俯身撞击"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_87e004f6db53_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_87e004f6db53_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "日式温泉仰卧正常位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面/水面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 浴室 / 温泉池底 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 仰卧平躺地面，双腿曲起分开迎合抽插",
+        "B": "施力男方 - 双膝跪在女方两腿之间俯身撞击"
+      },
+      "description_zh": "最经典的仰卧面对面正常位（Missionary）。女方平躺在地面双腿架在男方腰际，男方跪姿俯身双手撑地有力律动，双方视线交汇、情感交流最充沛。基准高度完美贴紧 0.00m，适合草地、温泉、地毯等任何场景。",
+      "display_label": "【本番性爱】日式温泉仰卧正常位 (Bath House Service V2)"
+    },
+    {
+      "id": "mmd_43916ffe3d35",
+      "source_library": "mmd",
+      "label": "Just Tonight - By Ademar440",
+      "selected": true,
+      "shared": true,
+      "duration": 234.33333333333334,
+      "frame_start": 0,
+      "frame_end": 7030,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Just Tonight - By Ademar440/Just Tonight - Izumi.vmd",
+          "sha256": "3bc9566ddfeddae881c598494b5a5052060d5b20f37014a3c5504f5e63371d6c"
+        },
+        {
+          "file": "Just Tonight - By Ademar440/Just Tonight - Sin Sack.vmd",
+          "sha256": "28dd96746e8f2e53fa60daa7f243ebc02c57a81cb81bf2fb3c040cdd0780a4bc"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_43916ffe3d35_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 跨坐在男方身上，主动摇摆腰肢起伏套弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_43916ffe3d35_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 平躺仰卧享受女方的主动骑乘"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_43916ffe3d35_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_43916ffe3d35_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双人夜色卧姿骑乘",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "bed",
+        "type_zh": "床铺",
+        "base_height": 0.52,
+        "ground_offset": -0.52,
+        "prop_needed": "双人床 / 席梦思 (高度 ~0.52m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 跨坐在男方身上，主动摇摆腰肢起伏套弄",
+        "B": "施力男方 - 平躺仰卧享受女方的主动骑乘"
+      },
+      "description_zh": "Ademar440 殿堂级卧姿骑乘位（Cowgirl）。长达 234 秒超完整起伏过程，女方跨坐在仰卧男方身上掌握主动权，包含慢速磨蹭、深套骑乘与高潮起伏。原作依托 0.52m 床面，野外播放时启用 -0.52m 补偿即可稳坐地面。",
+      "display_label": "【本番性爱】双人夜色卧姿骑乘 (Just Tonight - By Ademar440)"
+    },
+    {
+      "id": "mmd_2864892bd378",
+      "source_library": "mmd",
+      "label": "LHDS V3 - By Ademar440",
+      "selected": true,
+      "shared": true,
+      "duration": 66.9,
+      "frame_start": 0,
+      "frame_end": 2007,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "LHDS V3 - By Ademar440/Love Hotel DS Loop Bikini Izumi.vmd",
+          "sha256": "1183fad9a11b0eac6b30a2b4f9443cb51b2b659596d4a5774f699101aa8ed80e"
+        },
+        {
+          "file": "LHDS V3 - By Ademar440/Love Hotel DS Loop Maran.vmd",
+          "sha256": "c0629dfbfb6b970a47eaffbe05d7f26a29f55b6ab98dd3110e995341f6fb618b"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_2864892bd378_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 双膝跪地双手撑地，臀部翘起承受后入"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_2864892bd378_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 跪在女方身后握住纤腰沉稳撞击"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_2864892bd378_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_2864892bd378_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "情趣后背跪趴位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 榻榻米 / 地毯 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 双膝跪地双手撑地，臀部翘起承受后入",
+        "B": "施力男方 - 跪在女方身后握住纤腰沉稳撞击"
+      },
+      "description_zh": "后背位（Doggy style）的王牌标准动作。女方四肢着地翘臀诱人，男方跪在身后双手扣紧女方骨盆有节奏地前后冲刺。动作循环极其流畅自然，高度精确贴紧地面 0.00m，随时随地都能展开狂野后入。",
+      "display_label": "【本番性爱】情趣后背跪趴位 (LHDS V3 - By Ademar440)"
+    },
+    {
+      "id": "mmd_160b1e7a411c",
+      "source_library": "mmd",
+      "label": "Lap Sitting",
+      "selected": true,
+      "shared": true,
+      "duration": 78.0,
+      "frame_start": 0,
+      "frame_end": 2340,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Lap Sitting/Lap Sitting - Izumi.vmd",
+          "sha256": "3f164d731c42479e19074e68499138ab0d4959d072fb121c23cf010d5f9fad96"
+        },
+        {
+          "file": "Lap Sitting/Lap Sitting - Guy.vmd",
+          "sha256": "8c2c6bda01d55645677747d401cd1c6367544ab5ac524d72b86952c77b3c9953"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_160b1e7a411c_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.558
+          ],
+          "label_zh": "受役女方 - 背对男方坐在大腿上，腰肢随撞击上下弹动"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_160b1e7a411c_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.558
+          ],
+          "label_zh": "施力男方 - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双脚踩地，双手环抱女方腰肢"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_160b1e7a411c_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_160b1e7a411c_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "浪漫情侣背面坐位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "seat",
+        "type_zh": "座椅/沙发",
+        "base_height": 0.42,
+        "ground_offset": 0.0,
+        "prop_needed": "单人沙发 / 靠背扶手椅 (座高 ~0.42m，定位点 Anchor_Seat)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 背对男方坐在大腿上，腰肢随撞击上下弹动",
+        "B": "施力男方 - 端坐于单人椅座面锚点(Anchor_Seat 0.42m)，双脚踩地，双手环抱女方腰肢"
+      },
+      "description_zh": "极为浪漫的单人沙发情侣背面坐位。男方端坐在 0.42m 高度的科技单人椅中央座面（对齐 Anchor_Seat 定位点，双脚稳稳踩在地面），女方背对男方坐在其大腿上（骨盆高 0.68m），男方双手托住女方小腹与胸口自下而上顶弄。家具保持静止，角色严格对齐座面锚点。",
+      "display_label": "【本番性爱】浪漫情侣背面坐位 (Lap Sitting)"
+    },
+    {
+      "id": "mmd_1256ad646811",
+      "source_library": "mmd",
+      "label": "Loop 07 - Spooning",
+      "selected": true,
+      "shared": true,
+      "duration": 30.3,
+      "frame_start": 0,
+      "frame_end": 909,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 07 - Spooning/Loop 07 - Spooning - Izumi.vmd",
+          "sha256": "30c415e937215f29f74b79469d7717ba99f699f0ee87cdbafa03994a56b1cb61"
+        },
+        {
+          "file": "Loop 07 - Spooning/Loop 07 - Spooning - Maran.vmd",
+          "sha256": "23bb3e3ac4fa296399d4f383737cb4c8abe722d414f66f4f83a8e22451061910"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_1256ad646811_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 侧躺微屈双腿，背部贴紧男方胸膛迎合深入"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_1256ad646811_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 侧躺贴紧女方身后，单臂搂抱深情抽送"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_1256ad646811_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_1256ad646811_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "双人侧卧相拥汤匙位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面通用/被褥",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 地毯 / 床面通用 (0.00m，默认无需家具)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 侧躺微屈双腿，背部贴紧男方胸膛迎合深入",
+        "B": "施力男方 - 侧躺贴紧女方身后，单臂搂抱深情抽送"
+      },
+      "description_zh": "汤匙位（Spooning / 侧卧后入位）。两人像两把叠在一起的汤匙一样朝向同一侧侧躺，男方胸膛紧贴女方美背，单臂搂住女方腰身在后方缓缓抽送。此动作为地面与床榻通用的卧姿动作，骨骼基准面在 0.00m 地面，默认无需配置床具，可直接在地面、地毯或任意平面上自然播放。",
+      "display_label": "【本番性爱】双人侧卧相拥汤匙位 (Loop 07 - Spooning)"
+    },
+    {
+      "id": "mmd_c63e75bc7057",
+      "source_library": "mmd",
+      "label": "Loop 33 - Suspended Congress",
+      "selected": true,
+      "shared": true,
+      "duration": 33.333333333333336,
+      "frame_start": 0,
+      "frame_end": 1000,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Loop 33 - Suspended Congress/Loop 33 - Suspended Congress - Izumi.vmd",
+          "sha256": "3130e9f3270225568b3b23e30be87c955b0ad153c45fa3ef5f3e58a45f3dcae7"
+        },
+        {
+          "file": "Loop 33 - Suspended Congress/Loop 33 - Suspended Congress - Maran.vmd",
+          "sha256": "afc7a1f2353386d8b876bccbbb8195f86c276ad6e1da65a5b4abaaae2bd263d2"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_c63e75bc7057_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役女方 - 双臂勾住男方脖颈，双腿盘腰完全悬空在空中"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_c63e75bc7057_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 - 双脚站立地面，有力抱起女方一边走动一边深顶"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_c63e75bc7057_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_c63e75bc7057_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "逆火车便当悬空抱操",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "air",
+        "type_zh": "悬空抱操",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "无道具（男方站立承重，女方悬空 1.00m）"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 双臂勾住男方脖颈，双腿盘腰完全悬空在空中",
+        "B": "施力男方 - 双脚站立地面，有力抱起女方一边走动一边深顶"
+      },
+      "description_zh": "震撼的逆向站姿悬空抱操（火车便当）。男方双脚稳踏地面（0.00m），依靠强大的臂力将女方整个抱离地面（女方骨盆悬空在 1.01m 处，双腿紧紧盘绕在男方腰际）。无需任何家具支撑，在野外探险或任意空地上即可凌空狂野交互！",
+      "display_label": "【本番性爱】逆火车便当悬空抱操 (Loop 33 - Suspended Congress)"
+    },
+    {
+      "id": "mmd_fca4bab1635f",
+      "source_library": "mmd",
+      "label": "TSFB V2",
+      "selected": true,
+      "shared": true,
+      "duration": 56.7,
+      "frame_start": 0,
+      "frame_end": 1701,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "TSFB V2/Table Sex From Behind Loop Izumi.vmd",
+          "sha256": "7ab2e6adddccc53c7c870ba96e26f4634db9ad6bc66bf2393fd46d406dd3fd0e"
+        },
+        {
+          "file": "TSFB V2/Table Sex From Behind Loop Maran.vmd",
+          "sha256": "59ebc63506e67054596819c31060c399a5796478ce5f7cdbffb92ffe16f5701d"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fca4bab1635f_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "label_zh": "受役女方 - 双脚立地，上半身俯伏在长案桌面上翘臀迎合"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_fca4bab1635f_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "label_zh": "施力男方 - 站在女方身后按住细腰激烈撞击"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fca4bab1635f_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_fca4bab1635f_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "经典俯身扶桌后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "placement": {
+        "type": "table",
+        "type_zh": "桌面/科技长案",
+        "base_height": 0.838,
+        "ground_offset": 0.0,
+        "prop_needed": "科技长案桌 / 折纸几何案台 / 办公桌 (台面高 0.838m，双手撑于 Anchor_Desk_Surface)"
+      },
+      "roles_desc": {
+        "A": "受役女方 - 双脚立地，上半身俯伏在长案桌面上翘臀迎合",
+        "B": "施力男方 - 站在女方身后按住细腰激烈撞击"
+      },
+      "description_zh": "高人气的经典俯身扶桌后背位（Table Sex From Behind / TSFB V2）。男女双方双脚站立在地面（0.00m），女方上身向前俯伏在 0.838m 高的定制折纸科技长案桌边缘，双手稳定支撑于桌面定位点 Anchor_Desk_Surface，臀部后翘承受男方强烈的站姿后入冲刺。长案下沿配有内嵌发光灯带与外倾八字折棱桌腿，空间开阔无穿模。",
+      "display_label": "【本番性爱】经典俯身扶桌后背位 (TSFB V2)"
+    },
+    {
+      "id": "mmd_86e40adc8f14",
+      "source_library": "mmd",
+      "label": "Thigh service",
+      "selected": true,
+      "shared": true,
+      "duration": 49.63333333333333,
+      "frame_start": 0,
+      "frame_end": 1489,
+      "loop_preview": false,
+      "loop_status": "source segment; seam not modified",
+      "source_tracks": [
+        {
+          "file": "Thigh service/Thigh service - Izumi.vmd",
+          "sha256": "747f6029b0864c0adf940c994ce03bbeab90a26d8073ff6139f37efccd2a8370"
+        },
+        {
+          "file": "Thigh service/Thigh service -Guy.vmd",
+          "sha256": "554417aee5576d6828701c2b61d2c5304c6c3590b8bc49ea30d33afab0536c02"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_86e40adc8f14_a.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "keqing",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "亲昵女方 - 站立紧贴男方，双腿夹紧男方大腿柔情磨蹭"
+        },
+        {
+          "id": "B",
+          "label": "角色 B",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_selected/animations/mmd_86e40adc8f14_b.tres",
+          "report": "res://assets/characters/mmd_selected/manifest.json",
+          "profile": "ganyu",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "相拥男方 - 站立紧搂女方腰身，深情相拥温存摩擦"
+        }
+      ],
+      "references": [
+        "res://docs/validation/mmd_selected_20261103/references/mmd_86e40adc8f14_a_reference.json",
+        "res://docs/validation/mmd_selected_20261103/references/mmd_86e40adc8f14_b_reference.json"
+      ],
+      "dependency_note": "Body animation only; source expressions, custom deformations and props are separate.",
+      "title_zh": "站姿相拥股间素股",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "placement": {
+        "type": "ground",
+        "type_zh": "地面",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 (0.00m)"
+      },
+      "roles_desc": {
+        "A": "亲昵女方 - 站立紧贴男方，双腿夹紧男方大腿柔情磨蹭",
+        "B": "相拥男方 - 站立紧搂女方腰身，深情相拥温存摩擦"
+      },
+      "description_zh": "站姿紧密相拥的大腿夹蹭（素股 / Thigh service）。男女双方站立在地面（0.00m）紧紧相拥，女方将双腿夹住男方大腿内侧轻轻磨蹭，双手环抱男方颈背。动作既是深情的站立拥抱，又带有脸红心跳的素股调情，日常互动极佳。",
+      "display_label": "【日常温存】站姿相拥股间素股 (Thigh service)"
+    },
+    {
+      "id": "kk_sakiname",
+      "source_library": "koikatsu",
+      "label": "先舐め＋竿舐め · Koikatsu",
+      "title_zh": "轻柔舔弄前戏",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】轻柔舔弄前戏 (先舐め＋竿舐め · KK)",
+      "description_zh": "以轻柔舔弄与浅尝为主的温和口部前戏循环，适合战斗初段挑逗阶段与近距表情特写。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 地毯（坐跪前戏）"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 俯身专注前端与柱身轻柔舔弄",
+        "B": "受役男方 (竿役) - 坐姿自然前倾接受前戏"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/01_00_00.unity3d/khh_f_05 · M_WLoop1",
+          "bundle": "h/anim/female/01_00_00.unity3d",
+          "controller": "khh_f_05",
+          "state": "M_WLoop1",
+          "path_id": "7215141777861050631",
+          "prefab": "p_cf_body_bone",
+          "sha256": "c1b25fb9fa8ce1088783fdd5ddab98e8fc046b99a897cf6dc21473a48530c9d2"
+        },
+        {
+          "file": "h/anim/male/01_00_00.unity3d/khh_m_05 · M_WLoop1",
+          "bundle": "h/anim/male/01_00_00.unity3d",
+          "controller": "khh_m_05",
+          "state": "M_WLoop1",
+          "path_id": "-1521343707268798333",
+          "prefab": "p_cm_body_00",
+          "sha256": "aa7164d14b57f8868118fd11ad4dc1f280d08dfa4aaec92fa488773690513ae0"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_sakiname_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 俯身专注前端与柱身轻柔舔弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_sakiname_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 (竿役) - 坐姿自然前倾接受前戏"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_ryoutekoki",
+      "source_library": "koikatsu",
+      "label": "両手コキ · Koikatsu",
+      "title_zh": "面对面双手手交",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】面对面双手手交 (両手コキ · KK)",
+      "description_zh": "区别于背后拥抱手交，双方正面相对并可进行双手协同挤压与眼神交流的前戏循环。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 坐垫（面对面手口配合）"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 跪于身前用双手包覆上下抚弄",
+        "B": "受役男方 (竿役) - 正面坐姿承受双手包覆刺激"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/01_00_00.unity3d/khh_f_02 · M_WLoop1",
+          "bundle": "h/anim/female/01_00_00.unity3d",
+          "controller": "khh_f_02",
+          "state": "M_WLoop1",
+          "path_id": "-2180728000368455676",
+          "prefab": "p_cf_body_bone",
+          "sha256": "c1b25fb9fa8ce1088783fdd5ddab98e8fc046b99a897cf6dc21473a48530c9d2"
+        },
+        {
+          "file": "h/anim/male/01_00_00.unity3d/khh_m_02 · M_WLoop1",
+          "bundle": "h/anim/male/01_00_00.unity3d",
+          "controller": "khh_m_02",
+          "state": "M_WLoop1",
+          "path_id": "-8763616499447476296",
+          "prefab": "p_cm_body_00",
+          "sha256": "aa7164d14b57f8868118fd11ad4dc1f280d08dfa4aaec92fa488773690513ae0"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_ryoutekoki_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 跪于身前用双手包覆上下抚弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_ryoutekoki_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 (竿役) - 正面坐姿承受双手包覆刺激"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_nohand_fera",
+      "source_library": "koikatsu",
+      "label": "立ちノーハンドフェラ · Koikatsu",
+      "title_zh": "站姿无手纯口交",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】站姿无手纯口交 (立ちノーハンドフェラ · KK)",
+      "description_zh": "侍奉方双手背在身后或完全不借手扶，仅靠唇舌吞吐侍奉站立中的对象，服从反差感强。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面（站立与跪姿）"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 双膝跪地不用手部扶握、纯口唇吞吐",
+        "B": "受役男方 (竿役) - 站立低头俯视侍奉过程"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/01_00_00.unity3d/khh_f_42 · M_WLoop1",
+          "bundle": "h/anim/female/01_00_00.unity3d",
+          "controller": "khh_f_42",
+          "state": "M_WLoop1",
+          "path_id": "-8382747149321122102",
+          "prefab": "p_cf_body_bone",
+          "sha256": "c1b25fb9fa8ce1088783fdd5ddab98e8fc046b99a897cf6dc21473a48530c9d2"
+        },
+        {
+          "file": "h/anim/male/01_00_00.unity3d/khh_m_42 · M_WLoop1",
+          "bundle": "h/anim/male/01_00_00.unity3d",
+          "controller": "khh_m_42",
+          "state": "M_WLoop1",
+          "path_id": "4207183866455704421",
+          "prefab": "p_cm_body_00",
+          "sha256": "aa7164d14b57f8868118fd11ad4dc1f280d08dfa4aaec92fa488773690513ae0"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_nohand_fera_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 双膝跪地不用手部扶握、纯口唇吞吐"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_nohand_fera_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 (竿役) - 站立低头俯视侍奉过程"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_isu_matagari_fera",
+      "source_library": "koikatsu",
+      "label": "椅子またがりフェラ · Koikatsu",
+      "title_zh": "跨坐椅子俯身口交",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】跨坐椅子俯身口交 (椅子またがりフェラ · KK)",
+      "description_zh": "侍奉方跨坐在对方腿前椅沿上贴近俯身吞吐，身体贴合度与互动亲密感比单纯跪姿更高。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "单人椅 / 座椅（座高 ~0.42m）"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 跨坐对方膝前俯身贴近口部侍奉",
+        "B": "受役男方 (竿役) - 端坐椅上仰身承受"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/01_13_00.unity3d/khh_f_50 · M_WLoop1",
+          "bundle": "h/anim/female/01_13_00.unity3d",
+          "controller": "khh_f_50",
+          "state": "M_WLoop1",
+          "path_id": "-5159156306679630342",
+          "prefab": "p_cf_body_bone",
+          "sha256": "f5499b395fc78dc637dfef928a125343588883a744bdc77a19771ebdd69e3077"
+        },
+        {
+          "file": "h/anim/male/01_13_00.unity3d/khh_m_50 · M_WLoop1",
+          "bundle": "h/anim/male/01_13_00.unity3d",
+          "controller": "khh_m_50",
+          "state": "M_WLoop1",
+          "path_id": "-7068591685009069389",
+          "prefab": "p_cm_body_00",
+          "sha256": "6d4ed6002b7b02696c6ca330fcbd4150aaf26929050765d255b69146724467cd"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_matagari_fera_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 跨坐对方膝前俯身贴近口部侍奉"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_matagari_fera_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 (竿役) - 端坐椅上仰身承受"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_tachi_paizuri_kuwae",
+      "source_library": "koikatsu",
+      "label": "立ちパイズリ+咥え · Koikatsu",
+      "title_zh": "站姿夹胸兼含吮",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】站姿夹胸兼含吮 (立ちパイズリ+咥え · KK)",
+      "description_zh": "填补既有卧姿之外的站立胸前侍奉，侍奉方蹲跪夹紧胸部的同时配合唇部含吮。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面（站姿高低配）"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 半蹲挟紧胸部并抬头配合口部含吮",
+        "B": "受役男方 (竿役) - 站立扶肩俯视"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/01_00_00.unity3d/khh_f_47 · M_WLoop1",
+          "bundle": "h/anim/female/01_00_00.unity3d",
+          "controller": "khh_f_47",
+          "state": "M_WLoop1",
+          "path_id": "-1789046697923059996",
+          "prefab": "p_cf_body_bone",
+          "sha256": "c1b25fb9fa8ce1088783fdd5ddab98e8fc046b99a897cf6dc21473a48530c9d2"
+        },
+        {
+          "file": "h/anim/male/01_00_00.unity3d/khh_m_47 · M_WLoop1",
+          "bundle": "h/anim/male/01_00_00.unity3d",
+          "controller": "khh_m_47",
+          "state": "M_WLoop1",
+          "path_id": "-2899012319953585210",
+          "prefab": "p_cm_body_00",
+          "sha256": "aa7164d14b57f8868118fd11ad4dc1f280d08dfa4aaec92fa488773690513ae0"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tachi_paizuri_kuwae_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 半蹲挟紧胸部并抬头配合口部含吮"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tachi_paizuri_kuwae_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 (竿役) - 站立扶肩俯视"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_oshitsuke_paizuri",
+      "source_library": "koikatsu",
+      "label": "押し付けパイズリ · Koikatsu",
+      "title_zh": "贴身压迫乳交",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】贴身压迫乳交 (押し付けパイズリ · KK)",
+      "description_zh": "主动将前端压入柔软胸壑间紧密滑动的高主导感前戏循环，完整双方同框。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 低榻"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 聚拢双峰仰承贴合滑动",
+        "B": "施力男方 (竿役) - 上身前压主导节奏"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/01_00_00.unity3d/khh_f_13 · M_WLoop1",
+          "bundle": "h/anim/female/01_00_00.unity3d",
+          "controller": "khh_f_13",
+          "state": "M_WLoop1",
+          "path_id": "-3418149926055226709",
+          "prefab": "p_cf_body_bone",
+          "sha256": "c1b25fb9fa8ce1088783fdd5ddab98e8fc046b99a897cf6dc21473a48530c9d2"
+        },
+        {
+          "file": "h/anim/male/01_00_00.unity3d/khh_m_13 · M_WLoop1",
+          "bundle": "h/anim/male/01_00_00.unity3d",
+          "controller": "khh_m_13",
+          "state": "M_WLoop1",
+          "path_id": "-8756889654804161094",
+          "prefab": "p_cm_body_00",
+          "sha256": "aa7164d14b57f8868118fd11ad4dc1f280d08dfa4aaec92fa488773690513ae0"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_oshitsuke_paizuri_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 聚拢双峰仰承贴合滑动"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_oshitsuke_paizuri_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 上身前压主导节奏"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_mitchaku_tekoki",
+      "source_library": "koikatsu",
+      "label": "密着手コキ · Koikatsu",
+      "title_zh": "站姿贴身耳语手交",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】站姿贴身耳语手交 (密着手コキ · KK)",
+      "description_zh": "双方站立极近距离贴身相依，一手扶抱耳边低语、一手施以节律抚弄，很适合搭配战中聊天。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面（站姿并肩贴近）"
+      },
+      "roles_desc": {
+        "A": "侍奉女方 - 紧贴肩侧轻语并进行手部刺激",
+        "B": "受役男方 (竿役) - 站立微倚身旁"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/01_20_00.unity3d/khh_f_52 · M_WLoop1",
+          "bundle": "h/anim/female/01_20_00.unity3d",
+          "controller": "khh_f_52",
+          "state": "M_WLoop1",
+          "path_id": "-3077777062648361892",
+          "prefab": "p_cf_body_bone",
+          "sha256": "535657e852fd2c1f7572167db77b3bc3d85027adf17b70b1b1c838f24863af33"
+        },
+        {
+          "file": "h/anim/male/01_20_00.unity3d/khh_m_52 · M_WLoop1",
+          "bundle": "h/anim/male/01_20_00.unity3d",
+          "controller": "khh_m_52",
+          "state": "M_WLoop1",
+          "path_id": "5110077046567746664",
+          "prefab": "p_cm_body_00",
+          "sha256": "5d9cd34638799249109012df4957946717e4060a6c38504b35e1748afa436c31"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_mitchaku_tekoki_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉女方 - 紧贴肩侧轻语并进行手部刺激"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_mitchaku_tekoki_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 (竿役) - 站立微倚身旁"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_tanetsuke_press",
+      "source_library": "koikatsu",
+      "label": "種付けプレス · Koikatsu",
+      "title_zh": "深压折腿正常位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】深压折腿正常位 (種付けプレス · KK)",
+      "description_zh": "以全身重心向下深压的强主导型正常位，压迫感与插入深度感明显强于常规仰卧。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 大床"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 仰卧抬腿曲膝承受下压",
+        "B": "施力男方 (竿役) - 俯身重心下压深顶推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_06_00.unity3d/khs_f_n23 · M_WLoop1",
+          "bundle": "h/anim/female/02_06_00.unity3d",
+          "controller": "khs_f_n23",
+          "state": "M_WLoop1",
+          "path_id": "-5374549388617152805",
+          "prefab": "p_cf_body_bone",
+          "sha256": "0478444164845496c4c51a656eaac7c982ca7e9dc3a5b2696d1b10c394365c49"
+        },
+        {
+          "file": "h/anim/male/02_06_00.unity3d/khs_m_n23 · M_WLoop1",
+          "bundle": "h/anim/male/02_06_00.unity3d",
+          "controller": "khs_m_n23",
+          "state": "M_WLoop1",
+          "path_id": "1831743671920265281",
+          "prefab": "p_cm_body_00",
+          "sha256": "9d78ba08ad5b503de908c1d763f2d5396c3fa1299c7f793c2c38cfef0e03aba7"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tanetsuke_press_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 仰卧抬腿曲膝承受下压"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tanetsuke_press_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 俯身重心下压深顶推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_manguri_seijoui",
+      "source_library": "koikatsu",
+      "label": "マングリ正常位 · Koikatsu",
+      "title_zh": "M字折叠压腿正常位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】M字折叠压腿正常位 (マングリ正常位 · KK)",
+      "description_zh": "将受纳方双腿大幅折向胸口呈全折叠造型，肢体张力与立体轮廓极具特写观赏性。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 大床"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 双腿高折压胸完全展开",
+        "B": "施力男方 (竿役) - 托压折叠双腿深位推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_12_00.unity3d/khs_f_n24 · M_WLoop1",
+          "bundle": "h/anim/female/02_12_00.unity3d",
+          "controller": "khs_f_n24",
+          "state": "M_WLoop1",
+          "path_id": "458588863201632309",
+          "prefab": "p_cf_body_bone",
+          "sha256": "ca64d9cb54dde5f42b1002815af3b4f0c8e5b2776892d295a35ed2138f72e962"
+        },
+        {
+          "file": "h/anim/male/02_12_00.unity3d/khs_m_n24 · M_WLoop1",
+          "bundle": "h/anim/male/02_12_00.unity3d",
+          "controller": "khs_m_n24",
+          "state": "M_WLoop1",
+          "path_id": "1432759710619710992",
+          "prefab": "p_cm_body_00",
+          "sha256": "fc9e57792e270d17730ff3e4d60ca98c4f1b34990b1c17133f8c7f14da5258bc"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_manguri_seijoui_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 双腿高折压胸完全展开"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_manguri_seijoui_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 托压折叠双腿深位推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_udehippari_kouhai",
+      "source_library": "koikatsu",
+      "label": "腕引っ張り後背位 · Koikatsu",
+      "title_zh": "拉臂掌控后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】拉臂掌控后背位 (腕引っ張り後背位 · KK)",
+      "description_zh": "在后背位基础上手持拉住对方手臂牵制动作，支配感与动态拉扯力远超一般跪趴。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 大床"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 双臂被向后牵引俯身承受",
+        "B": "施力男方 (竿役) - 自后拽臂控场推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_00_00.unity3d/khs_f_n02 · M_WLoop1",
+          "bundle": "h/anim/female/02_00_00.unity3d",
+          "controller": "khs_f_n02",
+          "state": "M_WLoop1",
+          "path_id": "-6104995104557329899",
+          "prefab": "p_cf_body_bone",
+          "sha256": "af2907df07fd2160f912230025da87ee38e4f8a467b61e0ce450344ff0dafc04"
+        },
+        {
+          "file": "h/anim/male/02_00_00.unity3d/khs_m_n02 · M_WLoop1",
+          "bundle": "h/anim/male/02_00_00.unity3d",
+          "controller": "khs_m_n02",
+          "state": "M_WLoop1",
+          "path_id": "2159141889668827203",
+          "prefab": "p_cm_body_00",
+          "sha256": "f89f4b0f0ee61a4a85184ba638c115f9350058877b87adaa166d1bfaa3706f58"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_udehippari_kouhai_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 双臂被向后牵引俯身承受"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_udehippari_kouhai_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 自后拽臂控场推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_neback",
+      "source_library": "koikatsu",
+      "label": "寝バック · Koikatsu",
+      "title_zh": "贴床俯卧后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】贴床俯卧后背位 (寝バック · KK)",
+      "description_zh": "把受纳方完全压趴在床面或地板上的紧密贴合后背位，体感沉重亲密。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 双人床面"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 完全俯趴延展承受",
+        "B": "施力男方 (竿役) - 自上贴脊覆盖推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_13_00.unity3d/khs_f_n26 · M_WLoop1",
+          "bundle": "h/anim/female/02_13_00.unity3d",
+          "controller": "khs_f_n26",
+          "state": "M_WLoop1",
+          "path_id": "4687031406452838963",
+          "prefab": "p_cf_body_bone",
+          "sha256": "ef3113bc6a10abb65b8f1d51c9290d52483bed60d589127016197247388105ab"
+        },
+        {
+          "file": "h/anim/male/02_13_00.unity3d/khs_m_n26 · M_WLoop1",
+          "bundle": "h/anim/male/02_13_00.unity3d",
+          "controller": "khs_m_n26",
+          "state": "M_WLoop1",
+          "path_id": "-199492035765436112",
+          "prefab": "p_cm_body_00",
+          "sha256": "ffb947d003bf8b25c7aa927952cb13dd63b2fc235080e1aac9d1da4d49f5dd31"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_neback_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 完全俯趴延展承受"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_neback_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 自上贴脊覆盖推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_isu_taimen",
+      "source_library": "koikatsu",
+      "label": "椅子対面 · Koikatsu",
+      "title_zh": "椅子面对面抱坐位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】椅子面对面抱坐位 (椅子対面 · KK)",
+      "description_zh": "坐在椅子上面对面紧抱起伏的交合体位，和既有背面 Lap Sitting 刚好构成正反双拼。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "单人椅 / 座椅"
+      },
+      "roles_desc": {
+        "A": "跨坐女方 - 面对面环抱肩颈上下起伏",
+        "B": "受座男方 (竿役) - 稳坐椅面双臂揽抱腰臀"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_00_00.unity3d/khs_f_n09 · M_WLoop1",
+          "bundle": "h/anim/female/02_00_00.unity3d",
+          "controller": "khs_f_n09",
+          "state": "M_WLoop1",
+          "path_id": "2225115618064346513",
+          "prefab": "p_cf_body_bone",
+          "sha256": "af2907df07fd2160f912230025da87ee38e4f8a467b61e0ce450344ff0dafc04"
+        },
+        {
+          "file": "h/anim/male/02_00_00.unity3d/khs_m_n09 · M_WLoop1",
+          "bundle": "h/anim/male/02_00_00.unity3d",
+          "controller": "khs_m_n09",
+          "state": "M_WLoop1",
+          "path_id": "-860504148415720659",
+          "prefab": "p_cm_body_00",
+          "sha256": "f89f4b0f0ee61a4a85184ba638c115f9350058877b87adaa166d1bfaa3706f58"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_taimen_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "跨坐女方 - 面对面环抱肩颈上下起伏"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_taimen_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受座男方 (竿役) - 稳坐椅面双臂揽抱腰臀"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_isu_back",
+      "source_library": "koikatsu",
+      "label": "椅子バック · Koikatsu",
+      "title_zh": "扶椅背站姿后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】扶椅背站姿后背位 (椅子バック · KK)",
+      "description_zh": "站姿状态下双手撑扶椅背的前倾后背位，适配神殿石椅与建筑栏杆锚点。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "单人椅 / 椅背支撑"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 双手扶稳椅背翘臀迎合",
+        "B": "施力男方 (竿役) - 站立扶胯从后推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_00_00.unity3d/khs_f_11 · M_WLoop1",
+          "bundle": "h/anim/female/02_00_00.unity3d",
+          "controller": "khs_f_11",
+          "state": "M_WLoop1",
+          "path_id": "3269837485003646555",
+          "prefab": "p_cf_body_bone",
+          "sha256": "af2907df07fd2160f912230025da87ee38e4f8a467b61e0ce450344ff0dafc04"
+        },
+        {
+          "file": "h/anim/male/02_00_00.unity3d/khs_m_11 · M_WLoop1",
+          "bundle": "h/anim/male/02_00_00.unity3d",
+          "controller": "khs_m_11",
+          "state": "M_WLoop1",
+          "path_id": "-8333636169969520379",
+          "prefab": "p_cm_body_00",
+          "sha256": "f89f4b0f0ee61a4a85184ba638c115f9350058877b87adaa166d1bfaa3706f58"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_back_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 双手扶稳椅背翘臀迎合"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_back_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 站立扶胯从后推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_sofa_kijoui",
+      "source_library": "koikatsu",
+      "label": "ソファ騎乗位 · Koikatsu",
+      "title_zh": "沙发／长榻骑乘位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】沙发／长榻骑乘位 (ソファ騎乗位 · KK)",
+      "description_zh": "专为客厅沙发、长榻及休息长椅打造的坐姿上方骑乘循环，双腿自然垂落倚靠。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "沙发 / 软榻 / 单人椅"
+      },
+      "roles_desc": {
+        "A": "骑乘女方 - 上方跨坐主动摆腰律动",
+        "B": "坐卧男方 (竿役) - 后仰靠于沙发扶承腰侧"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_13_00.unity3d/khs_f_n27 · M_WLoop1",
+          "bundle": "h/anim/female/02_13_00.unity3d",
+          "controller": "khs_f_n27",
+          "state": "M_WLoop1",
+          "path_id": "-577264419957006959",
+          "prefab": "p_cf_body_bone",
+          "sha256": "ef3113bc6a10abb65b8f1d51c9290d52483bed60d589127016197247388105ab"
+        },
+        {
+          "file": "h/anim/male/02_13_00.unity3d/khs_m_n27 · M_WLoop1",
+          "bundle": "h/anim/male/02_13_00.unity3d",
+          "controller": "khs_m_n27",
+          "state": "M_WLoop1",
+          "path_id": "5077069074621443785",
+          "prefab": "p_cm_body_00",
+          "sha256": "ffb947d003bf8b25c7aa927952cb13dd63b2fc235080e1aac9d1da4d49f5dd31"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_sofa_kijoui_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "骑乘女方 - 上方跨坐主动摆腰律动"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_sofa_kijoui_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "坐卧男方 (竿役) - 后仰靠于沙发扶承腰侧"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_tsukue_nei",
+      "source_library": "koikatsu",
+      "label": "机寝位 · Koikatsu",
+      "title_zh": "桌面仰卧站插位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】桌面仰卧站插位 (机寝位 · KK)",
+      "description_zh": "让受纳方仰躺到案桌表面、主导方站在桌前高腿进入，与扶桌背向 TSFB V2 正反互补。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "长案桌 / 桌面（~0.80m 高度）"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 仰躺于桌面抬腿承接",
+        "B": "施力男方 (竿役) - 站在桌沿双手分扶推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_00_00.unity3d/khs_f_n13 · M_WLoop1",
+          "bundle": "h/anim/female/02_00_00.unity3d",
+          "controller": "khs_f_n13",
+          "state": "M_WLoop1",
+          "path_id": "7698265982536208779",
+          "prefab": "p_cf_body_bone",
+          "sha256": "af2907df07fd2160f912230025da87ee38e4f8a467b61e0ce450344ff0dafc04"
+        },
+        {
+          "file": "h/anim/male/02_00_00.unity3d/khs_m_n13 · M_WLoop1",
+          "bundle": "h/anim/male/02_00_00.unity3d",
+          "controller": "khs_m_n13",
+          "state": "M_WLoop1",
+          "path_id": "-298777781173408414",
+          "prefab": "p_cm_body_00",
+          "sha256": "f89f4b0f0ee61a4a85184ba638c115f9350058877b87adaa166d1bfaa3706f58"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tsukue_nei_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 仰躺于桌面抬腿承接"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tsukue_nei_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 站在桌沿双手分扶推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_kabe_taimen_ashiage",
+      "source_library": "koikatsu",
+      "label": "壁対面片足上げ · Koikatsu",
+      "title_zh": "壁咚抬单腿面对面位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】壁咚抬单腿面对面位 (壁対面片足上げ · KK)",
+      "description_zh": "依托墙面或石柱把女方一条腿高抬架起进行正面站插，极具戏剧壁咚张力。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "墙面 / 立柱（壁靠交互）"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 背倚墙壁单腿高抬钩腰",
+        "B": "施力男方 (竿役) - 贴近壁面单手托腿正面推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_00_00.unity3d/khs_f_n17 · M_WLoop1",
+          "bundle": "h/anim/female/02_00_00.unity3d",
+          "controller": "khs_f_n17",
+          "state": "M_WLoop1",
+          "path_id": "-8864923013056633413",
+          "prefab": "p_cf_body_bone",
+          "sha256": "af2907df07fd2160f912230025da87ee38e4f8a467b61e0ce450344ff0dafc04"
+        },
+        {
+          "file": "h/anim/male/02_00_00.unity3d/khs_m_n17 · M_WLoop1",
+          "bundle": "h/anim/male/02_00_00.unity3d",
+          "controller": "khs_m_n17",
+          "state": "M_WLoop1",
+          "path_id": "38419366877867769",
+          "prefab": "p_cm_body_00",
+          "sha256": "f89f4b0f0ee61a4a85184ba638c115f9350058877b87adaa166d1bfaa3706f58"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_kabe_taimen_ashiage_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 背倚墙壁单腿高抬钩腰"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_kabe_taimen_ashiage_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 贴近壁面单手托腿正面推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_kabe_back_ashiage",
+      "source_library": "koikatsu",
+      "label": "片足上げ壁バック · Koikatsu",
+      "title_zh": "扶墙抬单腿后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】扶墙抬单腿后背位 (片足上げ壁バック · KK)",
+      "description_zh": "单手扶墙保持平衡同时高抬一条腿接受背后站插，与正面壁咚形成完整墙面正反双拼。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "墙面 / 立柱（壁靠交互）"
+      },
+      "roles_desc": {
+        "A": "受纳女方 - 扶墙单脚独立另一腿悬空抬起",
+        "B": "施力男方 (竿役) - 站立后方托扶大腿推进"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/02_00_00.unity3d/khs_f_n18 · M_WLoop1",
+          "bundle": "h/anim/female/02_00_00.unity3d",
+          "controller": "khs_f_n18",
+          "state": "M_WLoop1",
+          "path_id": "-5251433830122830125",
+          "prefab": "p_cf_body_bone",
+          "sha256": "af2907df07fd2160f912230025da87ee38e4f8a467b61e0ce450344ff0dafc04"
+        },
+        {
+          "file": "h/anim/male/02_00_00.unity3d/khs_m_n18 · M_WLoop1",
+          "bundle": "h/anim/male/02_00_00.unity3d",
+          "controller": "khs_m_n18",
+          "state": "M_WLoop1",
+          "path_id": "8170489153620710230",
+          "prefab": "p_cm_body_00",
+          "sha256": "f89f4b0f0ee61a4a85184ba638c115f9350058877b87adaa166d1bfaa3706f58"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_kabe_back_ashiage_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受纳女方 - 扶墙单脚独立另一腿悬空抬起"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_kabe_back_ashiage_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "施力男方 (竿役) - 站立后方托扶大腿推进"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_isu_kunni",
+      "source_library": "koikatsu",
+      "label": "椅子クンニ · Koikatsu",
+      "title_zh": "双女椅子百合舔阴",
+      "category": "yuri",
+      "category_zh": "百合协同",
+      "display_label": "【百合协同】双女椅子百合舔阴 (椅子クンニ · KK)",
+      "description_zh": "一位女伴仰坐椅上敞腿、另一位女伴跪伏腿间亲吻舔弄的上下立体百合前戏。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "单人椅 / 座椅"
+      },
+      "roles_desc": {
+        "A": "侍奉方 - 跪趴椅子前俯首细腻舔弄",
+        "B": "受侍方 - 分腿倚坐椅上仰首喘息"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/05_10_00.unity3d/khr_f_01_01 · M_WLoop",
+          "bundle": "h/anim/female/05_10_00.unity3d",
+          "controller": "khr_f_01_01",
+          "state": "M_WLoop",
+          "path_id": "-982785638618345802",
+          "prefab": "p_cf_body_bone",
+          "sha256": "2824c65819a1b4ad0b7989c4f93435a9e95acfef7f0fdc7294411d5fe70fa8ad"
+        },
+        {
+          "file": "h/anim/female/05_10_00.unity3d/khr_f_01_00 · M_WLoop",
+          "bundle": "h/anim/female/05_10_00.unity3d",
+          "controller": "khr_f_01_00",
+          "state": "M_WLoop",
+          "path_id": "-318733141614903049",
+          "prefab": "p_cf_body_bone",
+          "sha256": "2824c65819a1b4ad0b7989c4f93435a9e95acfef7f0fdc7294411d5fe70fa8ad"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_kunni_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "侍奉方 - 跪趴椅子前俯首细腻舔弄"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_isu_kunni_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受侍方 - 分腿倚坐椅上仰首喘息"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_tagai_ijiri",
+      "source_library": "koikatsu",
+      "label": "互い弄り · Koikatsu",
+      "title_zh": "站姿双女相互爱抚",
+      "category": "yuri",
+      "category_zh": "百合协同",
+      "display_label": "【百合协同】站姿双女相互爱抚 (互い弄り · KK)",
+      "description_zh": "两位女性站立面对面零距离贴靠并同步彼此挑逗爱抚，补齐站立态百合互动。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面（站姿贴近）"
+      },
+      "roles_desc": {
+        "A": "百合角色 1 - 紧靠回应并同步手部挑逗",
+        "B": "百合角色 2 - 贴身前探与对方交替爱抚"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/05_10_00.unity3d/khr_f_02_01 · MM_WLoop",
+          "bundle": "h/anim/female/05_10_00.unity3d",
+          "controller": "khr_f_02_01",
+          "state": "MM_WLoop",
+          "path_id": "-2561934837088606300",
+          "prefab": "p_cf_body_bone",
+          "sha256": "2824c65819a1b4ad0b7989c4f93435a9e95acfef7f0fdc7294411d5fe70fa8ad"
+        },
+        {
+          "file": "h/anim/female/05_10_00.unity3d/khr_f_02_00 · MM_WLoop",
+          "bundle": "h/anim/female/05_10_00.unity3d",
+          "controller": "khr_f_02_00",
+          "state": "MM_WLoop",
+          "path_id": "1043378019359336645",
+          "prefab": "p_cf_body_bone",
+          "sha256": "2824c65819a1b4ad0b7989c4f93435a9e95acfef7f0fdc7294411d5fe70fa8ad"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tagai_ijiri_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "百合角色 1 - 紧靠回应并同步手部挑逗"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_tagai_ijiri_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "百合角色 2 - 贴身前探与对方交替爱抚"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    },
+    {
+      "id": "kk_kijoui_kunni",
+      "source_library": "koikatsu",
+      "label": "騎乗位クンニ · Koikatsu",
+      "title_zh": "3P 骑乘兼坐脸舔弄",
+      "category": "threesome",
+      "category_zh": "多人协同",
+      "display_label": "【多人协同】3P 骑乘兼坐脸舔弄 (騎乗位クンニ · KK)",
+      "description_zh": "三位角色同时参与的进阶 3P 组合：一人仰卧、一人上方骑乘、第三位协同进行上下方舔弄互动。",
+      "placement": {
+        "type": "ground",
+        "type_zh": "共享世界原点",
+        "base_height": 0.0,
+        "ground_offset": 0.0,
+        "prop_needed": "地面 / 大床"
+      },
+      "roles_desc": {
+        "A": "主控骑乘女方 - 跨坐腰腹主动律动",
+        "B": "受役男方 (竿役) - 仰卧地面承接骑乘与坐颜双线刺激",
+        "C": "协同侍奉女方 - 俯身在侧同步舔弄辅助"
+      },
+      "duration": 1.3333333333333333,
+      "frame_start": 0,
+      "frame_end": 40,
+      "source_tracks": [
+        {
+          "file": "h/anim/female/07_20_00.unity3d/khs3_f_00_00 · M_WLoop1",
+          "bundle": "h/anim/female/07_20_00.unity3d",
+          "controller": "khs3_f_00_00",
+          "state": "M_WLoop1",
+          "path_id": "2665641766087862656",
+          "prefab": "p_cf_body_bone",
+          "sha256": "979e8b9cdf25f785d283e91e2b1734ce0dfa61b3fa9d4289b9509ae3e7d7c774"
+        },
+        {
+          "file": "h/anim/male/07_20_00.unity3d/khs3_m_00 · M_WLoop1",
+          "bundle": "h/anim/male/07_20_00.unity3d",
+          "controller": "khs3_m_00",
+          "state": "M_WLoop1",
+          "path_id": "-554704583725507671",
+          "prefab": "p_cm_body_00",
+          "sha256": "cacee971fca1106d43786108ac2045b8384a0b29560ae08175e621147b53faa1"
+        },
+        {
+          "file": "h/anim/female/07_20_00.unity3d/khs3_f_00_01 · M_WLoop1",
+          "bundle": "h/anim/female/07_20_00.unity3d",
+          "controller": "khs3_f_00_01",
+          "state": "M_WLoop1",
+          "path_id": "9211703797584963907",
+          "prefab": "p_cf_body_bone",
+          "sha256": "979e8b9cdf25f785d283e91e2b1734ce0dfa61b3fa9d4289b9509ae3e7d7c774"
+        }
+      ],
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/mmd_validation/keqing_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_kijoui_kunni_a.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "主控骑乘女方 - 跨坐腰腹主动律动"
+        },
+        {
+          "id": "B",
+          "label": "角色 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/mmd_validation/paired/ganyu_physics.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_kijoui_kunni_b.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "受役男方 (竿役) - 仰卧地面承接骑乘与坐颜双线刺激"
+        },
+        {
+          "id": "C",
+          "label": "角色 C · 花火",
+          "profile": "huahuo",
+          "model": "res://assets/characters/import_tests_local/huahuo/huahuo_fixed.vrm",
+          "motion": "res://assets/characters/mmd_validation/paired/kk_kijoui_kunni_c.tres",
+          "report": "res://assets/characters/mmd_validation/paired/catalog.json",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "presentation_offset": [
+            0,
+            0,
+            0
+          ],
+          "label_zh": "协同侍奉女方 - 俯身在侧同步舔弄辅助"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "seamless_loop": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "kk_ekiben_all",
+      "pack": "kk_ekiben",
+      "label": "駅弁 · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作"
+    },
+    {
+      "id": "loop03_pair",
+      "pack": "loop03",
+      "label": "Loop 03 · 双人同步",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "双人"
+    },
+    {
+      "id": "loop03_role_a",
+      "pack": "loop03",
+      "label": "Loop 03 · 角色 A 单独检查",
+      "roles": [
+        "A"
+      ],
+      "kind": "角色拆分"
+    },
+    {
+      "id": "loop03_role_b",
+      "pack": "loop03",
+      "label": "Loop 03 · 角色 B 单独检查",
+      "roles": [
+        "B"
+      ],
+      "kind": "角色拆分"
+    },
+    {
+      "id": "shared_walk_all",
+      "pack": "shared_walk",
+      "label": "共享走路 · 四角色共用",
+      "roles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "shared_walk_keqing",
+      "pack": "shared_walk",
+      "label": "共享走路 · 刻晴单独检查",
+      "roles": [
+        "A"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "shared_walk_ganyu",
+      "pack": "shared_walk",
+      "label": "共享走路 · 甘雨单独检查",
+      "roles": [
+        "B"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "shared_walk_hutao",
+      "pack": "shared_walk",
+      "label": "共享走路 · 胡桃单独检查",
+      "roles": [
+        "C"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "shared_walk_huahuo",
+      "pack": "shared_walk",
+      "label": "共享走路 · 花火单独检查",
+      "roles": [
+        "D"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "shared_mmd_role_a_all",
+      "pack": "shared_mmd_role_a",
+      "label": "MMD 共享轨道 A · 四角色共用",
+      "roles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "shared_mmd_role_b_all",
+      "pack": "shared_mmd_role_b",
+      "label": "MMD 共享轨道 B · 四角色共用",
+      "roles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "shared_pair_all",
+      "pack": "shared_pair",
+      "label": "Loop 03 · 共享层双人同步",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "共享动作"
+    },
+    {
+      "id": "mmd_0a3f6ba5f5de_all",
+      "pack": "mmd_0a3f6ba5f5de",
+      "label": "Armchair Paizuri - By Ademar440",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "床沿仰卧胸部侍奉",
+      "category": "foreplay",
+      "category_zh": "前戏互动",
+      "display_label": "【前戏互动】床沿仰卧胸部侍奉 (Armchair Paizuri - By Ademar440)"
+    },
+    {
+      "id": "mmd_16a2ecfb7781_all",
+      "pack": "mmd_16a2ecfb7781",
+      "label": "BJ in Bed",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双人平躺口交侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】双人平躺口交侍奉 (BJ in Bed)"
+    },
+    {
+      "id": "mmd_67d58e9d607e_all",
+      "pack": "mmd_67d58e9d607e",
+      "label": "Dominating FJ",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "女王踩踏足交",
+      "category": "foreplay",
+      "category_zh": "前戏互动",
+      "display_label": "【前戏互动】女王踩踏足交 (Dominating FJ)"
+    },
+    {
+      "id": "mmd_6e891982bb51_all",
+      "pack": "mmd_6e891982bb51",
+      "label": "Loop 02",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "单人沉醉自慰循环",
+      "category": "solo",
+      "category_zh": "单人自慰",
+      "display_label": "【单人自慰】单人沉醉自慰循环 (Loop 02)"
+    },
+    {
+      "id": "mmd_71dec5bd8390_all",
+      "pack": "mmd_71dec5bd8390",
+      "label": "Loop 03",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双女床沿闲坐温存",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "display_label": "【百合互慰】双女床沿闲坐温存 (Loop 03)"
+    },
+    {
+      "id": "mmd_aec34d147925_all",
+      "pack": "mmd_aec34d147925",
+      "label": "Loop 05",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双女床沿深层爱抚",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "display_label": "【百合互慰】双女床沿深层爱抚 (Loop 05)"
+    },
+    {
+      "id": "mmd_9957977a1355_all",
+      "pack": "mmd_9957977a1355",
+      "label": "Loop 08",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双女百合磨豆腐",
+      "category": "yuri",
+      "category_zh": "百合互慰",
+      "display_label": "【百合互慰】双女百合磨豆腐 (Loop 08)"
+    },
+    {
+      "id": "mmd_fcc0340f8227_all",
+      "pack": "mmd_fcc0340f8227",
+      "label": "Loop 13 - KBJ",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "站姿受纳跪地侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】站姿受纳跪地侍奉 (Loop 13 - KBJ)"
+    },
+    {
+      "id": "mmd_8c5c490fb87c_all",
+      "pack": "mmd_8c5c490fb87c",
+      "label": "Loop 17 - Chikan 01",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "背后贴身亲密爱抚",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "display_label": "【日常温存】背后贴身亲密爱抚 (Loop 17 - Chikan 01)"
+    },
+    {
+      "id": "mmd_beee0d2eb57b_all",
+      "pack": "mmd_beee0d2eb57b",
+      "label": "Loop 20 - Chikan 03",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "坐姿膝上怀抱把玩",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "display_label": "【日常温存】坐姿膝上怀抱把玩 (Loop 20 - Chikan 03)"
+    },
+    {
+      "id": "mmd_7869c66910b9_all",
+      "pack": "mmd_7869c66910b9",
+      "label": "Loop 27 - Twin Angels-V2",
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双女天使合璧侍奉",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】双女天使合璧侍奉 (Loop 27 - Twin Angels-V2)"
+    },
+    {
+      "id": "mmd_781d8c87fd79_all",
+      "pack": "mmd_781d8c87fd79",
+      "label": "Welcome - BJV2 2021 Uptade",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "沙发端坐受纳口交",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】沙发端坐受纳口交 (Welcome - BJV2 2021 Uptade)"
+    },
+    {
+      "id": "mmd_87e004f6db53_all",
+      "pack": "mmd_87e004f6db53",
+      "label": "Bath House Service V2",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "日式温泉仰卧正常位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】日式温泉仰卧正常位 (Bath House Service V2)"
+    },
+    {
+      "id": "mmd_43916ffe3d35_all",
+      "pack": "mmd_43916ffe3d35",
+      "label": "Just Tonight - By Ademar440",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双人夜色卧姿骑乘",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】双人夜色卧姿骑乘 (Just Tonight - By Ademar440)"
+    },
+    {
+      "id": "mmd_2864892bd378_all",
+      "pack": "mmd_2864892bd378",
+      "label": "LHDS V3 - By Ademar440",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "情趣后背跪趴位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】情趣后背跪趴位 (LHDS V3 - By Ademar440)"
+    },
+    {
+      "id": "mmd_160b1e7a411c_all",
+      "pack": "mmd_160b1e7a411c",
+      "label": "Lap Sitting",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "浪漫情侣背面坐位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】浪漫情侣背面坐位 (Lap Sitting)"
+    },
+    {
+      "id": "mmd_1256ad646811_all",
+      "pack": "mmd_1256ad646811",
+      "label": "Loop 07 - Spooning",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双人侧卧相拥汤匙位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】双人侧卧相拥汤匙位 (Loop 07 - Spooning)"
+    },
+    {
+      "id": "mmd_c63e75bc7057_all",
+      "pack": "mmd_c63e75bc7057",
+      "label": "Loop 33 - Suspended Congress",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "逆火车便当悬空抱操",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】逆火车便当悬空抱操 (Loop 33 - Suspended Congress)"
+    },
+    {
+      "id": "mmd_fca4bab1635f_all",
+      "pack": "mmd_fca4bab1635f",
+      "label": "TSFB V2",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "经典俯身扶桌后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】经典俯身扶桌后背位 (TSFB V2)"
+    },
+    {
+      "id": "mmd_86e40adc8f14_all",
+      "pack": "mmd_86e40adc8f14",
+      "label": "Thigh service",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "站姿相拥股间素股",
+      "category": "intimate_daily",
+      "category_zh": "日常温存",
+      "display_label": "【日常温存】站姿相拥股间素股 (Thigh service)"
+    },
+    {
+      "id": "kk_sakiname_all",
+      "pack": "kk_sakiname",
+      "label": "双人 · 先舐め＋竿舐め · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "轻柔舔弄前戏",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】轻柔舔弄前戏 (先舐め＋竿舐め · KK)"
+    },
+    {
+      "id": "kk_ryoutekoki_all",
+      "pack": "kk_ryoutekoki",
+      "label": "双人 · 両手コキ · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "面对面双手手交",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】面对面双手手交 (両手コキ · KK)"
+    },
+    {
+      "id": "kk_nohand_fera_all",
+      "pack": "kk_nohand_fera",
+      "label": "双人 · 立ちノーハンドフェラ · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "站姿无手纯口交",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】站姿无手纯口交 (立ちノーハンドフェラ · KK)"
+    },
+    {
+      "id": "kk_isu_matagari_fera_all",
+      "pack": "kk_isu_matagari_fera",
+      "label": "双人 · 椅子またがりフェラ · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "跨坐椅子俯身口交",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】跨坐椅子俯身口交 (椅子またがりフェラ · KK)"
+    },
+    {
+      "id": "kk_tachi_paizuri_kuwae_all",
+      "pack": "kk_tachi_paizuri_kuwae",
+      "label": "双人 · 立ちパイズリ+咥え · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "站姿夹胸兼含吮",
+      "category": "oral",
+      "category_zh": "口交侍奉",
+      "display_label": "【口交侍奉】站姿夹胸兼含吮 (立ちパイズリ+咥え · KK)"
+    },
+    {
+      "id": "kk_oshitsuke_paizuri_all",
+      "pack": "kk_oshitsuke_paizuri",
+      "label": "双人 · 押し付けパイズリ · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "贴身压迫乳交",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】贴身压迫乳交 (押し付けパイズリ · KK)"
+    },
+    {
+      "id": "kk_mitchaku_tekoki_all",
+      "pack": "kk_mitchaku_tekoki",
+      "label": "双人 · 密着手コキ · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "站姿贴身耳语手交",
+      "category": "foreplay",
+      "category_zh": "前戏侍奉",
+      "display_label": "【前戏侍奉】站姿贴身耳语手交 (密着手コキ · KK)"
+    },
+    {
+      "id": "kk_tanetsuke_press_all",
+      "pack": "kk_tanetsuke_press",
+      "label": "双人 · 種付けプレス · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "深压折腿正常位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】深压折腿正常位 (種付けプレス · KK)"
+    },
+    {
+      "id": "kk_manguri_seijoui_all",
+      "pack": "kk_manguri_seijoui",
+      "label": "双人 · マングリ正常位 · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "M字折叠压腿正常位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】M字折叠压腿正常位 (マングリ正常位 · KK)"
+    },
+    {
+      "id": "kk_udehippari_kouhai_all",
+      "pack": "kk_udehippari_kouhai",
+      "label": "双人 · 腕引っ張り後背位 · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "拉臂掌控后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】拉臂掌控后背位 (腕引っ張り後背位 · KK)"
+    },
+    {
+      "id": "kk_neback_all",
+      "pack": "kk_neback",
+      "label": "双人 · 寝バック · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "贴床俯卧后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】贴床俯卧后背位 (寝バック · KK)"
+    },
+    {
+      "id": "kk_isu_taimen_all",
+      "pack": "kk_isu_taimen",
+      "label": "双人 · 椅子対面 · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "椅子面对面抱坐位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】椅子面对面抱坐位 (椅子対面 · KK)"
+    },
+    {
+      "id": "kk_isu_back_all",
+      "pack": "kk_isu_back",
+      "label": "双人 · 椅子バック · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "扶椅背站姿后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】扶椅背站姿后背位 (椅子バック · KK)"
+    },
+    {
+      "id": "kk_sofa_kijoui_all",
+      "pack": "kk_sofa_kijoui",
+      "label": "双人 · ソファ騎乗位 · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "沙发／长榻骑乘位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】沙发／长榻骑乘位 (ソファ騎乗位 · KK)"
+    },
+    {
+      "id": "kk_tsukue_nei_all",
+      "pack": "kk_tsukue_nei",
+      "label": "双人 · 机寝位 · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "桌面仰卧站插位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】桌面仰卧站插位 (机寝位 · KK)"
+    },
+    {
+      "id": "kk_kabe_taimen_ashiage_all",
+      "pack": "kk_kabe_taimen_ashiage",
+      "label": "双人 · 壁対面片足上げ · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "壁咚抬单腿面对面位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】壁咚抬单腿面对面位 (壁対面片足上げ · KK)"
+    },
+    {
+      "id": "kk_kabe_back_ashiage_all",
+      "pack": "kk_kabe_back_ashiage",
+      "label": "双人 · 片足上げ壁バック · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "扶墙抬单腿后背位",
+      "category": "intercourse",
+      "category_zh": "本番性爱",
+      "display_label": "【本番性爱】扶墙抬单腿后背位 (片足上げ壁バック · KK)"
+    },
+    {
+      "id": "kk_isu_kunni_all",
+      "pack": "kk_isu_kunni",
+      "label": "双人 · 椅子クンニ · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "双女椅子百合舔阴",
+      "category": "yuri",
+      "category_zh": "百合协同",
+      "display_label": "【百合协同】双女椅子百合舔阴 (椅子クンニ · KK)"
+    },
+    {
+      "id": "kk_tagai_ijiri_all",
+      "pack": "kk_tagai_ijiri",
+      "label": "双人 · 互い弄り · Koikatsu",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "站姿双女相互爱抚",
+      "category": "yuri",
+      "category_zh": "百合协同",
+      "display_label": "【百合协同】站姿双女相互爱抚 (互い弄り · KK)"
+    },
+    {
+      "id": "kk_kijoui_kunni_all",
+      "pack": "kk_kijoui_kunni",
+      "label": "三人 · 騎乗位クンニ · Koikatsu",
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "kind": "入选动作",
+      "title_zh": "3P 骑乘兼坐脸舔弄",
+      "category": "threesome",
+      "category_zh": "多人协同",
+      "display_label": "【多人协同】3P 骑乘兼坐脸舔弄 (騎乗位クンニ · KK)"
+    }
+  ]
+}

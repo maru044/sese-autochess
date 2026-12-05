@@ -1,0 +1,19 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/clover_island/l1_connector_flower_path.glb" id="1_understorey"]
+[ext_resource type="PackedScene" path="res://assets/vegetation/models/palm_graceful.glb" id="2_graceful"]
+[ext_resource type="PackedScene" path="res://assets/vegetation/models/palm_leaning.glb" id="3_leaning"]
+[ext_resource type="Script" path="res://scripts/tree_shadow_caster.gd" id="4_tree_shadows"]
+
+[node name="ConnectorFlowerPath" type="Node3D"]
+
+[node name="FlowerBeds" parent="." instance=ExtResource("1_understorey")]
+
+[node name="CoconutGrove" type="Node3D" parent="."]
+script = ExtResource("4_tree_shadows")
+
+[node name="Tall_Coconut" parent="CoconutGrove" instance=ExtResource("2_graceful")]
+transform = Transform3D(-0.2453490, -0.1891997, -0.8556328, -0.0521505, 0.8901144, -0.1818704, 0.8747481, 0, -0.2508302, 24.1800003, 3.9740949, 2.0799999)
+
+[node name="Low_Coconut" parent="CoconutGrove" instance=ExtResource("3_leaning")]
+transform = Transform3D(0.6209261, -0.0392519, 0.4188199, 0.0325413, 0.7489721, 0.0219494, -0.4193947, 0, 0.6217782, 25.0400009, 3.9221711, 2.7600000)

@@ -1,0 +1,412 @@
+{
+  "schema": 1,
+  "enemy_receives_faction_economy": false,
+  "classes": [
+    {
+      "id": "defender",
+      "name": "重装",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "opening_shield": 240
+          }
+        },
+        {
+          "count": 6,
+          "combat": {
+            "opening_shield": 520
+          }
+        }
+      ]
+    },
+    {
+      "id": "warrior",
+      "name": "近卫",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "attack_flat": 28
+          }
+        },
+        {
+          "count": 6,
+          "combat": {
+            "attack_flat": 65
+          }
+        }
+      ]
+    },
+    {
+      "id": "striker",
+      "name": "突击",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "dodge_add": 0.12,
+            "dodge_cap": 0.55
+          }
+        },
+        {
+          "count": 6,
+          "combat": {
+            "dodge_add": 0.3,
+            "dodge_cap": 0.55
+          }
+        }
+      ]
+    },
+    {
+      "id": "sniper",
+      "name": "狙击",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "range_add": 1
+          }
+        },
+        {
+          "count": 6,
+          "combat": {
+            "range_add": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "caster",
+      "name": "术师",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "ap_add": 0.3
+          }
+        },
+        {
+          "count": 6,
+          "combat": {
+            "ap_add": 0.75
+          }
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "name": "辅助",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "skill_cd_reduction": 1,
+            "skill_cd_min": 2
+          }
+        },
+        {
+          "count": 6,
+          "combat": {
+            "skill_cd_reduction": 2,
+            "skill_cd_min": 2
+          }
+        }
+      ]
+    }
+  ],
+  "factions": [
+    {
+      "id": "mondstadt",
+      "name": "蒙德",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "dodge_add": 0.08,
+            "attack_flat": 12
+          },
+          "economy": {
+            "fixed_gold": 2
+          },
+          "expected_gold": 2.0
+        },
+        {
+          "count": 5,
+          "combat": {
+            "dodge_add": 0.18,
+            "attack_flat": 28
+          },
+          "economy": {
+            "fixed_gold": 3,
+            "win_gold": 1
+          },
+          "expected_gold": 3.55
+        }
+      ]
+    },
+    {
+      "id": "liyue",
+      "name": "璃月",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "opening_shield": 180,
+            "ap_add": 0.15
+          },
+          "economy": {
+            "fixed_gold": 1,
+            "savings_bonuses": [
+              {
+                "minimum_gold": 30,
+                "gold": 1
+              }
+            ]
+          },
+          "expected_gold": 1.88
+        },
+        {
+          "count": 5,
+          "combat": {
+            "opening_shield": 400,
+            "ap_add": 0.35
+          },
+          "economy": {
+            "fixed_gold": 2,
+            "savings_bonuses": [
+              {
+                "minimum_gold": 30,
+                "gold": 1
+              },
+              {
+                "minimum_gold": 60,
+                "gold": 1
+              }
+            ]
+          },
+          "expected_gold": 3.26
+        }
+      ]
+    },
+    {
+      "id": "inazuma",
+      "name": "稻妻",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "attack_flat": 18,
+            "initial_cd_reduction": 1,
+            "initial_cd_min": 1
+          },
+          "economy": {
+            "enemy_knockouts": {
+              "per": 2,
+              "gold": 1,
+              "cap": 2
+            }
+          },
+          "expected_gold": 1.75
+        },
+        {
+          "count": 5,
+          "combat": {
+            "attack_flat": 40,
+            "skill_damage_add": 0.18
+          },
+          "economy": {
+            "enemy_knockouts": {
+              "per": 2,
+              "gold": 1,
+              "cap": 3
+            },
+            "enemy_knockout_bonus": {
+              "minimum": 4,
+              "gold": 1
+            }
+          },
+          "expected_gold": 2.98
+        }
+      ]
+    },
+    {
+      "id": "sumeru_fontaine",
+      "name": "须弥·枫丹",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "ap_add": 0.2,
+            "healing_and_shield_add": 0.15
+          },
+          "economy": {
+            "fixed_gold": 1,
+            "ally_death_bonus": {
+              "minimum": 2,
+              "gold": 1
+            }
+          },
+          "expected_gold": 1.92
+        },
+        {
+          "count": 5,
+          "combat": {
+            "ap_add": 0.45,
+            "healing_and_shield_add": 0.35
+          },
+          "economy": {
+            "fixed_gold": 1,
+            "ally_deaths": {
+              "per": 2,
+              "gold": 1,
+              "cap": 3
+            }
+          },
+          "expected_gold": 3.02
+        }
+      ]
+    },
+    {
+      "id": "xianzhou",
+      "name": "仙舟罗浮",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "max_hp_add": 0.12,
+            "damage_reduction_add": 0.06
+          },
+          "economy": {
+            "first_kill_gold": 1,
+            "enemy_knockout_bonus": {
+              "minimum": 4,
+              "gold": 1
+            }
+          },
+          "expected_gold": 1.79
+        },
+        {
+          "count": 5,
+          "combat": {
+            "max_hp_add": 0.24,
+            "damage_reduction_add": 0.14
+          },
+          "economy": {
+            "first_kill_gold": 1,
+            "enemy_knockouts": {
+              "per": 2,
+              "gold": 1,
+              "cap": 3
+            }
+          },
+          "expected_gold": 3.19
+        }
+      ]
+    },
+    {
+      "id": "express_belobog",
+      "name": "列车·贝洛伯格·空间站",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "opening_shield": 200,
+            "damage_add": 0.1
+          },
+          "economy": {
+            "free_refreshes_per_day": 1
+          },
+          "expected_gold": 1.6
+        },
+        {
+          "count": 5,
+          "combat": {
+            "opening_shield": 420,
+            "damage_add": 0.22
+          },
+          "economy": {
+            "free_refreshes_per_day": 2
+          },
+          "expected_gold": 3.2
+        }
+      ]
+    },
+    {
+      "id": "stellaron_penacony",
+      "name": "星核·匹诺康尼",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "skill_and_dot_damage_add": 0.2
+          },
+          "economy": {
+            "ally_deaths": {
+              "per": 2,
+              "gold": 1,
+              "cap": 2,
+              "first_death_minimum_gold": 1
+            }
+          },
+          "expected_gold": 1.71
+        },
+        {
+          "count": 5,
+          "combat": {
+            "skill_and_dot_damage_add": 0.45,
+            "enemy_damage_reduction_subtract": 0.1,
+            "ally_death_splash_hp_fraction": 0.12
+          },
+          "economy": {
+            "ally_deaths": {
+              "per": 1,
+              "gold": 1,
+              "cap": 4
+            }
+          },
+          "expected_gold": 3.44
+        }
+      ]
+    },
+    {
+      "id": "zzz",
+      "name": "绝区零",
+      "tiers": [
+        {
+          "count": 3,
+          "combat": {
+            "attack_flat": 15,
+            "dodge_add": 0.06
+          },
+          "economy": {
+            "enemy_knockouts": {
+              "per": 2,
+              "gold": 1,
+              "cap": 2
+            }
+          },
+          "expected_gold": 1.75
+        },
+        {
+          "count": 5,
+          "combat": {
+            "attack_flat": 35,
+            "dodge_add": 0.14,
+            "initial_cd_reduction": 1
+          },
+          "economy": {
+            "fixed_gold": 1,
+            "enemy_knockouts": {
+              "per": 2,
+              "gold": 1,
+              "cap": 2
+            },
+            "win_gold": 1
+          },
+          "expected_gold": 3.3
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ signal initialized
 @export_file("*.json") var profile_resource := ""
 @export var auto_play := false
 @export_enum("height_scaled", "shared_world") var translation_policy := "height_scaled"
+@export var horizontal_motion_enabled := true
 @export_flags_3d_physics var environment_mask: int = 1
 @export var environment_collision_enabled: bool = true:
 	set(val):
@@ -31,6 +32,9 @@ var last_physics_globals := {}
 var last_physics_rotations := {}
 var semantic_bones := {}
 var rotation_tracks := {}
+var _ordered_semantics: Array[String] = []
+var _current_transforms: Array[Transform3D] = []
+var _current_rotations: Array[Quaternion] = []
 var translation_track := -1
 var rest_local: Array[Transform3D] = []
 var rest_world: Array[Transform3D] = []
@@ -127,6 +131,9 @@ func _ready() -> void:
 			assert(semantic == "Hips" and translation_track == -1)
 			translation_track = track
 	assert(translation_track >= 0)
+	_rebuild_ordered_semantics()
+	_current_transforms.resize(rest_local.size())
+	_current_rotations.resize(rest_local.size())
 	_model_origin = character.position
 	_skeleton_in_actor = global_transform.affine_inverse() * skeleton.global_transform
 	if preview_pose_only:
@@ -151,6 +158,7 @@ func _ready() -> void:
 			for bone_name in copy.joint_nodes:
 				var index := skeleton.find_bone(bone_name)
 				if index >= 0 and not physical_indices.has(index): physical_indices.append(index)
+	sample_time(0.0)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	simulation = skeleton.get_node_or_null("VRMSpringBoneSimulation")
@@ -169,35 +177,42 @@ func _append_order(index: int) -> void:
 	bone_order.append(index)
 	for child in skeleton.get_bone_children(index): _append_order(child)
 
+func _rebuild_ordered_semantics() -> void:
+	_ordered_semantics.clear()
+	if semantic_bones.has("BodyRoot") and rotation_tracks.has("BodyRoot"):
+		_ordered_semantics.append("BodyRoot")
+	for semantic in rotation_tracks.keys():
+		if semantic != "BodyRoot" and semantic != "Hips" and semantic_bones.has(semantic):
+			_ordered_semantics.append(String(semantic))
+	if semantic_bones.has("Hips") and rotation_tracks.has("Hips"):
+		_ordered_semantics.append("Hips")
+
 func sample_time(value: float) -> void:
 	time = clampf(value, 0.0, duration)
 	skeleton.reset_bone_poses()
 	var desired := {}
 	# BodyRoot may coincide with the pelvis on conventional humanoid rigs.
-	for semantic in ["BodyRoot"] + rotation_tracks.keys().filter(func(n): return n != "BodyRoot" and n != "Hips") + ["Hips"]:
-		if not semantic_bones.has(semantic) or not rotation_tracks.has(semantic): continue
+	for semantic in _ordered_semantics:
 		var index: int = semantic_bones[semantic]
 		var delta := motion.rotation_track_interpolate(rotation_tracks[semantic], time)
 		desired[index] = (delta * rest_world[index].basis.get_rotation_quaternion()).normalized()
-	var current: Array[Transform3D] = []
-	current.resize(rest_local.size())
-	var current_rotations: Array[Quaternion] = []
-	current_rotations.resize(rest_local.size())
 	for index in bone_order:
-		var parent := Transform3D.IDENTITY if parents[index] < 0 else current[parents[index]]
-		var parent_rotation := Quaternion.IDENTITY if parents[index] < 0 else current_rotations[parents[index]]
+		var parent := Transform3D.IDENTITY if parents[index] < 0 else _current_transforms[parents[index]]
+		var parent_rotation := Quaternion.IDENTITY if parents[index] < 0 else _current_rotations[parents[index]]
 		var local := rest_local[index]
 		var local_rotation := rest_local[index].basis.get_rotation_quaternion()
 		if desired.has(index):
 			var rotation: Quaternion = (parent_rotation.inverse() * desired[index]).normalized()
 			local.basis = Basis(rotation).scaled(rest_local[index].basis.get_scale())
 			skeleton.set_bone_pose_rotation(index, rotation)
-			local_rotation=rotation
-		current[index] = parent * local
-		current_rotations[index]=(parent_rotation*local_rotation).normalized()
+			local_rotation = rotation
+		_current_transforms[index] = parent * local
+		_current_rotations[index] = (parent_rotation * local_rotation).normalized()
 	var displacement := motion.position_track_interpolate(translation_track, time) * translation_scale
+	if not horizontal_motion_enabled:
+		displacement = Vector3(0.0, displacement.y, 0.0)
 	var desired_pelvis := rest_world[pelvis].origin + displacement
-	root_displacement = desired_pelvis - current[pelvis].origin
+	root_displacement = desired_pelvis - _current_transforms[pelvis].origin
 	character.position = _model_origin + _skeleton_in_actor.basis * root_displacement
 	if forearm_contact_lift_m > 0.0:
 		_lift_wrists(forearm_contact_lift_m)
@@ -339,7 +354,7 @@ func _process(delta: float) -> void:
 	if ready_for_review and auto_play:
 		sample_time(fmod(time + delta, duration) if duration > 0.0 else 0.0)
 
-func set_motion(res_path: String) -> bool:
+func set_motion(res_path: String, reset_physics := true) -> bool:
 	var new_motion := load(res_path) as Animation
 	if new_motion == null or new_motion.get_meta("shared_humanoid_schema", 0) != 1:
 		push_warning("Failed to load valid shared humanoid motion: " + res_path)
@@ -358,6 +373,10 @@ func set_motion(res_path: String) -> bool:
 		elif motion.track_get_type(track) == Animation.TYPE_POSITION_3D:
 			if semantic == "Hips" and translation_track == -1:
 				translation_track = track
+	_rebuild_ordered_semantics()
 	if ready_for_review:
-		seek(0.0)
+		if reset_physics:
+			seek(0.0)
+		else:
+			sample_time(0.0)
 	return true

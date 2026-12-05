@@ -2,7 +2,7 @@
 // Colour by sim depth (clear cyan at the edge -> turquoise -> deep blue) composited
 // over the refracted screen (the sand with its caustics), salt-like foam bubbles from the
 // foam particles, a crisp line along every waterline, flow-advected ripple
-// normals, a capped stylized sky reflection and a hard toon sun glint.
+// normals, a stylized sky reflection and a hard toon sun glint.
 // Built-in specular / sky radiance is off (SPECULAR = 0) so the water never washes
 // out to white; the surface converges to the background pixel as depth -> 0.
 shader_type spatial;
@@ -26,6 +26,11 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable
 uniform sampler2D sky_panorama : source_color, filter_linear_mipmap, repeat_enable;
 uniform float sky_yaw = 0.07;
 uniform float sky_panorama_strength : hint_range(0.0, 0.25) = 0.0;
+uniform bool mirror_far_ocean = false;
+uniform vec2 far_mirror_range = vec2(38.0, 270.0);
+uniform vec3 water_fog_color : source_color = vec3(0.698, 0.871, 0.957);
+uniform float water_fog_energy = 1.0;
+uniform float water_fog_density = 0.002;
 uniform float size = 20.48;
 uniform float texel = 0.04;
 
@@ -268,16 +273,41 @@ void fragment() {
 	float view_distance = length(VERTEX);
 	col = far_sea(col, h, view_distance);
 	if (sky_panorama_strength > 0.0 && h > 0.15 && view_distance < 290.0) {
-		// Keep broad cloud shapes readable; small wave normals still bend their edges.
-		vec3 cloud_normal = normalize(mix(vec3(0.0, 1.0, 0.0), n, 0.38));
+		// Keep broad cloud shapes soft, readable, and wave-warped; avoid sharp mirror edges.
+		vec3 cloud_normal = normalize(mix(vec3(0.0, 1.0, 0.0), n, 0.36));
 		vec3 world_view = mat3(INV_VIEW_MATRIX) * VIEW;
 		vec3 cloud_ray = reflect(-world_view, cloud_normal);
 		float angle = 1.0 - clamp(dot(world_view, cloud_normal), 0.0, 1.0);
-		float fresnel = mix(0.18, 1.0, angle * angle * angle);
-		float weight = sky_panorama_strength * fresnel * smoothstep(0.15, 0.90, h)
+		float fresnel = mix(0.22, 0.96, angle * angle * angle);
+		float weight = clamp(sky_panorama_strength * 1.55, 0.0, 0.46) * fresnel * smoothstep(0.15, 0.90, h)
 			* smoothstep(-0.015, 0.035, cloud_ray.y) * (1.0 - smoothstep(110.0, 290.0, view_distance));
-		vec3 clouds = sample_sky_reflection(sky_panorama, cloud_ray, sky_yaw, 2.8);
-		col = mix(col, clouds, weight);
+		vec3 clouds = sample_sky_reflection(sky_panorama, cloud_ray, sky_yaw, 3.0);
+		col = mix(col, clouds * vec3(0.84, 0.94, 1.02), weight);
+	}
+	// Fade the far ocean into a deep cobalt sea with readable soft cloud reflection
+	// and a shared narrow atmospheric horizon mist band matching summer_sky.gdshader.
+	float atmosphere = 1.0 - exp(-water_fog_density * view_distance);
+	vec3 atmospheric_color = water_fog_color * water_fog_energy;
+	FOG = vec4(atmospheric_color, atmosphere);
+	if (mirror_far_ocean && view_distance > far_mirror_range.x && h > 0.55) {
+		// Inverse distance keeps the gradient spread out at a grazing camera angle.
+		float mirror = (1.0 - smoothstep(1.0 / far_mirror_range.y, 1.0 / far_mirror_range.x, 1.0 / view_distance))
+			* smoothstep(0.55, 1.15, h);
+		vec3 world_view = normalize(mat3(INV_VIEW_MATRIX) * VIEW);
+		vec3 mirror_normal = normalize(mix(vec3(0.0, 1.0, 0.0), n, mix(0.28, 0.05, mirror)));
+		vec3 mirror_ray = reflect(-world_view, mirror_normal);
+		float blur_lod = mix(3.0, 3.9, mirror);
+		vec3 blurred_ref = sample_sky_reflection(sky_panorama, mirror_ray, sky_yaw, blur_lod);
+		vec3 eye_dir = -world_view;
+		vec3 blurred_horizon = sample_sky_reflection(sky_panorama, normalize(vec3(eye_dir.x, 0.03, eye_dir.z)), sky_yaw, 4.0);
+		vec3 horizon_mist = mix(vec3(0.46, 0.74, 0.92), blurred_horizon * vec3(0.88, 0.95, 1.02), 0.42);
+		vec3 deep_sea = mix(vec3(0.042, 0.22, 0.47), vec3(0.022, 0.18, 0.39), smoothstep(0.0, 0.12, -eye_dir.y));
+		vec3 tinted_ref = mix(deep_sea, blurred_ref * vec3(0.72, 0.88, 1.0), 0.42);
+		float sea_mist = exp(-abs(eye_dir.y) * 58.0) * 0.88;
+		vec3 reflected = mix(tinted_ref, horizon_mist, sea_mist);
+		float remaining_haze = atmosphere * (1.0 - mirror);
+		float coverage = remaining_haze + mirror;
+		FOG = vec4((atmospheric_color * remaining_haze + reflected * mirror) / max(coverage, 1e-6), coverage);
 	}
 	float bands = sin(world_xz.y * 1.34 + world_xz.x * 0.09 - anim_time * 1.75
 		+ sin(world_xz.x * 0.45 + anim_time * 0.43) * 0.8);

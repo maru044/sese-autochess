@@ -154,12 +154,15 @@ func _build_coast() -> void:
 		"absorption": Vector3(3.2, 1.05, 0.65), "water_tint": Vector3(0.92, 1.04, 1.09),
 		"shallow_body": 0.045, "max_reflection": 0.45,
 	}
+	var environment: Environment = _scene_section("Lighting").get_node("WorldEnvironment").environment
 	shore_water = _material(preload("res://shaders/render/water.gdshader"), water_palette.merged({
 		"water_tex": simulation.water_tex, "bed_tex": simulation.bed_tex, "fx_tex": simulation.fx_tex,
 		"foam_tex": simulation.foam_tex, "grain_tex": grain, "texel": water_cell,
 		"refraction": 0.029, "line_px": 1.25, "ripple_strength": 0.13,
 		"offshore_depth": simulation.offshore_depth,
 		"waves": PackedVector4Array(simulation.waves),
+		"water_fog_color": environment.fog_light_color, "water_fog_energy": environment.fog_light_energy,
+		"water_fog_density": environment.fog_density if environment.fog_enabled else 0.0,
 	}))
 	_configure_water_material()
 	_build_water_surface()

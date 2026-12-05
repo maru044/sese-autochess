@@ -2,52 +2,96 @@ extends RefCounted
 ## Runtime lighting and water for the B1 geometry authored in Blender.
 
 const WATER_SHADER := preload("res://shaders/render/b1_spa_water.gdshader")
+const STONE_SHADER := preload("res://shaders/render/b1_spa_pool_stone.gdshader")
+const CAUSTICS := preload("res://assets/clover_island/b1_spa_caustics.png")
+const SURFACE_NORMAL := preload("res://assets/clover_island/b1_spa_surface_normal.tres")
+const SURFACE_COLOR := preload("res://assets/clover_island/b1_spa_surface_color.png")
+const CEILING_FIXTURES := preload("res://assets/clover_island/b1_spa_ceiling_fixtures.glb")
+const BASIN := "B1_Spa_Basin_And_Submerged_Seat"
+const CONTACT_LIMIT := 8
+const CONTACT_LIFETIME := 1.8
+const CONTACT_REACH := 2.05
 const RECEIVER_LAYER := 20
+const CEILING_RECEIVER_LAYER := 13
 const MASK_SIZE := 192
+const SEA_MASK_SIZE := 768
+const TREAD_LEVEL_EPSILON := 0.001
+const POOL_STEPS := "10_B1PoolSteps"
 const CENTER := Vector3(15.0, 0.0, 15.0)
 const POD_ANGLES := [246.5, 262.0, 278.0, 294.0]
 const WARM := Color(1.0, 0.83, 0.66)
+const CEILING_WARM := Color(1.0, 0.90, 0.77)
+
+var _water_material: ShaderMaterial
+var _contacts := PackedVector4Array()
+var _contact_count := 0
+
 
 static func is_non_colliding_detail(mesh_name: String) -> bool:
 	return (mesh_name in [
 		"B1_Spa_WaterSurface", "B1_Spa_Pod_Water_Columns", "B1_Spa_Fixture_Opal",
 		"B1_Spa_Concealed_Amber", "B1_Spa_Champagne_Profiles",
 		"B1_Spa_Stair_Limestone_Treads", "B1_Spa_Planter_Pebbles", "B1_Spa_Reef_Soffit_Closure",
-	] or mesh_name.begins_with("B1_Spa_Plant_"))
+	] or mesh_name.begins_with("B1_Spa_Plant_") or mesh_name.begins_with("B1_Spa_Ceiling_"))
 
 
-static func configure(pavilion: Node3D, sea: ShaderMaterial, caustics: Texture2D) -> MeshInstance3D:
+func configure(pavilion: Node3D, sea: ShaderMaterial) -> MeshInstance3D:
 	if pavilion == null:
 		return null
 	var pool := pavilion.find_child("B1_Spa_WaterSurface", true, false) as MeshInstance3D
 	if pool == null:
 		return null
-	var water_material := ShaderMaterial.new()
-	water_material.shader = WATER_SHADER
-	water_material.set_shader_parameter("caustic_tex", caustics)
-	pool.material_override = water_material
+	_water_material = ShaderMaterial.new()
+	_water_material.shader = WATER_SHADER
+	_water_material.set_shader_parameter("surface_normal_tex", SURFACE_NORMAL)
+	_water_material.set_shader_parameter("surface_color_tex", SURFACE_COLOR)
+	_water_material.set_shader_parameter("sky_panorama", sea.get_shader_parameter("sky_panorama"))
+	_water_material.set_shader_parameter("sky_yaw", sea.get_shader_parameter("sky_yaw"))
+	_water_material.set_shader_parameter("pool_contact_lifetime", CONTACT_LIFETIME)
+	_water_material.set_shader_parameter("pool_contact_count", 0)
+	_contacts.resize(CONTACT_LIMIT)
+	var world_center := pavilion.to_global(CENTER)
+	var pool_center := Vector2(world_center.x, world_center.z)
+	_water_material.set_shader_parameter("pool_center", pool_center)
+	pool.material_override = _water_material
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var box := pool.global_transform * pool.get_aabb()
-	var minimum := Vector2(box.position.x, box.position.z)
-	var size := Vector2(box.size.x, box.size.z)
-	var image := _pool_mask(pool, minimum, size)
-	pool.set_meta("spa_water_mask", image)
-	pool.set_meta("spa_water_bounds", Rect2(minimum, size))
-	sea.set_shader_parameter("spa_water_mask", ImageTexture.create_from_image(image))
-	sea.set_shader_parameter("spa_water_bounds", Vector4(minimum.x, minimum.y, size.x, size.y))
+	var pool_bounds := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+	var pool_faces := pool.global_transform * pool.mesh.get_faces()
+	var pool_mask := Image.create_empty(MASK_SIZE, MASK_SIZE, false, Image.FORMAT_L8)
+	_rasterize_footprint(pool_mask, pool_bounds, pool_faces)
+	pool.set_meta("spa_water_mask", pool_mask)
+	pool.set_meta("spa_water_bounds", pool_bounds)
+
+	var sea_bounds := pool_bounds
+	var sea_mask := pool_mask
+	var steps := pavilion.find_child(POOL_STEPS, true, false) as MeshInstance3D
+	var basin := pavilion.find_child(BASIN, true, false) as MeshInstance3D
+	var water_height := box.get_center().y
+	_configure_pool_stone(basin, pool_center, water_height)
+	_configure_pool_stone(steps, pool_center, water_height)
+	if steps != null:
+		var tread := _lowest_tread(steps, water_height)
+		if not tread.is_empty():
+			for vertex in tread:
+				sea_bounds = sea_bounds.expand(Vector2(vertex.x, vertex.z))
+			sea_mask = Image.create_empty(SEA_MASK_SIZE, SEA_MASK_SIZE, false, Image.FORMAT_L8)
+			_rasterize_footprint(sea_mask, sea_bounds, pool_faces)
+			# Cover the tread edge conservatively when the ocean samples the nearest mask texel.
+			_rasterize_footprint(sea_mask, sea_bounds, tread, 1)
+	sea.set_shader_parameter("spa_water_mask", ImageTexture.create_from_image(sea_mask))
+	sea.set_shader_parameter("spa_water_bounds", Vector4(sea_bounds.position.x, sea_bounds.position.y, sea_bounds.size.x, sea_bounds.size.y))
 
 	for mesh: MeshInstance3D in pavilion.find_children("*", "MeshInstance3D", true, false):
 		var mesh_name := String(mesh.name)
-		if mesh_name.begins_with("B1_Spa_") or mesh_name in ["02_TeakDeck", "02_TeakDeck_B1_Spa", "10_B1PoolSteps"]:
+		if mesh_name.begins_with("B1_Spa_") or mesh_name in ["02_TeakDeck", "02_TeakDeck_B1_Spa", POOL_STEPS]:
 			mesh.set_layer_mask_value(RECEIVER_LAYER, true)
 
 	var lighting := Node3D.new()
 	lighting.name = "B1SpaIndirectLighting"
 	pavilion.add_child(lighting)
-	for angle: float in [221.0, 244.0, 260.0, 277.0, 294.0, 313.0]:
-		_wash(lighting, _polar(angle, 8.13, 3.13), _polar(angle, 9.75, 3.66),
-			Vector2(2.12, 0.27), 0.97, 1.98)
+	_configure_ceiling(pavilion, lighting)
 	for angle: float in POD_ANGLES:
 		_wash(lighting, _polar(angle, 8.45, 2.79), _polar(angle, 7.64, 1.74),
 			Vector2(0.72, 0.35), 0.43, 1.83)
@@ -57,6 +101,101 @@ static func configure(pavilion: Node3D, sea: ShaderMaterial, caustics: Texture2D
 		Vector2(1.82, 0.34), 0.53, 2.91)
 	_pulse_pod_opal(pavilion)
 	return pool
+
+
+static func _configure_ceiling(pavilion: Node3D, parent: Node3D) -> void:
+	var teak_soffit := pavilion.find_child("02_TeakDeck", true, false) as MeshInstance3D
+	if teak_soffit != null:
+		teak_soffit.set_layer_mask_value(CEILING_RECEIVER_LAYER, true)
+
+	var ceiling := Node3D.new()
+	ceiling.name = "B1SpaCeilingLighting"
+	parent.add_child(ceiling)
+	var fixtures := CEILING_FIXTURES.instantiate() as Node3D
+	ceiling.add_child(fixtures)
+	for fixture: MeshInstance3D in fixtures.find_children("*", "MeshInstance3D", true, false):
+		fixture.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	# Overlapping cove washes lift the teak, with a softer second row over the pool.
+	for angle: float in [231.0, 249.0, 267.0, 285.0, 303.0, 318.0]:
+		_wash(ceiling, _polar(angle, 8.43, 2.94), _polar(angle, 9.72, 3.63),
+			Vector2(2.90, 0.96), 1.24, 2.77, CEILING_RECEIVER_LAYER, CEILING_WARM)
+	for angle: float in [244.0, 274.0, 303.0]:
+		_wash(ceiling, _polar(angle, 11.68, 2.35), _polar(angle, 12.17, 3.63),
+			Vector2(4.7, 1.68), 1.22, 3.24, CEILING_RECEIVER_LAYER, CEILING_WARM)
+
+	for marker: Node3D in fixtures.find_children("B1SpaDownlight*", "Node3D", true, false):
+		var spot := SpotLight3D.new()
+		spot.name = "WarmSpot"
+		spot.rotation_degrees.x = -90.0
+		spot.light_color = CEILING_WARM
+		spot.light_energy = 0.48
+		spot.light_specular = 0.0
+		spot.light_volumetric_fog_energy = 0.0
+		spot.light_bake_mode = Light3D.BAKE_DISABLED
+		spot.light_cull_mask = 1 << (RECEIVER_LAYER - 1)
+		spot.spot_range = 3.88
+		spot.spot_attenuation = 1.16
+		spot.spot_angle = 24.0
+		marker.add_child(spot)
+
+
+func add_water_contact(pool: MeshInstance3D, feet: Vector3, time: float, amplitude: float) -> bool:
+	if not contains_water_point(pool, feet):
+		return false
+	var depth := pool.global_position.y + pool.get_aabb().position.y - feet.y
+	if depth < 0.014:
+		return false
+	var strength := amplitude * lerpf(0.3, 1.0, smoothstep(0.014, 0.18, depth))
+	_contact_count = mini(_contact_count + 1, CONTACT_LIMIT)
+	for index in range(_contact_count - 1, 0, -1):
+		_contacts[index] = _contacts[index - 1]
+	_contacts[0] = Vector4(feet.x, feet.z, time, strength)
+	_water_material.set_shader_parameter("pool_contacts", _contacts)
+	_update_contact_bounds()
+	return true
+
+
+func expire_water_contacts(time: float) -> void:
+	var previous_count := _contact_count
+	while _contact_count > 0 and time - _contacts[_contact_count - 1].z >= CONTACT_LIFETIME:
+		_contact_count -= 1
+	if _contact_count != previous_count:
+		_update_contact_bounds()
+
+
+func _update_contact_bounds() -> void:
+	_water_material.set_shader_parameter("pool_contact_count", _contact_count)
+	if _contact_count == 0:
+		return
+	var bounds := Rect2(Vector2(_contacts[0].x, _contacts[0].y), Vector2.ZERO)
+	for index in range(1, _contact_count):
+		bounds = bounds.expand(Vector2(_contacts[index].x, _contacts[index].y))
+	bounds = bounds.grow(CONTACT_REACH)
+	_water_material.set_shader_parameter("pool_contact_bounds",
+		Vector4(bounds.position.x, bounds.position.y, bounds.end.x, bounds.end.y))
+
+
+static func _configure_pool_stone(mesh: MeshInstance3D, pool_center: Vector2, water_height: float) -> void:
+	if mesh == null:
+		return
+	for surface in mesh.mesh.get_surface_count():
+		var source := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+		if source == null:
+			continue
+		var material := ShaderMaterial.new()
+		material.shader = STONE_SHADER
+		var stone_color := source.albedo_color
+		var is_basin_lining := source.resource_name.contains("Warm aqua pool lining")
+		if is_basin_lining:
+			stone_color = Color(0.84, 0.81, 0.73)
+		material.set_shader_parameter("stone_color", stone_color)
+		material.set_shader_parameter("show_limestone_joints", is_basin_lining)
+		material.set_shader_parameter("stone_roughness", source.roughness)
+		material.set_shader_parameter("pool_center", pool_center)
+		material.set_shader_parameter("water_height", water_height)
+		material.set_shader_parameter("caustic_tex", CAUSTICS)
+		mesh.set_surface_override_material(surface, material)
 
 
 static func _pulse_pod_opal(pavilion: Node3D) -> void:
@@ -87,22 +226,59 @@ static func contains_water_point(pool: MeshInstance3D, point: Vector3) -> bool:
 	return mask.get_pixelv(pixel).r > 0.5
 
 
-static func _pool_mask(pool: MeshInstance3D, minimum: Vector2, size: Vector2) -> Image:
-	var image := Image.create_empty(MASK_SIZE, MASK_SIZE, false, Image.FORMAT_L8)
-	var triangles := pool.mesh.get_faces()
+static func _lowest_tread(steps: MeshInstance3D, water_height: float) -> PackedVector3Array:
+	var faces := steps.global_transform * steps.mesh.get_faces()
+	var lowest_height := INF
+	var tread := PackedVector3Array()
+	for index in range(0, faces.size(), 3):
+		var a := faces[index]
+		var b := faces[index + 1]
+		var c := faces[index + 2]
+		if a.y <= water_height or a.y > lowest_height + TREAD_LEVEL_EPSILON:
+			continue
+		if absf(a.y - b.y) > TREAD_LEVEL_EPSILON or absf(a.y - c.y) > TREAD_LEVEL_EPSILON:
+			continue
+		# Godot front faces use clockwise winding. Skip the bottom of each step.
+		if (c - a).cross(b - a).y <= 0.0:
+			continue
+		if a.y < lowest_height - TREAD_LEVEL_EPSILON:
+			lowest_height = a.y
+			tread.clear()
+		tread.append(a)
+		tread.append(b)
+		tread.append(c)
+	return tread
+
+
+static func _rasterize_footprint(image: Image, bounds: Rect2, triangles: PackedVector3Array, padding := 0) -> void:
+	var pixels := Vector2(image.get_size())
+	var image_rect := Rect2i(Vector2i.ZERO, image.get_size())
 	for index in range(0, triangles.size(), 3):
 		var projected := PackedVector2Array()
 		for offset in 3:
-			var vertex := pool.global_transform * triangles[index + offset]
-			projected.append((Vector2(vertex.x, vertex.z) - minimum) / size * MASK_SIZE)
-		var triangle_bounds := Rect2(projected[0], Vector2.ZERO).expand(projected[1]).expand(projected[2])
-		var start := Vector2i(triangle_bounds.position.floor()).max(Vector2i.ZERO)
-		var end := Vector2i(triangle_bounds.end.ceil()).min(Vector2i(MASK_SIZE - 1, MASK_SIZE - 1))
-		for y in range(start.y, end.y + 1):
-			for x in range(start.x, end.x + 1):
-				if Geometry2D.point_is_inside_triangle(Vector2(x + 0.5, y + 0.5), projected[0], projected[1], projected[2]):
-					image.set_pixel(x, y, Color.WHITE)
-	return image
+			var vertex := triangles[index + offset]
+			projected.append((Vector2(vertex.x, vertex.z) - bounds.position) / bounds.size * pixels)
+		var top := maxi(0, ceili(minf(projected[0].y, minf(projected[1].y, projected[2].y)) - 0.5))
+		var bottom := mini(image.get_height(), ceili(maxf(projected[0].y, maxf(projected[1].y, projected[2].y)) - 0.5))
+		for y in range(top, bottom):
+			var sample_y := y + 0.5
+			var left := INF
+			var right := -INF
+			for edge in 3:
+				var a := projected[edge]
+				var b := projected[(edge + 1) % 3]
+				if (a.y > sample_y) == (b.y > sample_y):
+					continue
+				var x := lerpf(a.x, b.x, (sample_y - a.y) / (b.y - a.y))
+				left = minf(left, x)
+				right = maxf(right, x)
+			if left >= right:
+				continue
+			var start := maxi(0, ceili(left - 0.5))
+			var end := mini(image.get_width(), ceili(right - 0.5))
+			if end > start:
+				var padded := Rect2i(start, y, end - start, 1).grow(padding)
+				image.fill_rect(padded.intersection(image_rect), Color.WHITE)
 
 
 static func _polar(angle: float, radius: float, height: float) -> Vector3:
@@ -110,14 +286,15 @@ static func _polar(angle: float, radius: float, height: float) -> Vector3:
 	return CENTER + Vector3(radius * cos(radians), height, -radius * sin(radians))
 
 
-static func _wash(parent: Node3D, origin: Vector3, target: Vector3, size: Vector2, energy: float, reach: float) -> void:
+static func _wash(parent: Node3D, origin: Vector3, target: Vector3, size: Vector2, energy: float,
+		reach: float, receiver_layer := RECEIVER_LAYER, tint := WARM) -> void:
 	var light := AreaLight3D.new()
-	light.light_color = WARM
+	light.light_color = tint
 	light.light_energy = energy
 	light.light_specular = 0.0
 	light.light_volumetric_fog_energy = 0.0
 	light.light_bake_mode = Light3D.BAKE_DISABLED
-	light.light_cull_mask = 1 << (RECEIVER_LAYER - 1)
+	light.light_cull_mask = 1 << (receiver_layer - 1)
 	light.area_size = size
 	light.area_range = reach
 	light.area_attenuation = 0.82

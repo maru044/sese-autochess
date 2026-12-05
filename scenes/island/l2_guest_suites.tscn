@@ -1,0 +1,299 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/clover_island/l2_guest_suites.glb" id="1_rooms"]
+[ext_resource type="Script" path="res://scripts/l2_guest_suites.gd" id="2_finishes"]
+
+[node name="GuestSuites" type="Node3D"]
+script = ExtResource("2_finishes")
+
+[node name="Furnishings" parent="." instance=ExtResource("1_rooms")]
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="L2_Guest_01_Left_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.271673, 0.000000, -0.962390, -0.427545, 0.895901, 0.120691, 0.862206, 0.444253, -0.243392, 19.893539, 8.543000, 3.525975)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_01_Right_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.969290, 0.000000, -0.245920, -0.109251, 0.895901, -0.430611, 0.220320, 0.444254, 0.868388, 18.893539, 8.543000, 5.258026)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_01_Headboard_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.499999, 0.000000, -0.866026, 0.850678, 0.187432, 0.491138, 0.162321, -0.982278, 0.093716, 19.454161, 9.005000, 4.427000)
+light_color = Color(1, 0.955, 0.863, 1)
+light_energy = 0.79
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.85
+area_attenuation = 0.92
+area_size = Vector2(0.96, 0.23)
+
+[node name="L2_Guest_01_Reading_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.777631, 0.000000, -0.628721, -0.512392, 0.579496, 0.633750, 0.364341, 0.814975, -0.450634, 17.719999, 9.000000, 1.232000)
+light_color = Color(1, 0.887, 0.752, 1)
+light_energy = 0.49
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.29
+area_attenuation = 0.92
+area_size = Vector2(0.28, 0.33)
+
+[node name="L2_Guest_01_Ceiling_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.998039, 0.000000, -0.062599, 0.058353, 0.362010, 0.930346, 0.022662, -0.932174, 0.361300, 17.049999, 9.600000, 3.242000)
+light_color = Color(1, 0.941, 0.84, 1)
+light_energy = 1.96
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.25
+area_attenuation = 0.92
+area_size = Vector2(2.35, 1.37)
+
+[node name="L2_Guest_01_Soft_Interior_Fill" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.998039, 0.000000, -0.062599, -0.052486, 0.544989, -0.836799, 0.034116, 0.838443, 0.543920, 17.065649, 9.990000, 3.491510)
+light_color = Color(1, 0.951, 0.894, 1)
+light_energy = 0.62
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.85
+area_attenuation = 0.92
+area_size = Vector2(1.85, 1.18)
+
+[node name="L2_Guest_02_Left_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.709389, 0.000000, -0.704817, -0.315704, 0.894072, 0.317752, 0.630157, 0.447923, -0.634245, 13.780001, 8.543000, 2.442000)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_02_Right_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.709389, 0.000000, -0.704817, -0.315704, 0.894072, -0.317752, 0.630157, 0.447924, 0.634245, 13.780001, 8.543000, 4.402000)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_02_Headboard_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.000000, 0.000000, -1.000000, 0.982278, 0.187431, 0.000000, 0.187431, -0.982278, 0.000000, 13.850000, 9.005000, 3.422000)
+light_color = Color(1, 0.955, 0.863, 1)
+light_energy = 0.79
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.85
+area_attenuation = 0.92
+area_size = Vector2(0.96, 0.23)
+
+[node name="L2_Guest_02_Reading_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.128554, 0.000000, 0.991703, 0.835051, 0.539419, 0.108247, -0.534943, 0.842038, -0.069344, 9.980000, 9.000000, 3.132000)
+light_color = Color(1, 0.887, 0.752, 1)
+light_energy = 0.49
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.29
+area_attenuation = 0.92
+area_size = Vector2(0.28, 0.33)
+
+[node name="L2_Guest_02_Ceiling_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.997364, 0.000000, -0.072565, 0.067643, 0.362009, 0.929717, 0.026269, -0.932174, 0.361055, 11.800000, 9.600000, 4.092000)
+light_color = Color(1, 0.941, 0.84, 1)
+light_energy = 1.96
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.25
+area_attenuation = 0.92
+area_size = Vector2(2.35, 1.37)
+
+[node name="L2_Guest_02_Soft_Interior_Fill" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.997364, 0.000000, -0.072566, -0.060843, 0.544988, -0.836233, 0.039548, 0.838444, 0.543552, 11.818142, 9.990000, 4.341341)
+light_color = Color(1, 0.951, 0.894, 1)
+light_energy = 0.62
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.85
+area_attenuation = 0.92
+area_size = Vector2(1.85, 1.18)
+
+[node name="L2_Guest_03_Left_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.935050, 0.000000, 0.354517, 0.157496, 0.895901, 0.415399, -0.317612, 0.444254, -0.837712, 3.617977, 8.543000, 10.196840)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_03_Right_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.329463, 0.000000, -0.944168, -0.419451, 0.895901, 0.146366, 0.845881, 0.444254, -0.295166, 5.430593, 8.543000, 11.042076)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_03_Headboard_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.906308, 0.000000, -0.422619, 0.415129, 0.187431, -0.890246, 0.079212, -0.982278, -0.169870, 4.553868, 9.005000, 10.556017)
+light_color = Color(1, 0.955, 0.863, 1)
+light_energy = 0.79
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.85
+area_attenuation = 0.92
+area_size = Vector2(0.96, 0.23)
+
+[node name="L2_Guest_03_Reading_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.981249, -0.000000, 0.192745, 0.160022, 0.557425, -0.814659, -0.107441, 0.830227, 0.546973, 2.210000, 9.000000, 13.782000)
+light_color = Color(1, 0.887, 0.752, 1)
+light_energy = 0.49
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.29
+area_attenuation = 0.92
+area_size = Vector2(0.28, 0.33)
+
+[node name="L2_Guest_03_Ceiling_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.131936, 0.000000, -0.991258, 0.924026, 0.362009, -0.122987, 0.358845, -0.932174, -0.047762, 3.690000, 9.600000, 12.802000)
+light_color = Color(1, 0.941, 0.84, 1)
+light_energy = 1.96
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.25
+area_attenuation = 0.92
+area_size = Vector2(2.35, 1.37)
+
+[node name="L2_Guest_03_Soft_Interior_Fill" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.131936, 0.000000, -0.991258, -0.831114, 0.544988, 0.110621, 0.540224, 0.838444, -0.071904, 3.937815, 9.990000, 12.769016)
+light_color = Color(1, 0.951, 0.894, 1)
+light_energy = 0.62
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.85
+area_attenuation = 0.92
+area_size = Vector2(1.85, 1.18)
+
+[node name="L2_Guest_04_Left_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.710015, 0.000000, 0.704187, 0.312838, 0.895901, 0.315427, -0.630882, 0.444254, -0.636103, 2.512718, 8.543000, 15.644657)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_04_Right_Bedding_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.685006, 0.000000, -0.728537, -0.323656, 0.895901, 0.304317, 0.652697, 0.444254, -0.613698, 4.512414, 8.543000, 15.679562)
+light_color = Color(1, 0.866, 0.715, 1)
+light_energy = 0.33
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 0.9
+area_attenuation = 0.92
+area_size = Vector2(0.2, 0.23)
+
+[node name="L2_Guest_04_Headboard_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.999848, 0.000000, -0.017453, 0.017144, 0.187431, -0.982128, 0.003271, -0.982278, -0.187403, 3.513788, 9.005000, 15.592120)
+light_color = Color(1, 0.955, 0.863, 1)
+light_energy = 0.79
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.85
+area_attenuation = 0.92
+area_size = Vector2(0.96, 0.23)
+
+[node name="L2_Guest_04_Reading_Lamp" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(0.341744, -0.000000, 0.939793, 0.774063, 0.567095, -0.281478, -0.532952, 0.823652, 0.193801, 2.720000, 9.000000, 19.072001)
+light_color = Color(1, 0.887, 0.752, 1)
+light_energy = 0.49
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 1.29
+area_attenuation = 0.92
+area_size = Vector2(0.28, 0.33)
+
+[node name="L2_Guest_04_Ceiling_Indirect" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.214295, 0.000000, -0.976769, 0.910519, 0.362010, -0.199761, 0.353600, -0.932174, -0.077577, 4.300000, 9.600000, 18.202000)
+light_color = Color(1, 0.941, 0.84, 1)
+light_energy = 1.96
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 3.25
+area_attenuation = 0.92
+area_size = Vector2(2.35, 1.37)
+
+[node name="L2_Guest_04_Soft_Interior_Fill" type="AreaLight3D" parent="Lighting"]
+transform = Transform3D(-0.214296, 0.000000, -0.976769, -0.818966, 0.544988, 0.179675, 0.532328, 0.838444, -0.116789, 4.544192, 9.990000, 18.148426)
+light_color = Color(1, 0.951, 0.894, 1)
+light_energy = 0.62
+light_cull_mask = 1024
+light_specular = 0.025
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 0
+area_range = 2.85
+area_attenuation = 0.92
+area_size = Vector2(1.85, 1.18)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/clover_island.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/clover_island/clover_island.glb" id="2"]
@@ -15,6 +15,12 @@
 [ext_resource type="PackedScene" path="res://scenes/island/l1_ceiling_wash.tscn" id="17_ceiling_wash"]
 [ext_resource type="PackedScene" path="res://scenes/island/l1_wall_wash.tscn" id="18_wall_wash"]
 [ext_resource type="PackedScene" path="res://scenes/island/l1_central_courtyard.tscn" id="19_courtyard"]
+[ext_resource type="PackedScene" path="res://scenes/island/l2_south_rainforest.tscn" id="20_rainforest"]
+[ext_resource type="PackedScene" path="res://scenes/island/l2_guest_suites.tscn" id="21_guest_suites"]
+[ext_resource type="PackedScene" path="res://scenes/island/l1_connector_flower_path.tscn" id="22_connector_flower_path"]
+[ext_resource type="PackedScene" path="res://scenes/island/l2_northwest_viewing_connector.tscn" id="23_northwest_connector"]
+[ext_resource type="PackedScene" path="res://assets/clover_island/west_bridge_guardrail.glb" id="24_west_bridge_guardrail"]
+[ext_resource type="PackedScene" path="res://scenes/ui/performance_monitor.tscn" id="25_performance_monitor"]
 
 [sub_resource type="ShaderMaterial" id="Material_sand_flight"]
 shader = ExtResource("11")
@@ -44,11 +50,16 @@ position = Vector3(51.2, 0, 51.2)
 [node name="Pavilion" parent="Landscape/Structures" instance=ExtResource("3")]
 position = Vector3(51.2, 0, 51.2)
 
+[node name="WestBridgeGuardrail" parent="Landscape/Structures/Pavilion" instance=ExtResource("24_west_bridge_guardrail")]
+
 [node name="PublicLounge" parent="Landscape/Structures" node_paths=PackedStringArray("pavilion") instance=ExtResource("12_lounge")]
 position = Vector3(51.2, 0, 51.2)
 pavilion = NodePath("../Pavilion")
 
 [node name="OpenConnector" parent="Landscape/Structures" instance=ExtResource("13_connector")]
+position = Vector3(51.2, 0, 51.2)
+
+[node name="ConnectorFlowerPath" parent="Landscape/Structures" instance=ExtResource("22_connector_flower_path")]
 position = Vector3(51.2, 0, 51.2)
 
 [node name="SummoningShop" parent="Landscape/Structures" node_paths=PackedStringArray("pavilion") instance=ExtResource("14_shop")]
@@ -70,6 +81,16 @@ position = Vector3(51.2, 0, 51.2)
 position = Vector3(51.2, 0, 51.2)
 
 [node name="CentralCourtyard" parent="Landscape/Structures" instance=ExtResource("19_courtyard")]
+position = Vector3(51.2, 0, 51.2)
+
+[node name="SouthRainforestGarden" parent="Landscape/Structures" instance=ExtResource("20_rainforest")]
+position = Vector3(51.2, 0, 51.2)
+
+[node name="GuestSuites" parent="Landscape/Structures" node_paths=PackedStringArray("pavilion") instance=ExtResource("21_guest_suites")]
+position = Vector3(51.2, 0, 51.2)
+pavilion = NodePath("../Pavilion")
+
+[node name="NorthwestViewingConnector" parent="Landscape/Structures" instance=ExtResource("23_northwest_connector")]
 position = Vector3(51.2, 0, 51.2)
 
 [node name="ShoreSpawn" type="Marker3D" parent="Landscape/Structures"]
@@ -106,3 +127,5 @@ script = ExtResource("10")
 [node name="ReviewCamera" type="Camera3D" parent="Views"]
 near = 0.06
 far = 420.0
+
+[node name="PerformanceMonitor" parent="." instance=ExtResource("25_performance_monitor")]

@@ -1,8 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/l1_central_courtyard.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/clover_island/l1_central_courtyard.glb" id="2_joinery"]
 [ext_resource type="PackedScene" path="res://assets/vegetation/models/palm_cluster_fern.glb" id="3_fern"]
+[ext_resource type="PackedScene" path="res://scenes/island/vegetation/palm_leaning.tscn" id="4_palm"]
+[ext_resource type="PackedScene" path="res://assets/vegetation/models/palm_cluster_broadleaf.glb" id="5_broadleaf"]
+[ext_resource type="PackedScene" path="res://scenes/island/vegetation/palm_young.tscn" id="6_young_palm"]
 
 [node name="CentralCourtyard" type="Node3D"]
 script = ExtResource("1_script")
@@ -28,3 +31,36 @@ scale = Vector3(0.62, 0.62, 0.62)
 position = Vector3(20.05, 3.39, 18.53)
 rotation = Vector3(0, 3.66, 0)
 scale = Vector3(0.58, 0.58, 0.58)
+
+[node name="WestGardenSandPlanting" type="Node3D" parent="."]
+position = Vector3(8.08, 3.399, 15)
+
+[node name="CoconutPalm" parent="WestGardenSandPlanting" instance=ExtResource("4_palm")]
+position = Vector3(0, 0, -0.90)
+rotation = Vector3(0, 1.70, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="CoconutPalmShort" parent="WestGardenSandPlanting" instance=ExtResource("6_young_palm")]
+position = Vector3(0.08, 0, 1.07)
+rotation = Vector3(0, -1.75, 0)
+scale = Vector3(0.63, 0.63, 0.63)
+
+[node name="BroadleafCanopy" parent="WestGardenSandPlanting" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.47, 0, -1.49)
+rotation = Vector3(0, -0.71, 0)
+scale = Vector3(0.57, 0.65, 0.57)
+
+[node name="BroadleafSeedling" parent="WestGardenSandPlanting" instance=ExtResource("5_broadleaf")]
+position = Vector3(0.61, -0.002, 1.71)
+rotation = Vector3(0, 1.13, 0)
+scale = Vector3(0.46, 0.43, 0.46)
+
+[node name="LowFern" parent="WestGardenSandPlanting" instance=ExtResource("3_fern")]
+position = Vector3(0.80, -0.002, -1.80)
+rotation = Vector3(0, 0.60, 0)
+scale = Vector3(0.46, 0.42, 0.46)
+
+[node name="LowFernSouth" parent="WestGardenSandPlanting" instance=ExtResource("3_fern")]
+position = Vector3(0.35, -0.002, 1.43)
+rotation = Vector3(0, -0.43, 0)
+scale = Vector3(0.42, 0.38, 0.42)

@@ -1,0 +1,359 @@
+{
+  "schema": 1,
+  "characters": [
+    {
+      "char_id": "amber",
+      "display_name": "安柏",
+      "vrm_path": "res://assets/characters/vrm_roster/amber/amber.vrm",
+      "source_variant": "amber"
+    },
+    {
+      "char_id": "ayaka",
+      "display_name": "神里绫华",
+      "vrm_path": "res://assets/characters/vrm_roster/ayaka/ayaka.vrm",
+      "source_variant": "ayaka"
+    },
+    {
+      "char_id": "barbara",
+      "display_name": "芭芭拉",
+      "vrm_path": "res://assets/characters/vrm_roster/barbara/barbara.vrm",
+      "source_variant": "barbara"
+    },
+    {
+      "char_id": "black_swan",
+      "display_name": "黑天鹅",
+      "vrm_path": "res://assets/characters/vrm_roster/black_swan/black_swan.vrm",
+      "source_variant": "black_swan"
+    },
+    {
+      "char_id": "bronya",
+      "display_name": "布洛妮娅",
+      "vrm_path": "res://assets/characters/vrm_roster/bronya/bronya.vrm",
+      "source_variant": "bronya"
+    },
+    {
+      "char_id": "charlotte",
+      "display_name": "夏洛蒂",
+      "vrm_path": "res://assets/characters/vrm_roster/charlotte/charlotte.vrm",
+      "source_variant": "charlotte"
+    },
+    {
+      "char_id": "eula",
+      "display_name": "优菈",
+      "vrm_path": "res://assets/characters/vrm_roster/eula/eula.vrm",
+      "source_variant": "eula"
+    },
+    {
+      "char_id": "faruzan",
+      "display_name": "珐露珊",
+      "vrm_path": "res://assets/characters/vrm_roster/faruzan/faruzan.vrm",
+      "source_variant": "faruzan"
+    },
+    {
+      "char_id": "firefly",
+      "display_name": "流萤",
+      "vrm_path": "res://assets/characters/vrm_roster/firefly/firefly.vrm",
+      "source_variant": "firefly"
+    },
+    {
+      "char_id": "fischl",
+      "display_name": "菲谢尔",
+      "vrm_path": "res://assets/characters/vrm_roster/fischl/fischl.vrm",
+      "source_variant": "fischl"
+    },
+    {
+      "char_id": "fu_xuan",
+      "display_name": "符玄",
+      "vrm_path": "res://assets/characters/vrm_roster/fu_xuan/fu_xuan.vrm",
+      "source_variant": "fu_xuan"
+    },
+    {
+      "char_id": "furina",
+      "display_name": "芙宁娜",
+      "vrm_path": "res://assets/characters/vrm_roster/furina/furina.vrm",
+      "source_variant": "furina"
+    },
+    {
+      "char_id": "ganyu",
+      "display_name": "甘雨",
+      "vrm_path": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+      "source_variant": "ganyu_physics"
+    },
+    {
+      "char_id": "herta",
+      "display_name": "黑塔",
+      "vrm_path": "res://assets/characters/vrm_roster/herta/herta.vrm",
+      "source_variant": "herta"
+    },
+    {
+      "char_id": "huahuo",
+      "display_name": "花火",
+      "vrm_path": "res://assets/characters/vrm_roster/huahuo/huahuo.vrm",
+      "source_variant": "huahuo_fixed"
+    },
+    {
+      "char_id": "huohuo",
+      "display_name": "藿藿",
+      "vrm_path": "res://assets/characters/vrm_roster/huohuo/huohuo.vrm",
+      "source_variant": "huohuo"
+    },
+    {
+      "char_id": "hutao",
+      "display_name": "胡桃",
+      "vrm_path": "res://assets/characters/vrm_roster/hutao/hutao.vrm",
+      "source_variant": "hutao_fixed"
+    },
+    {
+      "char_id": "jean",
+      "display_name": "琴",
+      "vrm_path": "res://assets/characters/vrm_roster/jean/jean.vrm",
+      "source_variant": "jean"
+    },
+    {
+      "char_id": "jingliu",
+      "display_name": "镜流",
+      "vrm_path": "res://assets/characters/vrm_roster/jingliu/jingliu.vrm",
+      "source_variant": "jingliu"
+    },
+    {
+      "char_id": "kafka",
+      "display_name": "卡芙卡",
+      "vrm_path": "res://assets/characters/vrm_roster/kafka/kafka.vrm",
+      "source_variant": "kafka"
+    },
+    {
+      "char_id": "keqing",
+      "display_name": "刻晴",
+      "vrm_path": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+      "source_variant": "keqing_physics"
+    },
+    {
+      "char_id": "kirara",
+      "display_name": "绮良良",
+      "vrm_path": "res://assets/characters/vrm_roster/kirara/kirara.vrm",
+      "source_variant": "kirara"
+    },
+    {
+      "char_id": "kokomi",
+      "display_name": "珊瑚宫心海",
+      "vrm_path": "res://assets/characters/vrm_roster/kokomi/kokomi.vrm",
+      "source_variant": "kokomi"
+    },
+    {
+      "char_id": "kuki_shinobu",
+      "display_name": "久岐忍",
+      "vrm_path": "res://assets/characters/vrm_roster/kuki_shinobu/kuki_shinobu.vrm",
+      "source_variant": "kuki_shinobu"
+    },
+    {
+      "char_id": "layla",
+      "display_name": "莱依拉",
+      "vrm_path": "res://assets/characters/vrm_roster/layla/layla.vrm",
+      "source_variant": "layla"
+    },
+    {
+      "char_id": "lisa",
+      "display_name": "丽莎",
+      "vrm_path": "res://assets/characters/vrm_roster/lisa/lisa.vrm",
+      "source_variant": "lisa"
+    },
+    {
+      "char_id": "lumine",
+      "display_name": "荧",
+      "vrm_path": "res://assets/characters/vrm_roster/lumine/lumine.vrm",
+      "source_variant": "lumine"
+    },
+    {
+      "char_id": "lynette",
+      "display_name": "琳妮特",
+      "vrm_path": "res://assets/characters/vrm_roster/lynette/lynette.vrm",
+      "source_variant": "lynette"
+    },
+    {
+      "char_id": "march7th",
+      "display_name": "三月七",
+      "vrm_path": "res://assets/characters/vrm_roster/march7th/march7th.vrm",
+      "source_variant": "march7th"
+    },
+    {
+      "char_id": "miyabi",
+      "display_name": "星见雅",
+      "vrm_path": "res://assets/characters/vrm_roster/miyabi/miyabi.vrm",
+      "source_variant": "miyabi"
+    },
+    {
+      "char_id": "mona",
+      "display_name": "莫娜",
+      "vrm_path": "res://assets/characters/vrm_roster/mona/mona.vrm",
+      "source_variant": "mona"
+    },
+    {
+      "char_id": "nilou",
+      "display_name": "妮露",
+      "vrm_path": "res://assets/characters/vrm_roster/nilou/nilou.vrm",
+      "source_variant": "nilou"
+    },
+    {
+      "char_id": "ningguang",
+      "display_name": "凝光",
+      "vrm_path": "res://assets/characters/vrm_roster/ningguang/ningguang.vrm",
+      "source_variant": "ningguang"
+    },
+    {
+      "char_id": "noelle",
+      "display_name": "诺艾尔",
+      "vrm_path": "res://assets/characters/vrm_roster/noelle/noelle.vrm",
+      "source_variant": "noelle"
+    },
+    {
+      "char_id": "qingque",
+      "display_name": "青雀",
+      "vrm_path": "res://assets/characters/vrm_roster/qingque/qingque.vrm",
+      "source_variant": "qingque"
+    },
+    {
+      "char_id": "raiden_shogun",
+      "display_name": "雷电将军",
+      "vrm_path": "res://assets/characters/vrm_roster/raiden_shogun/raiden_shogun.vrm",
+      "source_variant": "raiden_shogun"
+    },
+    {
+      "char_id": "rosaria",
+      "display_name": "罗莎莉亚",
+      "vrm_path": "res://assets/characters/vrm_roster/rosaria/rosaria.vrm",
+      "source_variant": "rosaria"
+    },
+    {
+      "char_id": "ruan_mei",
+      "display_name": "阮·梅",
+      "vrm_path": "res://assets/characters/vrm_roster/ruan_mei/ruan_mei.vrm",
+      "source_variant": "ruan_mei"
+    },
+    {
+      "char_id": "seele",
+      "display_name": "希儿",
+      "vrm_path": "res://assets/characters/vrm_roster/seele/seele.vrm",
+      "source_variant": "seele"
+    },
+    {
+      "char_id": "shenhe",
+      "display_name": "申鹤",
+      "vrm_path": "res://assets/characters/vrm_roster/shenhe/shenhe.vrm",
+      "source_variant": "shenhe"
+    },
+    {
+      "char_id": "silver_wolf",
+      "display_name": "银狼",
+      "vrm_path": "res://assets/characters/vrm_roster/silver_wolf/silver_wolf.vrm",
+      "source_variant": "silver_wolf"
+    },
+    {
+      "char_id": "stelle",
+      "display_name": "星",
+      "vrm_path": "res://assets/characters/vrm_roster/stelle/stelle.vrm",
+      "source_variant": "stelle"
+    },
+    {
+      "char_id": "sucrose",
+      "display_name": "砂糖",
+      "vrm_path": "res://assets/characters/vrm_roster/sucrose/sucrose.vrm",
+      "source_variant": "sucrose"
+    },
+    {
+      "char_id": "tingyun",
+      "display_name": "停云",
+      "vrm_path": "res://assets/characters/vrm_roster/tingyun/tingyun.vrm",
+      "source_variant": "tingyun"
+    },
+    {
+      "char_id": "yae_miko",
+      "display_name": "八重神子",
+      "vrm_path": "res://assets/characters/vrm_roster/yae_miko/yae_miko.vrm",
+      "source_variant": "yae_miko"
+    },
+    {
+      "char_id": "yelan",
+      "display_name": "夜兰",
+      "vrm_path": "res://assets/characters/vrm_roster/yelan/yelan.vrm",
+      "source_variant": "yelan"
+    },
+    {
+      "char_id": "yoimiya",
+      "display_name": "宵宫",
+      "vrm_path": "res://assets/characters/vrm_roster/yoimiya/yoimiya.vrm",
+      "source_variant": "yoimiya"
+    },
+    {
+      "char_id": "yukong",
+      "display_name": "驭空",
+      "vrm_path": "res://assets/characters/vrm_roster/yukong/yukong.vrm",
+      "source_variant": "yukong"
+    },
+    {
+      "char_id": "yunjin",
+      "display_name": "云堇",
+      "vrm_path": "res://assets/characters/vrm_roster/yunjin/yunjin.vrm",
+      "source_variant": "yunjin"
+    },
+    {
+      "char_id": "acheron",
+      "display_name": "黄泉",
+      "vrm_path": "res://assets/characters/vrm_roster/acheron/acheron.vrm",
+      "source_variant": "acheron"
+    },
+    {
+      "char_id": "caesar",
+      "display_name": "凯撒",
+      "vrm_path": "res://assets/characters/vrm_roster/caesar/caesar.vrm",
+      "source_variant": "caesar"
+    },
+    {
+      "char_id": "ellen",
+      "display_name": "艾莲",
+      "vrm_path": "res://assets/characters/vrm_roster/ellen/ellen.vrm",
+      "source_variant": "ellen"
+    },
+    {
+      "char_id": "feixiao",
+      "display_name": "飞霄",
+      "vrm_path": "res://assets/characters/vrm_roster/feixiao/feixiao.vrm",
+      "source_variant": "feixiao"
+    },
+    {
+      "char_id": "himeko",
+      "display_name": "姬子",
+      "vrm_path": "res://assets/characters/vrm_roster/himeko/himeko.vrm",
+      "source_variant": "himeko"
+    },
+    {
+      "char_id": "navia",
+      "display_name": "娜维娅",
+      "vrm_path": "res://assets/characters/vrm_roster/navia/navia.vrm",
+      "source_variant": "navia"
+    },
+    {
+      "char_id": "nicole",
+      "display_name": "妮可",
+      "vrm_path": "res://assets/characters/vrm_roster/nicole/nicole.vrm",
+      "source_variant": "nicole"
+    },
+    {
+      "char_id": "xianyun",
+      "display_name": "闲云",
+      "vrm_path": "res://assets/characters/vrm_roster/xianyun/xianyun.vrm",
+      "source_variant": "xianyun"
+    },
+    {
+      "char_id": "yanagi",
+      "display_name": "月城柳",
+      "vrm_path": "res://assets/characters/vrm_roster/yanagi/yanagi.vrm",
+      "source_variant": "yanagi"
+    },
+    {
+      "char_id": "zhu_yuan",
+      "display_name": "朱鸢",
+      "vrm_path": "res://assets/characters/vrm_roster/zhu_yuan/zhu_yuan.vrm",
+      "source_variant": "zhu_yuan"
+    }
+  ]
+}

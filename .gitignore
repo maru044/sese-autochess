@@ -25,6 +25,11 @@ Godot/
 # Large baked character motion .tres files (keep small material .tres like sunroom_glass.tres)
 assets/characters/roster/motions/
 assets/characters/motion_review/
+assets/characters/vrm_roster/*/*.vrm
+assets/animations/koikatsu_battle/**/*.tres
+assets/animations/paired_motion_review/motions/*.res
+assets/animations/paired_motion_review/motions/*.tres
+assets/animations/pov_aibu/*.tres
 
 # Third-party VRM plugin (excluded to keep repository minimal)
 addons/vrm/

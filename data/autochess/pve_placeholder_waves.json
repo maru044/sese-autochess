@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "waves": {
+    "1": [
+      {
+        "char_id": "kirara",
+        "star": 1,
+        "x": 4,
+        "y": 5
+      },
+      {
+        "char_id": "ellen",
+        "star": 1,
+        "x": 6,
+        "y": 5
+      },
+      {
+        "char_id": "fischl",
+        "star": 1,
+        "x": 6,
+        "y": 7
+      }
+    ],
+    "2": [
+      {
+        "char_id": "noelle",
+        "star": 1,
+        "x": 4,
+        "y": 5
+      },
+      {
+        "char_id": "himeko",
+        "star": 1,
+        "x": 6,
+        "y": 5
+      },
+      {
+        "char_id": "lynette",
+        "star": 1,
+        "x": 2,
+        "y": 6
+      },
+      {
+        "char_id": "yukong",
+        "star": 1,
+        "x": 7,
+        "y": 8
+      }
+    ],
+    "3": [
+      {
+        "char_id": "shenhe",
+        "star": 2,
+        "x": 4,
+        "y": 5
+      },
+      {
+        "char_id": "nilou",
+        "star": 1,
+        "x": 6,
+        "y": 5
+      },
+      {
+        "char_id": "rosaria",
+        "star": 1,
+        "x": 2,
+        "y": 6
+      },
+      {
+        "char_id": "ningguang",
+        "star": 1,
+        "x": 5,
+        "y": 7
+      },
+      {
+        "char_id": "barbara",
+        "star": 1,
+        "x": 7,
+        "y": 8
+      }
+    ],
+    "4": [
+      {
+        "char_id": "layla",
+        "star": 2,
+        "x": 4,
+        "y": 5
+      },
+      {
+        "char_id": "himeko",
+        "star": 1,
+        "x": 6,
+        "y": 5
+      },
+      {
+        "char_id": "silver_wolf",
+        "star": 1,
+        "x": 2,
+        "y": 6
+      },
+      {
+        "char_id": "yoimiya",
+        "star": 2,
+        "x": 5,
+        "y": 7
+      },
+      {
+        "char_id": "qingque",
+        "star": 1,
+        "x": 7,
+        "y": 7
+      },
+      {
+        "char_id": "tingyun",
+        "star": 1,
+        "x": 6,
+        "y": 8
+      }
+    ],
+    "5": [
+      {
+        "char_id": "caesar",
+        "star": 2,
+        "x": 4,
+        "y": 5
+      },
+      {
+        "char_id": "nilou",
+        "star": 2,
+        "x": 6,
+        "y": 5
+      },
+      {
+        "char_id": "keqing",
+        "star": 1,
+        "x": 2,
+        "y": 6
+      },
+      {
+        "char_id": "bronya",
+        "star": 2,
+        "x": 5,
+        "y": 7
+      },
+      {
+        "char_id": "mona",
+        "star": 1,
+        "x": 7,
+        "y": 7
+      },
+      {
+        "char_id": "huahuo",
+        "star": 1,
+        "x": 6,
+        "y": 8
+      },
+      {
+        "char_id": "nicole",
+        "star": 1,
+        "x": 3,
+        "y": 8
+      }
+    ]
+  },
+  "scaling": {
+    "template_day": 5,
+    "promotion_interval_days": 2,
+    "max_star": 3,
+    "max_units": 9,
+    "reinforcements": [
+      {
+        "day": 7,
+        "char_id": "firefly",
+        "star": 1,
+        "x": 5,
+        "y": 5
+      },
+      {
+        "day": 9,
+        "char_id": "yanagi",
+        "star": 1,
+        "x": 4,
+        "y": 8
+      }
+    ]
+  }
+}

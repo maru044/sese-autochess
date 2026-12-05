@@ -31,6 +31,7 @@ const DEFAULT_CAMERA_PITCH := -0.16
 
 var respawn_transform := Transform3D.IDENTITY
 var automation_enabled := false
+var tactical_input_locked := false
 var test_move := Vector2.ZERO
 var test_running := false
 var test_jump := false
@@ -54,7 +55,22 @@ func _ready() -> void:
 	actor.animation_player.animation_finished.connect(_on_animation_finished)
 
 
+func set_tactical_input_locked(locked: bool) -> void:
+	tactical_input_locked = locked
+	if not locked:
+		return
+	dragging_camera = false
+	jump_requested = false
+	_camera_target_pitch = camera_pivot.rotation.x
+	_camera_yaw_remaining = 0.0
+	_camera_angular_velocity = Vector2.ZERO
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+
 func _process(delta: float) -> void:
+	if tactical_input_locked:
+		return
 	var view := camera_pivot.rotation
 	var error := Vector2(_camera_target_pitch - view.x, _camera_yaw_remaining)
 	if error.is_zero_approx() and _camera_angular_velocity.is_zero_approx():
@@ -78,13 +94,16 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var movement := test_move if automation_enabled else Vector2(
-		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
-		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
-	var running := test_running if automation_enabled else Input.is_physical_key_pressed(KEY_SHIFT)
-	if automation_enabled and test_jump:
-		jump_requested = true
-		test_jump = false
+	var movement := Vector2.ZERO
+	var running := false
+	if not tactical_input_locked:
+		movement = test_move if automation_enabled else Vector2(
+			float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+		running = test_running if automation_enabled else Input.is_physical_key_pressed(KEY_SHIFT)
+		if automation_enabled and test_jump:
+			jump_requested = true
+			test_jump = false
 	var was_grounded := is_on_floor()
 	var jumped := false
 	if jump_requested and was_grounded:
@@ -190,6 +209,8 @@ func _reset_springs() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if tactical_input_locked:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode if event.physical_keycode != 0 else event.keycode:
 			KEY_SPACE: jump_requested = true

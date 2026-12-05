@@ -11,6 +11,13 @@ const STRUCTURE_CLEARANCE := 0.8
 const STRUCTURE_FEATHER := 1.6
 const TILE_SIZE := 8.0
 const ROOT_SPACING := 0.16
+# U bounds of the grass atlas silhouette, from root to tip, padded for filtering.
+# Fit each mesh LOD separately so a straight edge cannot cut across a visible leaf.
+const CARD_OUTLINES := [
+	[Vector2(0.45, 0.55), Vector2(0.29, 0.78), Vector2(0.08, 0.94), Vector2(0.16, 0.79), Vector2(0.52, 0.54)],
+	[Vector2(0.46, 0.55), Vector2(0.09, 1.00), Vector2(0.22, 0.58)],
+	[Vector2(0.19, 1.00), Vector2(0.11, 0.81)],
+]
 
 var _mask: Image
 var _domain: float
@@ -186,11 +193,18 @@ func _plant_tile(tile: Vector2i, ground_height: Callable, mesh: Mesh, noise: Fas
 				continue
 			var elevation: float = ground_height.call(point)
 			var growth := lerpf(0.29, 1.0, smoothstep(0.0, 0.90, cover))
-			var height := growth * rng.randf_range(0.62, 0.90)
+			# Sample in world metres so a patch continues across tile boundaries.
+			var patch := noise.get_noise_2dv(point * 0.34 + Vector2(259.0, -173.0))
+			var detail := noise.get_noise_2dv(point * 1.45 + Vector2(-91.0, 117.0))
+			var inland := smoothstep(0.95, 1.95, elevation) * smoothstep(0.38, 0.88, cover)
+			var patch_growth := clampf(0.5 + patch * 0.78 + detail * 0.12, 0.0, 1.0)
+			var tuft_growth := clampf(lerpf(0.18, patch_growth, inland) + rng.randf_range(-0.06, 0.06), 0.0, 1.0)
+			var height := growth * lerpf(0.47, 1.08, tuft_growth)
 			var width := growth * rng.randf_range(0.68, 0.95)
 			var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(width, height, width))
 			transforms.append(Transform3D(basis, Vector3(offset.x, elevation - 0.025, offset.y)))
-			var green := clampf(cover * 0.83 + rng.randf_range(-0.13, 0.19), 0.0, 1.0)
+			# Keep hue mostly tied to height, with overlapping colours in each patch.
+			var green := clampf(0.22 + 0.74 * tuft_growth + 0.035 * detail + rng.randf_range(-0.035, 0.035), 0.0, 1.0)
 			color_variation.append(Color(green, rng.randf(), 0.0, 0.0))
 	if transforms.is_empty():
 		return
@@ -235,7 +249,7 @@ func _grass_material() -> ShaderMaterial:
 		"gust_mix": 0.44, "gust_shared_curve": true, "gust_distance_lod": true,
 		"use_biome_palette": true, "use_multimesh_color_data": true,
 		"use_instance_grass_palette": true,
-		"palette_dry": Color("96a365"), "palette_green": Color("75a056"),
+		"palette_dry": Color("a2b654"), "palette_green": Color("5c9f51"),
 	}
 	for parameter: String in settings:
 		material.set_shader_parameter(parameter, settings[parameter])
@@ -244,42 +258,38 @@ func _grass_material() -> ShaderMaterial:
 
 
 func _grass_mesh(size: Vector3, material: ShaderMaterial) -> ArrayMesh:
-	# Prism Route's world grass uses three single-sided, vertically segmented
-	# cards with native indexed LODs to keep the wind bend at close range.
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()
-	for card in 3:
-		var angle := float(card) * PI / 3.0
-		var right := Vector3(cos(angle), 0.0, -sin(angle)) * size.x * 0.5
-		for row in 5:
-			var height := float(row) * 0.25
-			for edge: int in [-1, 1]:
-				vertices.append(right * edge + Vector3.UP * size.y * height)
-				normals.append(Vector3.UP)
-				colors.append(Color(height, height, height, 1.0))
-				uvs.append(Vector2(float(edge + 1) * 0.5, 1.0 - height))
+	var levels: Array[PackedInt32Array] = []
+	for outline: Array in CARD_OUTLINES:
+		var indices := PackedInt32Array()
+		for card in 3:
+			var angle := float(card) * PI / 3.0
+			var right := Vector3(cos(angle), 0.0, -sin(angle)) * size.x
+			for row in outline.size():
+				var height := float(row) / float(outline.size() - 1)
+				var span: Vector2 = outline[row]
+				var base := vertices.size()
+				for u: float in [span.x, span.y]:
+					vertices.append(right * (u - 0.5) + Vector3.UP * size.y * height)
+					normals.append(Vector3.UP)
+					colors.append(Color(height, height, height, 1.0))
+					uvs.append(Vector2(u, 1.0 - height))
+				if row < outline.size() - 1:
+					indices.append_array([base, base + 1, base + 3, base, base + 3, base + 2])
+		levels.append(indices)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = _grass_indices(1)
+	arrays[Mesh.ARRAY_INDEX] = levels[0]
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {
-		0.019245: _grass_indices(2), 0.047044: _grass_indices(4),
+		0.019245: levels[1], 0.047044: levels[2],
 	})
 	mesh.surface_set_material(0, material)
 	return mesh
-
-
-func _grass_indices(stride: int) -> PackedInt32Array:
-	var indices := PackedInt32Array()
-	for card in 3:
-		for row in range(0, 4, stride):
-			var base := card * 10 + row * 2
-			var top := base + stride * 2
-			indices.append_array([base, base + 1, top + 1, base, top + 1, top])
-	return indices

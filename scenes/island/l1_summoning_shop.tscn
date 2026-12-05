@@ -1,13 +1,17 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/clover_island/l1_summoning_shop.glb" id="1_joinery"]
 [ext_resource type="Script" path="res://scripts/l1_public_lounge.gd" id="2_finishes"]
+[ext_resource type="Script" path="res://scripts/island/l1_summoning_shop_controller.gd" id="3_controller"]
 
 [node name="SummoningShop" type="Node3D"]
 script = ExtResource("2_finishes")
 daylight_receiver_layer = 17
 
 [node name="Joinery" parent="." instance=ExtResource("1_joinery")]
+
+[node name="ShopController" type="Node3D" parent="."]
+script = ExtResource("3_controller")
 
 [node name="Daylight" type="Node3D" parent="."]
 

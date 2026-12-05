@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "starting_day": 1,
+  "starting_level": 3,
+  "starting_gold": 10,
+  "max_level": 9,
+  "exp_to_next": [
+    4,
+    6,
+    8,
+    12,
+    16,
+    20
+  ],
+  "total_exp": 66,
+  "exp_purchase": {
+    "gold": 4,
+    "exp": 4
+  },
+  "daily_exp": 2,
+  "shop_size": 5,
+  "bench_size": 8,
+  "refresh_cost": 2,
+  "daily_free_refreshes": 1,
+  "daily_auto_refresh": true,
+  "daily_auto_refresh_time": "10:00",
+  "shop_lock_enabled": false,
+  "odds_by_level": {
+    "3": [
+      75,
+      25,
+      0,
+      0,
+      0
+    ],
+    "4": [
+      55,
+      30,
+      15,
+      0,
+      0
+    ],
+    "5": [
+      38,
+      35,
+      22,
+      5,
+      0
+    ],
+    "6": [
+      25,
+      32,
+      28,
+      15,
+      0
+    ],
+    "7": [
+      18,
+      25,
+      29,
+      22,
+      6
+    ],
+    "8": [
+      12,
+      18,
+      26,
+      30,
+      14
+    ],
+    "9": [
+      8,
+      12,
+      22,
+      36,
+      22
+    ]
+  },
+  "pool_copies_by_cost": [
+    18,
+    15,
+    12,
+    10,
+    9
+  ],
+  "pool_total": 622,
+  "pve_uses_player_pool": false,
+  "base_daily_gold": 5,
+  "win_gold": 0,
+  "interest": {
+    "gold_step": 10,
+    "gold_per_step": 1,
+    "cap": 5
+  },
+  "streak_gold": [
+    {
+      "minimum_days": 2,
+      "gold": 1
+    },
+    {
+      "minimum_days": 3,
+      "gold": 2
+    },
+    {
+      "minimum_days": 4,
+      "gold": 3
+    }
+  ],
+  "bounty": {
+    "enemy_knockouts_per_reward": 2,
+    "gold_per_reward": 1,
+    "cap": 4
+  },
+  "merge": {
+    "copies_per_star": 3,
+    "max_stars": 3,
+    "allow_full_bench": true
+  },
+  "sell": {
+    "copies_by_star": [
+      1,
+      3,
+      9
+    ],
+    "one_cost_penalty_by_star": [
+      0,
+      0,
+      0
+    ],
+    "other_cost_penalty_by_star": [
+      0,
+      1,
+      2
+    ]
+  },
+  "forced_game_over": false,
+  "retry_after_loss": false,
+  "rewind_to_prebattle_snapshot": true,
+  "settle_daily_rewards_once": true,
+  "synergies_count_duplicates": true
+}

@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/clover_island/l2_south_rainforest.glb" id="1_garden"]
+[ext_resource type="Script" path="res://scripts/l2_rainforest_garden.gd" id="2_control"]
+
+[node name="SouthRainforestGarden" type="Node3D"]
+script = ExtResource("2_control")
+
+[node name="Joinery" parent="." instance=ExtResource("1_garden")]
+
+[node name="ValveApproach" type="Marker3D" parent="."]
+position = Vector3(16.300, 7.81, 26.802)
+
+[node name="SeedApproach" type="Marker3D" parent="."]
+position = Vector3(18.960, 7.81, 25.572)
+
+[node name="PromptLayer" type="CanvasLayer" parent="."]
+
+[node name="Prompt" type="Label" parent="PromptLayer"]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -94.0
+offset_bottom = -55.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9686, 0.8824, 1)
+theme_override_colors/font_outline_color = Color(0.1059, 0.1686, 0.1569, 0.94)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
