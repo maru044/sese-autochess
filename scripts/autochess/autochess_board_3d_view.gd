@@ -10,7 +10,10 @@ const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const DAY_PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
 const PLAN_SHADER := preload("res://shaders/render/autochess_plan_crystal.gdshader")
 const IDLE := preload("res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres")
-const CACHE_LIMIT := 16
+const ENGINE := preload("res://scripts/autochess/autochess_battle_engine.gd")
+const ARRIVAL_SHADER := preload("res://shaders/render/shop_summon_volume.gdshader")
+const CACHE_LIMIT := 20
+const PARKED_LIMIT := 2
 const IDLE_STEP := 1.0 / 30.0
 const NO_CELL := Vector2i(-1, -1)
 
@@ -18,6 +21,7 @@ const NO_CELL := Vector2i(-1, -1)
 class Piece:
 	var instance_id := 0
 	var char_id := ""
+	var enemy := false
 	var anchor: Node3D
 	var avatar: MOTION
 	var label: Label3D
@@ -27,7 +31,13 @@ var _shop: SHOP
 var _courtyard: COURTYARD
 var _day_phase: DAY_PHASE
 var _arrived_cells: Dictionary = {}
-var _ring_mesh: TorusMesh
+var _ring_meshes: Dictionary[bool, TorusMesh] = {}
+var _engine := ENGINE.new()
+var _wave_day := -1
+var _enemy_wave: Array[Dictionary] = []
+var _enemy_cells: Dictionary[Vector2i, Dictionary] = {}
+var _enemy_stats: Dictionary = {}
+var _arrival_pulses: Array[MeshInstance3D] = []
 var _hidden_outline: ShaderMaterial
 var _pieces: Array[Piece] = []
 var _active: Dictionary = {}
@@ -46,6 +56,7 @@ func bind(shop: SHOP, courtyard: COURTYARD, day_phase: DAY_PHASE = null) -> void
 	_courtyard = courtyard
 	_day_phase = day_phase
 	_shop.board_changed.connect(_sync_board)
+	_shop.transaction_finished.connect(_on_transaction)
 	if _day_phase != null:
 		_day_phase.phase_changed.connect(_on_phase_changed)
 	_sync_board()
@@ -77,18 +88,110 @@ func clear_arrived_units() -> void:
 func is_plan_visible_for(instance_id: int) -> bool:
 	if not _wanted.has(instance_id):
 		return false
+	if instance_id < 0 and _day_phase != null and _day_phase.get_phase() == DAY_PHASE.Phase.BATTLE:
+		return false
 	if _day_phase == null or _day_phase.is_plan_projection_phase():
 		return true
 	return _arrived_cells.get(instance_id) != _cell_of(_wanted[instance_id])
+
+
+func get_enemy_wave() -> Array[Dictionary]:
+	_refresh_wave()
+	return _enemy_wave.duplicate(true)
+
+
+func get_enemy_unit(cell: Vector2i) -> Dictionary:
+	_refresh_wave()
+	return _enemy_cells.get(cell, {}).duplicate(true)
+
+
+func get_enemy_stats(id: int) -> Dictionary:
+	_refresh_wave()
+	return _enemy_stats.get(id, {}).duplicate(true)
+
+
+func get_inspection_range(cell: Vector2i) -> Array[Vector2i]:
+	if cell.y < SHOP.DEPLOY_ROWS:
+		return _shop.get_board_range_cells(cell.x, cell.y)
+	var enemy := get_enemy_unit(cell)
+	if enemy.is_empty():
+		return []
+	return SHOP.range_cells(cell.x, cell.y, int(_enemy_stats.get(int(enemy.instance_id), {}).get("range", 0)))
+
+
+func _refresh_wave() -> void:
+	if _shop == null or _day_phase == null or _wave_day == _shop.day:
+		return
+	_wave_day = _shop.day
+	_enemy_wave = _engine.get_wave(_wave_day)
+	_enemy_stats = _engine.preview_enemy_stats(_enemy_wave)
+	_enemy_cells.clear()
+	for row in _enemy_wave:
+		_enemy_cells[_cell_of(row)] = row
+
+
+func _on_transaction(operation: StringName, result: Dictionary) -> void:
+	if result.ok and operation in [&"start_new_run", &"advance_to_next_day"]:
+		_sync_board()
 
 
 func _cell_of(unit: Dictionary) -> Vector2i:
 	return Vector2i(unit.x, unit.y)
 
 
-func _on_phase_changed(_old_phase: int, _new_phase: int, _day_index: int) -> void:
+func _on_phase_changed(_old_phase: int, new_phase: int, _day_index: int) -> void:
 	if _day_phase.is_plan_projection_phase():
 		clear_arrived_units()
+	_clear_arrival_pulses()
+	_sync_board()
+	if new_phase == DAY_PHASE.Phase.ENEMY_ARRIVAL and not headless_logic_only:
+		_play_arrival_pulses()
+	projection_visibility_changed.emit()
+
+
+func _play_arrival_pulses() -> void:
+	var bounds := BoxMesh.new()
+	bounds.size = Vector3(1.48, 2.7, 1.48)
+	for i in _enemy_wave.size():
+		var row := _enemy_wave[i]
+		var pulse := MeshInstance3D.new()
+		pulse.name = "EnemyArrivalPulse"
+		pulse.mesh = bounds
+		var material := ShaderMaterial.new()
+		material.shader = ARRIVAL_SHADER
+		material.set_shader_parameter("light_color", Color("#ff2c56"))
+		material.set_shader_parameter("radius", bounds.size.x * 0.5)
+		material.set_shader_parameter("height", bounds.size.y)
+		pulse.material_override = material
+		pulse.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pulse.hide()
+		add_child(pulse, true)
+		_arrival_pulses.append(pulse)
+		pulse.global_position = _courtyard.grid_to_world(row.x, row.y) + Vector3.UP * (bounds.size.y * 0.5)
+		pulse.transparency = 1.0
+		var animation := pulse.create_tween()
+		animation.tween_interval(float(i) * 0.18)
+		animation.tween_callback(pulse.show)
+		animation.tween_method(_sample_arrival_pulse.bind(pulse, material), 0.0, 1.0, 1.9)
+		animation.tween_callback(_remove_arrival_pulse.bind(pulse))
+
+
+func _sample_arrival_pulse(amount: float, pulse: MeshInstance3D, material: ShaderMaterial) -> void:
+	var strength := smoothstep(0.0, 0.17, amount) * (1.0 - smoothstep(0.63, 1.0, amount))
+	pulse.transparency = 1.0 - strength
+	material.set_shader_parameter("sweep_progress", amount)
+	material.set_shader_parameter("sweep_strength", strength)
+
+
+func _remove_arrival_pulse(pulse: MeshInstance3D) -> void:
+	_arrival_pulses.erase(pulse)
+	pulse.hide()
+	pulse.queue_free()
+
+
+func _clear_arrival_pulses() -> void:
+	for pulse in _arrival_pulses.duplicate():
+		_remove_arrival_pulse(pulse)
 
 
 func set_inspection(cell: Vector2i, deploy_mode: bool) -> void:
@@ -100,19 +203,29 @@ func set_inspection(cell: Vector2i, deploy_mode: bool) -> void:
 
 
 func _sync_board() -> void:
+	_refresh_wave()
 	_wanted.clear()
 	for unit in _shop.board:
 		_wanted[int(unit.instance_id)] = unit
+	if _day_phase != null and _day_phase.get_phase() != DAY_PHASE.Phase.POST_BATTLE_REST:
+		for enemy in _enemy_wave:
+			_wanted[int(enemy.instance_id)] = enemy
 	for id in _arrived_cells.keys():
 		if not _wanted.has(id) or _arrived_cells[id] != _cell_of(_wanted[id]):
 			_arrived_cells.erase(id)
 	for id in _active.keys():
-		if not _wanted.has(id):
-			var released: Piece = _active[id]
-			released.instance_id = 0
-			released.anchor.hide()
-			_touch(released)
+		var released: Piece = _active[id]
+		if not _wanted.has(id) or _wanted[id].char_id != released.char_id:
 			_active.erase(id)
+			if released.enemy:
+				_pieces.erase(released)
+				_dispose_anchor(released.anchor)
+			else:
+				released.instance_id = 0
+				released.anchor.hide()
+				released.anchor.process_mode = Node.PROCESS_MODE_DISABLED
+				_touch(released)
+	_trim_parked_pieces()
 	for id in _wanted:
 		if _active.has(id):
 			_place(_active[id], _wanted[id])
@@ -123,14 +236,16 @@ func _sync_board() -> void:
 func _update_piece_visibility(id: int) -> void:
 	var piece: Piece = _active.get(id)
 	if piece != null:
-		piece.anchor.visible = is_plan_visible_for(id)
+		var visible := is_plan_visible_for(id)
+		piece.anchor.visible = visible
+		piece.anchor.process_mode = Node.PROCESS_MODE_INHERIT if visible else Node.PROCESS_MODE_DISABLED
 
 
 func _update_highlights() -> void:
 	var occupied: Array[Vector2i] = []
 	for unit in _shop.board:
 		occupied.append(Vector2i(unit.x, unit.y))
-	var ranges := _shop.get_board_range_cells(_selected.x, _selected.y)
+	var ranges := get_inspection_range(_selected)
 	_courtyard.set_board_highlights(occupied, _selected, ranges, _deploy_mode)
 
 
@@ -143,10 +258,11 @@ func _process(delta: float) -> void:
 	if _idle_elapsed < IDLE_STEP:
 		return
 	_idle_elapsed = fmod(_idle_elapsed, IDLE_STEP)
+	var camera := get_viewport().get_camera_3d()
 	for id in _active:
 		var piece: Piece = _active[id]
-		if piece.anchor.visible:
-			piece.avatar.sample_time(fmod(_idle_clock + float(id) * 0.19, IDLE.length))
+		if piece.anchor.visible and MOTION.pose_in_view(camera, piece.anchor.global_position):
+			piece.avatar.sample_time(fposmod(_idle_clock + float(id) * 0.19, IDLE.length))
 
 
 func _poll_load() -> void:
@@ -154,16 +270,17 @@ func _poll_load() -> void:
 		var status := ResourceLoader.load_threaded_get_status(_loading_path)
 		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return
-		var model: PackedScene
-		if status == ResourceLoader.THREAD_LOAD_LOADED:
-			model = ResourceLoader.load_threaded_get(_loading_path) as PackedScene
+		var path := _loading_path
+		var model := ResourceLoader.load_threaded_get(path) as PackedScene
 		var id := _loading_id
 		_loading_path = ""
 		_loading_id = 0
 		if is_plan_visible_for(id):
 			var row: Dictionary = _wanted[id]
 			var char_id := String(row.char_id)
-			var piece := _create_piece(char_id, model)
+			if path != String(_shop.get_unit_config(char_id).vrm_path):
+				return
+			var piece := _create_piece(char_id, model, id < 0)
 			if piece == null:
 				_failed_assets[char_id] = true
 				push_error("Could not prepare board piece " + char_id)
@@ -177,7 +294,7 @@ func _poll_load() -> void:
 		var char_id := String(row.char_id)
 		if _failed_assets.has(char_id):
 			continue
-		var piece := _find_cached(char_id)
+		var piece := _find_cached(char_id, id < 0)
 		if piece != null:
 			_activate(piece, row)
 			return
@@ -201,7 +318,7 @@ func _activate(piece: Piece, row: Dictionary) -> void:
 
 func _place(piece: Piece, row: Dictionary) -> void:
 	piece.anchor.global_position = _courtyard.grid_to_world(row.x, row.y)
-	piece.anchor.look_at(_courtyard.grid_to_world(row.x, SHOP.BOARD_SIZE - 1), Vector3.UP, true)
+	piece.anchor.look_at(_courtyard.grid_to_world(row.x, 0 if piece.enemy else SHOP.BOARD_SIZE - 1), Vector3.UP, true)
 	piece.label.text = "★".repeat(int(row.star))
 
 
@@ -210,15 +327,27 @@ func _touch(piece: Piece) -> void:
 	_pieces.append(piece)
 
 
-func _find_cached(char_id: String) -> Piece:
+func _trim_parked_pieces() -> void:
+	var parked := 0
 	for index in range(_pieces.size() - 1, -1, -1):
 		var piece := _pieces[index]
-		if piece.instance_id == 0 and piece.char_id == char_id:
+		if piece.instance_id != 0:
+			continue
+		parked += 1
+		if parked > PARKED_LIMIT:
+			_pieces.remove_at(index)
+			_dispose_anchor(piece.anchor)
+
+
+func _find_cached(char_id: String, enemy: bool) -> Piece:
+	for index in range(_pieces.size() - 1, -1, -1):
+		var piece := _pieces[index]
+		if piece.instance_id == 0 and piece.char_id == char_id and piece.enemy == enemy:
 			return piece
 	return null
 
 
-func _create_piece(char_id: String, model: PackedScene) -> Piece:
+func _create_piece(char_id: String, model: PackedScene, enemy: bool) -> Piece:
 	if model == null:
 		return null
 	if _pieces.size() >= CACHE_LIMIT:
@@ -246,8 +375,8 @@ func _create_piece(char_id: String, model: PackedScene) -> Piece:
 		_dispose_anchor(anchor)
 		return null
 	avatar.position.y = float(_shop.get_unit_config(char_id).sole_offset)
-	_apply_crystal(avatar.character)
-	_add_plan_ring(anchor)
+	_apply_crystal(avatar.character, enemy)
+	_add_plan_ring(anchor, enemy)
 
 	var label := Label3D.new()
 	label.name = "StarRank"
@@ -255,12 +384,13 @@ func _create_piece(char_id: String, model: PackedScene) -> Piece:
 	label.font_size = 54
 	label.outline_size = 10
 	label.pixel_size = 0.006
-	label.modulate = Color("#ffe59b")
+	label.modulate = Color("#ff9eb1") if enemy else Color("#ffe59b")
 	label.outline_modulate = Color("#21323e")
 	label.position = Vector3(0.0, 0.27, 0.52)
 	anchor.add_child(label)
 	var piece := Piece.new()
 	piece.char_id = char_id
+	piece.enemy = enemy
 	piece.anchor = anchor
 	piece.avatar = avatar
 	piece.label = label
@@ -275,35 +405,39 @@ func _dispose_anchor(anchor: Node3D) -> void:
 
 
 func _exit_tree() -> void:
+	if not _loading_path.is_empty():
+		ResourceLoader.load_threaded_get(_loading_path)
+		_loading_path = ""
 	for piece in _pieces:
 		if is_instance_valid(piece.anchor):
 			for mesh: MeshInstance3D in piece.anchor.find_children("*", "MeshInstance3D", true, false):
 				mesh.mesh = null
 
 
-func _add_plan_ring(anchor: Node3D) -> void:
-	if _ring_mesh == null:
+func _add_plan_ring(anchor: Node3D, enemy: bool) -> void:
+	if not _ring_meshes.has(enemy):
 		var material := StandardMaterial3D.new()
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color("#5cd9df")
+		material.albedo_color = Color("#ff597c") if enemy else Color("#5cd9df")
 		material.emission_enabled = true
-		material.emission = Color("#36b7c5")
+		material.emission = Color("#df254e") if enemy else Color("#36b7c5")
 		material.emission_energy_multiplier = 0.45
-		_ring_mesh = TorusMesh.new()
-		_ring_mesh.inner_radius = 0.31
-		_ring_mesh.outer_radius = 0.35
-		_ring_mesh.rings = 24
-		_ring_mesh.ring_segments = 8
-		_ring_mesh.material = material
+		var mesh := TorusMesh.new()
+		mesh.inner_radius = 0.31
+		mesh.outer_radius = 0.35
+		mesh.rings = 24
+		mesh.ring_segments = 8
+		mesh.material = material
+		_ring_meshes[enemy] = mesh
 	var ring := MeshInstance3D.new()
 	ring.name = "PlanRing"
-	ring.mesh = _ring_mesh
+	ring.mesh = _ring_meshes[enemy]
 	ring.position.y = 0.023
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	anchor.add_child(ring)
 
 
-func _apply_crystal(character: Node3D) -> void:
+func _apply_crystal(character: Node3D, enemy: bool) -> void:
 	var materials := {}
 	for mesh: MeshInstance3D in character.find_children("*", "MeshInstance3D", true, false):
 		if mesh.mesh == null:
@@ -319,11 +453,11 @@ func _apply_crystal(character: Node3D) -> void:
 		for surface in original.size():
 			var source := original[surface]
 			if not materials.has(source):
-				materials[source] = _crystal_material(source)
+				materials[source] = _crystal_material(source, enemy)
 			mesh.set_surface_override_material(surface, materials[source])
 
 
-func _crystal_material(source: Material) -> ShaderMaterial:
+func _crystal_material(source: Material, enemy: bool) -> ShaderMaterial:
 	var texture: Texture2D
 	var tint := Color.WHITE
 	var uv := Vector4(1.0, 1.0, 0.0, 0.0)
@@ -357,6 +491,7 @@ func _crystal_material(source: Material) -> ShaderMaterial:
 			uv = transform
 	var material := ShaderMaterial.new()
 	material.shader = PLAN_SHADER
+	material.set_shader_parameter("enemy_plan", enemy)
 	material.set_shader_parameter("has_albedo_tex", texture != null)
 	if texture != null:
 		material.set_shader_parameter("albedo_texture", texture)

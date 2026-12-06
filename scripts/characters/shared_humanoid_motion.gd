@@ -46,8 +46,11 @@ var pelvis := -1
 var body_root := -1
 var root_displacement := Vector3.ZERO
 var _model_origin := Vector3.ZERO
+var _daily_standing_rotations := PackedVector4Array()
+var _daily_standing_positions := PackedVector3Array()
 var _skeleton_in_actor := Transform3D.IDENTITY
 var preview_model: PackedScene
+var existing_character: Node3D
 var preview_pose_only := false
 var forearm_contact_lift_m := 0.0
 var seated_foot_offset := Vector3.ZERO
@@ -88,17 +91,21 @@ func _ready() -> void:
 	motion = load(motion_resource) as Animation
 	assert(motion != null and motion.get_meta("shared_humanoid_schema", 0) == 1)
 	duration = motion.length
-	var packed := preview_model if preview_model != null else load(model_resource) as PackedScene
-	character = packed.instantiate()
-	if preview_pose_only:
-		character.process_mode = Node.PROCESS_MODE_DISABLED
-	add_child(character)
+	if existing_character != null:
+		character = existing_character
+	else:
+		var packed := preview_model if preview_model != null else load(model_resource) as PackedScene
+		character = packed.instantiate()
+		if preview_pose_only:
+			character.process_mode = Node.PROCESS_MODE_DISABLED
+		add_child(character)
 	skeleton = character.find_child("GeneralSkeleton", true, false)
 	assert(skeleton != null)
 	var original: AnimationPlayer = character.find_child("AnimationPlayer", true, false)
 	if original: original.stop()
 	skeleton.motion_scale = 1.0 # This sampler applies explicit translation policy once.
-	skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
+	if existing_character == null:
+		skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
 	for i in skeleton.get_bone_count():
 		parents.append(skeleton.get_bone_parent(i))
 		rest_local.append(skeleton.get_bone_rest(i))
@@ -136,6 +143,10 @@ func _ready() -> void:
 	_current_rotations.resize(rest_local.size())
 	_model_origin = character.position
 	_skeleton_in_actor = global_transform.affine_inverse() * skeleton.global_transform
+	if existing_character != null:
+		ready_for_review = true
+		set_process(false)
+		return
 	if preview_pose_only:
 		for child in skeleton.get_children():
 			if child is SkeletonModifier3D:
@@ -186,6 +197,17 @@ func _rebuild_ordered_semantics() -> void:
 			_ordered_semantics.append(String(semantic))
 	if semantic_bones.has("Hips") and rotation_tracks.has("Hips"):
 		_ordered_semantics.append("Hips")
+
+static func pose_in_view(camera: Camera3D, point: Vector3) -> bool:
+	if camera == null:
+		return true
+	var center := point + Vector3.UP
+	if camera.is_position_in_frustum(center):
+		return true
+	var side := camera.global_basis.x * 0.75
+	return camera.is_position_in_frustum(center + side) or camera.is_position_in_frustum(center - side) \
+		or camera.is_position_in_frustum(point) or camera.is_position_in_frustum(point + Vector3.UP * 2.0)
+
 
 func sample_time(value: float) -> void:
 	time = clampf(value, 0.0, duration)
@@ -238,40 +260,109 @@ func _support_seated_skirt() -> void:
 		var parent := skeleton.get_bone_global_pose(parents[index])
 		skeleton.set_bone_pose_position(index, parent.affine_inverse() * targets[i])
 
+func fit_daily_seat(seat: Vector3, ground_y: float, pelvis_clearance: float, sole_clearance: float, amount: float) -> void:
+	if amount <= 0.0:
+		return
+	var hips := skeleton.to_global(skeleton.get_bone_global_pose(pelvis).origin)
+	character.global_position += (seat + Vector3.UP * pelvis_clearance - hips) * amount
+	for side in ["Left", "Right"]:
+		var foot: int = semantic_bones[side + "Foot"]
+		var toes: int = semantic_bones.get(side + "Toes", foot)
+		var current_y := minf(skeleton.to_global(skeleton.get_bone_global_pose(foot).origin).y,
+			skeleton.to_global(skeleton.get_bone_global_pose(toes).origin).y)
+		var rest_y := minf(rest_world[foot].origin.y, rest_world[toes].origin.y)
+		var correction := ground_y + maxf(0.012, rest_y + sole_clearance) - current_y
+		_place_seated_foot(side, skeleton.global_basis.inverse() * Vector3.UP * correction * amount,
+			(skeleton.global_basis.inverse() * Vector3.DOWN).normalized())
+	skeleton.force_update_all_bone_transforms()
+
+
+func sample_daily_sleep(path: String, clip_time: float, center: Vector3, clearance: float,
+		amount: float, foot_retract: float) -> void:
+	if _daily_standing_rotations.is_empty():
+		set_motion("res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres", false, false)
+		sample_time(0.0)
+		for i in skeleton.get_bone_count():
+			var rotation := skeleton.get_bone_pose_rotation(i)
+			_daily_standing_rotations.append(Vector4(rotation.x, rotation.y, rotation.z, rotation.w))
+			_daily_standing_positions.append(skeleton.get_bone_pose_position(i))
+	if path != motion_resource:
+		set_motion(path, false, false)
+	sample_time(fmod(clip_time, duration))
+	_fit_daily_sleep(center, clearance, amount)
+	if foot_retract > 0.0:
+		# Clear the decorative bolster with a natural knee bend while keeping toes on the mattress.
+		var feet := (_daily_bone_world("LeftFoot") + _daily_bone_world("RightFoot")) * 0.5
+		var toward_head := (_daily_bone_world("Head") - feet).slide(Vector3.UP).normalized()
+		var inverse := skeleton.global_basis.inverse()
+		var up := (inverse * Vector3.UP).normalized()
+		for side in ["Left", "Right"]:
+			_place_seated_foot(side, inverse * toward_head * foot_retract, -up, up)
+	if amount < 1.0:
+		for i in _daily_standing_positions.size():
+			var q := _daily_standing_rotations[i]
+			var rotation := Quaternion(q.x, q.y, q.z, q.w)
+			skeleton.set_bone_pose_rotation(i, rotation.slerp(skeleton.get_bone_pose_rotation(i), amount))
+			skeleton.set_bone_pose_position(i, _daily_standing_positions[i].lerp(skeleton.get_bone_pose_position(i), amount))
+		skeleton.force_update_all_bone_transforms()
+
+
+func _fit_daily_sleep(center: Vector3, clearance: float, amount: float) -> void:
+	var head := _daily_bone_world("Head")
+	var toes := (_daily_bone_world("LeftToes") + _daily_bone_world("RightToes")) * 0.5
+	var spine := _daily_bone_world("Chest")
+	var hips := _daily_bone_world("Hips")
+	var contact := Vector3((head.x + toes.x) * 0.5, minf(hips.y, spine.y), (head.z + toes.z) * 0.5)
+	character.global_position += (center + Vector3.UP * clearance - contact) * amount
+
+
+func _daily_bone_world(semantic: String) -> Vector3:
+	var index: int = semantic_bones.get(semantic, pelvis)
+	return skeleton.to_global(skeleton.get_bone_global_pose(index).origin)
+
+
+func restore_existing_model() -> void:
+	if is_instance_valid(existing_character):
+		existing_character.position = _model_origin
+
+
 func _place_seated_feet() -> void:
 	var actor_to_skeleton := skeleton.global_basis.inverse() * global_basis
-	var offset := actor_to_skeleton * seated_foot_offset
-	var down := (actor_to_skeleton * Vector3.DOWN).normalized()
 	for side in ["Left", "Right"]:
-		var thigh: int = semantic_bones[side + "UpperLeg"]
-		var shin: int = semantic_bones[side + "LowerLeg"]
-		var foot: int = semantic_bones[side + "Foot"]
-		var hip := skeleton.get_bone_global_pose(thigh).origin
-		var knee := skeleton.get_bone_global_pose(shin).origin
-		var ankle_pose := skeleton.get_bone_global_pose(foot)
-		var upper_length := hip.distance_to(knee)
-		var lower_length := knee.distance_to(ankle_pose.origin)
-		var reach := upper_length + lower_length - 0.001
-		if minf(upper_length, lower_length) <= 0.001:
-			continue
-		var delta := ankle_pose.origin + offset - hip
-		# Bring the foot in slightly rather than forcing a straight leg or raising
-		# the foot off the floor when the authored point is out of reach.
-		var vertical := clampf(delta.dot(down), -reach, reach)
-		var horizontal := delta.slide(down).limit_length(sqrt(maxf(0.0, reach * reach - vertical * vertical)))
-		delta = horizontal + down * vertical
-		var distance := delta.length()
-		if distance <= absf(upper_length - lower_length) + 0.001:
-			continue
-		var axis := delta / distance
-		var bend := (knee - hip).slide(axis)
-		if bend.length_squared() <= 0.000001:
-			continue
-		var along := (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
-		var knee_target := hip + axis * along + bend.normalized() * sqrt(maxf(0.0, upper_length * upper_length - along * along))
-		_aim_bone_at(thigh, knee, knee_target)
-		_aim_bone_at(shin, skeleton.get_bone_global_pose(foot).origin, hip + delta)
-		_set_skeleton_rotation(foot, ankle_pose.basis.get_rotation_quaternion())
+		_place_seated_foot(side, actor_to_skeleton * seated_foot_offset, (actor_to_skeleton * Vector3.DOWN).normalized())
+
+
+func _place_seated_foot(side: String, offset: Vector3, down: Vector3, knee_direction := Vector3.ZERO) -> void:
+	var thigh: int = semantic_bones[side + "UpperLeg"]
+	var shin: int = semantic_bones[side + "LowerLeg"]
+	var foot: int = semantic_bones[side + "Foot"]
+	var hip := skeleton.get_bone_global_pose(thigh).origin
+	var knee := skeleton.get_bone_global_pose(shin).origin
+	var ankle_pose := skeleton.get_bone_global_pose(foot)
+	var upper_length := hip.distance_to(knee)
+	var lower_length := knee.distance_to(ankle_pose.origin)
+	var reach := upper_length + lower_length - 0.001
+	if minf(upper_length, lower_length) <= 0.001:
+		return
+	var delta := ankle_pose.origin + offset - hip
+	# Bring the foot in slightly rather than forcing a straight leg or raising
+	# the foot off the floor when the authored point is out of reach.
+	var vertical := clampf(delta.dot(down), -reach, reach)
+	var horizontal := delta.slide(down).limit_length(sqrt(maxf(0.0, reach * reach - vertical * vertical)))
+	delta = horizontal + down * vertical
+	var distance := delta.length()
+	if distance <= absf(upper_length - lower_length) + 0.001:
+		return
+	var axis := delta / distance
+	var bend := (knee - hip if knee_direction == Vector3.ZERO else knee_direction).slide(axis)
+	if bend.length_squared() <= 0.000001:
+		return
+	var along := (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
+	var knee_target := hip + axis * along + bend.normalized() * sqrt(maxf(0.0, upper_length * upper_length - along * along))
+	_aim_bone_at(thigh, knee, knee_target)
+	_aim_bone_at(shin, skeleton.get_bone_global_pose(foot).origin, hip + delta)
+	_set_skeleton_rotation(foot, ankle_pose.basis.get_rotation_quaternion())
+
 
 func _aim_bone_at(index: int, current_end: Vector3, target_end: Vector3) -> void:
 	var pose := skeleton.get_bone_global_pose(index)
@@ -306,6 +397,49 @@ func _lift_wrists(distance_m: float) -> void:
 		var hand_parent_pose := skeleton.get_bone_global_pose(parents[hand])
 		skeleton.set_bone_pose_rotation(hand, hand_parent_pose.basis.get_rotation_quaternion().inverse()
 			* hand_pose.basis.get_rotation_quaternion())
+
+## Fit a contact palm without translating the group or stretching the arm.
+func fit_drag_hand(point: Vector3) -> void:
+	var toward := (point - _daily_bone_world("RightHand")).slide(Vector3.UP).normalized()
+	fit_palm_to_surface("Right", point, toward, 0.0)
+
+
+func fit_palm_to_surface(side: String, point: Vector3, inward: Vector3, depth: float) -> void:
+	var upper: int = semantic_bones.get(side + "UpperArm", -1)
+	var lower: int = semantic_bones.get(side + "LowerArm", -1)
+	var hand: int = semantic_bones.get(side + "Hand", -1)
+	if mini(upper, mini(lower, hand)) < 0:
+		return
+	var shoulder := skeleton.get_bone_global_pose(upper).origin
+	var elbow := skeleton.get_bone_global_pose(lower).origin
+	var hand_pose := skeleton.get_bone_global_pose(hand)
+	var wrist := hand_pose.origin
+	var palm := wrist
+	var knuckle: int = semantic_bones.get(side + "MiddleProximal", -1)
+	if knuckle >= 0:
+		palm = wrist.lerp(skeleton.get_bone_global_pose(knuckle).origin, 0.63)
+	var world_palm := skeleton.to_global(palm)
+	var shift := inward * (depth - (world_palm - point).dot(inward))
+	shift.y += point.y - world_palm.y
+	var target := skeleton.to_local(world_palm + shift.limit_length(0.37)) - (palm - wrist)
+	var upper_length := shoulder.distance_to(elbow)
+	var lower_length := wrist.distance_to(elbow)
+	var reach := target - shoulder
+	if reach.length_squared() < 1e-6 or minf(upper_length, lower_length) < 0.01:
+		return
+	var direction := reach.normalized()
+	var distance := clampf(reach.length(), absf(upper_length - lower_length) + 0.001, upper_length + lower_length - 0.003)
+	var bend := (elbow - shoulder).slide(direction).normalized()
+	if bend.is_zero_approx():
+		bend = Vector3.DOWN.slide(direction).normalized()
+	if bend.is_zero_approx():
+		bend = Vector3.RIGHT.slide(direction).normalized()
+	var extension := (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
+	var height := sqrt(maxf(0.0, upper_length * upper_length - extension * extension))
+	_aim_bone_at(upper, elbow, shoulder + direction * extension + bend * height)
+	_aim_bone_at(lower, skeleton.get_bone_global_pose(hand).origin, shoulder + direction * distance)
+	_set_skeleton_rotation(hand, hand_pose.basis.get_rotation_quaternion())
+
 
 func seek(value: float) -> void:
 	sample_time(value)
@@ -354,7 +488,7 @@ func _process(delta: float) -> void:
 	if ready_for_review and auto_play:
 		sample_time(fmod(time + delta, duration) if duration > 0.0 else 0.0)
 
-func set_motion(res_path: String, reset_physics := true) -> bool:
+func set_motion(res_path: String, reset_physics := true, apply_initial_pose := true) -> bool:
 	var new_motion := load(res_path) as Animation
 	if new_motion == null or new_motion.get_meta("shared_humanoid_schema", 0) != 1:
 		push_warning("Failed to load valid shared humanoid motion: " + res_path)
@@ -374,7 +508,7 @@ func set_motion(res_path: String, reset_physics := true) -> bool:
 			if semantic == "Hips" and translation_track == -1:
 				translation_track = track
 	_rebuild_ordered_semantics()
-	if ready_for_review:
+	if ready_for_review and apply_initial_pose:
 		if reset_physics:
 			seek(0.0)
 		else:

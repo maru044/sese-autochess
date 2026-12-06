@@ -7,6 +7,7 @@ const CAUSTICS := preload("res://assets/clover_island/b1_spa_caustics.png")
 const SURFACE_NORMAL := preload("res://assets/clover_island/b1_spa_surface_normal.tres")
 const SURFACE_COLOR := preload("res://assets/clover_island/b1_spa_surface_color.png")
 const CEILING_FIXTURES := preload("res://assets/clover_island/b1_spa_ceiling_fixtures.glb")
+const FLOATING_DUCKS := preload("res://assets/clover_island/b1_spa_floating_ducks.glb")
 const BASIN := "B1_Spa_Basin_And_Submerged_Seat"
 const CONTACT_LIMIT := 8
 const CONTACT_LIFETIME := 1.8
@@ -25,6 +26,8 @@ const CEILING_WARM := Color(1.0, 0.90, 0.77)
 var _water_material: ShaderMaterial
 var _contacts := PackedVector4Array()
 var _contact_count := 0
+var _duck_rest_poses: Dictionary[MeshInstance3D, Transform3D] = {}
+var _duck_layout: Node3D
 
 
 static func is_non_colliding_detail(mesh_name: String) -> bool:
@@ -32,7 +35,8 @@ static func is_non_colliding_detail(mesh_name: String) -> bool:
 		"B1_Spa_WaterSurface", "B1_Spa_Pod_Water_Columns", "B1_Spa_Fixture_Opal",
 		"B1_Spa_Concealed_Amber", "B1_Spa_Champagne_Profiles",
 		"B1_Spa_Stair_Limestone_Treads", "B1_Spa_Planter_Pebbles", "B1_Spa_Reef_Soffit_Closure",
-	] or mesh_name.begins_with("B1_Spa_Plant_") or mesh_name.begins_with("B1_Spa_Ceiling_"))
+	] or mesh_name.begins_with("B1_Spa_Plant_") or mesh_name.begins_with("B1_Spa_Ceiling_")
+		or mesh_name.begins_with("B1_Spa_Float_Duck_"))
 
 
 func configure(pavilion: Node3D, sea: ShaderMaterial) -> MeshInstance3D:
@@ -100,6 +104,11 @@ func configure(pavilion: Node3D, sea: ShaderMaterial) -> MeshInstance3D:
 	_wash(lighting, _polar(317.0, 8.75, 3.31), _polar(317.0, 10.28, 1.0),
 		Vector2(1.82, 0.34), 0.53, 2.91)
 	_pulse_pod_opal(pavilion)
+	_duck_layout = FLOATING_DUCKS.instantiate() as Node3D
+	_duck_layout.name = "B1SpaFloatingDucks"
+	pavilion.add_child(_duck_layout)
+	for duck: MeshInstance3D in _duck_layout.find_children("B1_Spa_Float_Duck_*", "MeshInstance3D", true, false):
+		_duck_rest_poses[duck] = duck.transform
 	return pool
 
 
@@ -156,12 +165,58 @@ func add_water_contact(pool: MeshInstance3D, feet: Vector3, time: float, amplitu
 	return true
 
 
-func expire_water_contacts(time: float) -> void:
+func update_water_motion(time: float) -> void:
 	var previous_count := _contact_count
 	while _contact_count > 0 and time - _contacts[_contact_count - 1].z >= CONTACT_LIFETIME:
 		_contact_count -= 1
 	if _contact_count != previous_count:
 		_update_contact_bounds()
+	_update_floating_ducks(time)
+
+
+func _update_floating_ducks(time: float) -> void:
+	var index := 0
+	for duck in _duck_rest_poses:
+		var rest := _duck_rest_poses[duck]
+		var phase := index * 2.39996
+		var sway := sin(time * 1.08 + phase)
+		var drift := Vector3(sin(time * 0.31 + phase) * 0.030, 0.0045 * sway,
+			cos(time * 0.38 + phase) * 0.026)
+		var world := _duck_layout.to_global(rest.origin + drift)
+		var wave := _float_response(Vector2(world.x, world.z), time)
+		drift.y += clampf(wave.x, -0.023, 0.023)
+		var tilt := Vector3(
+			sway * 0.026 - clampf(wave.z * 0.22, -0.13, 0.13),
+			sin(time * 0.38 + phase) * 0.05,
+			cos(time * 0.89 + phase) * 0.023 + clampf(wave.y * 0.22, -0.13, 0.13)
+		)
+		duck.transform = Transform3D(Basis.from_euler(tilt) * rest.basis, rest.origin + drift)
+		index += 1
+
+
+func _float_response(point: Vector2, time: float) -> Vector3:
+	# Match the wavefront and phase in b1_spa_water.gdshader so a duck reacts
+	# when the visible ripple reaches it. Y and Z are world X/Z surface slopes.
+	var response := Vector3.ZERO
+	for index in _contact_count:
+		var contact := _contacts[index]
+		var age := time - contact.z
+		if age <= 0.0 or age >= CONTACT_LIFETIME:
+			continue
+		var offset := point - Vector2(contact.x, contact.y)
+		var radius := sqrt(offset.length_squared() + 0.0016)
+		var front := radius - (0.09 + 0.90 * age)
+		var width := 0.092 + 0.035 * age
+		var packet := front / width
+		if absf(packet) >= 2.0:
+			continue
+		var fade := smoothstep(0.0, 0.065, age) * (1.0 - smoothstep(0.92, CONTACT_LIFETIME, age))
+		var envelope := contact.w * fade * exp(-1.1 * packet * packet - 0.52 * age)
+		var phase := front * 31.0
+		var height := cos(phase)
+		var slope := -31.0 * sin(phase) - height * (2.2 * packet / width)
+		response += envelope * Vector3(height, slope * offset.x / radius, slope * offset.y / radius)
+	return response
 
 
 func _update_contact_bounds() -> void:

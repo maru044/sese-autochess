@@ -8,6 +8,19 @@ const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const CATALOG := preload("res://scripts/autochess/autochess_catalog.gd")
 const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
+const ENGINE := preload("res://scripts/autochess/autochess_battle_engine.gd")
+const INSPECTION_CARD := preload("res://scripts/island/l1_shop_inspection_card.gd")
+const ARCHETYPES := {
+	"aoe_blast": "AOE 轰炸", "line_cleave": "横扫", "group_heal": "群体治疗", "team_shield": "护盾分摊",
+	"buff_tempo": "战术增益", "burst_execute": "爆发连击", "summon_turret": "召唤图腾", "dot_debuff": "持续异常",
+}
+const BONUS_LABELS := {
+	"opening_shield": ["开局护盾 +%d", 1], "attack_flat": ["全队攻击 +%d", 1],
+	"dodge_add": ["闪避 +%d%%", 100], "range_add": ["狙击射程 +%d 格", 1],
+	"ap_add": ["全队法强 +%d%%", 100], "skill_cd_reduction": ["技能 CD -%d", 1],
+	"skill_damage_add": ["技能伤害 +%d%%", 100], "max_hp_add": ["生命上限 +%d%%", 100],
+	"damage_add": ["全队伤害 +%d%%", 100], "skill_and_dot_damage_add": ["技能与持续伤害 +%d%%", 100],
+}
 const IDLE := preload("res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres")
 const RING_SHADER := preload("res://shaders/render/shop_summon_ring.gdshader")
 const PARTICLE_SHADER := preload("res://shaders/render/shop_summon_particle.gdshader")
@@ -15,12 +28,14 @@ const CLOUD_SHADER := preload("res://shaders/render/shop_summon_cloud.gdshader")
 const VOLUME_SHADER := preload("res://shaders/render/shop_summon_volume.gdshader")
 
 const ACTOR_CACHE_LIMIT := 14
+const PARKED_ACTOR_LIMIT := 2
 const SALE_TIME := 0.28
 
 
 const PINK := [Color("#dce8f5"), Color("#2994ff"), Color("#b35cff"), Color("#ff47ac"), Color("#ffd257")]
 const GOLD := [Color("#ff8fd0"), Color("#ffcf54")]
-const DISPLAY_COLORS := [Color("#eef4fa"), Color("#1482ff"), Color("#a242ff"), Color("#ff4fb0"), Color("#ffbe2e")]
+const DISPLAY_COLORS := CATALOG.RARITY_COLORS
+const DAY_PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
 const SLOT_COUNT := 5
 const SLOT_STAGGER := 0.04
 const SWAP_TIME := 0.14
@@ -83,9 +98,22 @@ var _player: CharacterBody3D
 var _parking: Node3D
 var _prompt: PanelContainer
 var _prompt_text: Label
+var _inspection: INSPECTION_CARD
+var _inspected_slot := -1
+var _inspection_dirty := true
+var _inspection_suppressed := false
+var _inspection_preview_slot := -1
+var _prompt_kind: StringName = &""
+var _day_phase: DAY_PHASE
+var _phase_button: Button
 var _hud_stats: Label
 var _hud_bench: HFlowContainer
+var _bench_labels: Array[Label] = []
 var _hud_font: SystemFont
+var _income_notice: PanelContainer
+var _income_heading: Label
+var _income_detail: Label
+var _income_timer: Timer
 var _load_failed := false
 var _initial_lineup := true
 var _loading_cursor := SLOT_COUNT
@@ -118,6 +146,7 @@ func _ready() -> void:
 	_preview = "--shop-preview" in OS.get_cmdline_user_args()
 	_parking = Node3D.new()
 	_parking.name = "CachedOfferActors"
+	_parking.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(_parking)
 	_parking.hide()
 	_build_prompt()
@@ -133,6 +162,35 @@ func _ready() -> void:
 
 func bind_player(player: CharacterBody3D) -> void:
 	_player = player
+
+
+func bind_day_phase(day_phase: DAY_PHASE) -> void:
+	_day_phase = day_phase
+	_day_phase.phase_changed.connect(_on_phase_changed)
+	_day_phase.advance_availability_changed.connect(_refresh_phase_control)
+	_update_hud()
+
+
+func request_next_phase() -> bool:
+	if _day_phase == null:
+		return false
+	if not _day_phase.can_advance_phase():
+		_show_notice("请先完成当前战斗")
+		return false
+	var previous := _day_phase.get_phase()
+	return _day_phase.advance_phase(_shop) != previous
+
+
+func _on_phase_changed(_old: int, _new: int, _day: int) -> void:
+	_update_hud()
+
+
+func _refresh_phase_control() -> void:
+	if _phase_button == null:
+		return
+	_phase_button.visible = _day_phase != null
+	if _day_phase != null:
+		_phase_button.disabled = not _day_phase.can_advance_phase()
 
 
 func is_ready_to_refresh() -> bool:
@@ -186,6 +244,7 @@ func purchase_slot(index: int) -> bool:
 	if result.stars > 1:
 		_show_notice("%s 升至 %d★" % [_catalog.get_unit(result.char_id).display_name, result.stars])
 	purchase_requested.emit(index, StringName(result.char_id), result.cost)
+	_update_prompt()
 	return true
 
 
@@ -203,8 +262,9 @@ func _process(delta: float) -> void:
 	_idle_clock = fmod(_idle_clock + delta, IDLE.length)
 	if _round_elapsed >= 0.0:
 		_step_refresh(delta)
+	var camera := get_viewport().get_camera_3d()
 	for slot in _slots:
-		_update_idle(slot, delta)
+		_update_idle(slot, delta, camera)
 		_update_presentation(slot, delta)
 	if is_ready_to_refresh():
 		if _daily_lineup_pending:
@@ -219,6 +279,7 @@ func _process(delta: float) -> void:
 func _on_shop_transaction(operation: StringName, result: Dictionary) -> void:
 	if operation != &"advance_to_next_day" or not result.ok or _load_failed:
 		return
+	_show_daily_income(result)
 	if _initial_lineup and _loading_cursor == 0 and _loading_path.is_empty():
 		_begin_lineup()
 	else:
@@ -263,7 +324,19 @@ func _update_presentation(slot: Slot, delta: float) -> void:
 			_clear_slot(slot)
 
 
+func _exit_tree() -> void:
+	if not _loading_path.is_empty():
+		ResourceLoader.load_threaded_get(_loading_path)
+		_loading_path = ""
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		if code == KEY_T and _day_phase != null:
+			request_next_phase()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_F and _near_terminal():
 			var result := _shop.buy_exp()
@@ -279,7 +352,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				return
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	elif not _inspection_suppressed and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var index := _clicked_slot(event.position)
 		if index >= 0 and not get_slot_offer(index).is_empty():
 			slot_clicked.emit(index)
@@ -325,9 +398,6 @@ func _prepare_next_actor() -> void:
 		return
 	var path := _loading_path
 	_loading_path = ""
-	if status != ResourceLoader.THREAD_LOAD_LOADED:
-		_actor_load_failed(path)
-		return
 	var model := ResourceLoader.load_threaded_get(path) as PackedScene
 	slot.incoming_actor = _create_actor(slot.incoming_id, model)
 	if slot.incoming_actor == null:
@@ -589,6 +659,10 @@ func _clicked_slot(screen_position: Vector2) -> int:
 	return index if _player.global_position.distance_squared_to(base) <= PICK_RADIUS * PICK_RADIUS else -1
 
 
+func has_world_interact_target() -> bool:
+	return _near_terminal() or _nearest_offer_slot() >= 0
+
+
 func _near_terminal() -> bool:
 	if not is_instance_valid(_player):
 		return false
@@ -642,15 +716,21 @@ func _build_prompt() -> void:
 	_prompt_text = _make_label(23, Color("#fff1fa"))
 	_prompt.add_child(_prompt_text)
 	_prompt.hide()
+	_inspection = INSPECTION_CARD.new()
+	screen.add_child(_inspection)
+	_inspection.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	var persistent := CanvasLayer.new()
+	persistent.layer = 11
+	add_child(persistent)
 	var hud := PanelContainer.new()
-	screen.add_child(hud)
+	persistent.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	hud.offset_left = -318
+	hud.offset_left = -340
 	hud.offset_right = -24
 	hud.offset_top = 24
 	hud.offset_bottom = 24
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud.add_theme_stylebox_override("panel", _panel_style(Color("#172032d9")))
 	var body := VBoxContainer.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -663,6 +743,59 @@ func _build_prompt() -> void:
 	_hud_bench.add_theme_constant_override("h_separation", 5)
 	_hud_bench.add_theme_constant_override("v_separation", 5)
 	body.add_child(_hud_bench)
+	_phase_button = Button.new()
+	_phase_button.text = "下一时段 -> (T)"
+	_phase_button.focus_mode = Control.FOCUS_NONE
+	_phase_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_phase_button.add_theme_font_override("font", _hud_font)
+	_phase_button.add_theme_font_size_override("font_size", 17)
+	_phase_button.custom_minimum_size.y = 31
+	_phase_button.pressed.connect(request_next_phase)
+	body.add_child(_phase_button)
+	_build_income_notice(persistent)
+	_refresh_phase_control()
+
+
+func _build_income_notice(layer: CanvasLayer) -> void:
+	var positioner := CenterContainer.new()
+	positioner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(positioner)
+	positioner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	positioner.offset_top = 24
+	positioner.offset_bottom = 106
+	_income_notice = PanelContainer.new()
+	_income_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_income_notice.add_theme_stylebox_override("panel", _panel_style(Color("#122033ee"), 20, 10))
+	positioner.add_child(_income_notice)
+	var body := VBoxContainer.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_theme_constant_override("separation", 4)
+	_income_notice.add_child(body)
+	_income_heading = _make_label(21, Color("#ffd58d"))
+	_income_detail = _make_label(17, Color("#fff1fa"))
+	for label in [_income_heading, _income_detail]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.add_child(label)
+	_income_notice.hide()
+	_income_timer = Timer.new()
+	_income_timer.one_shot = true
+	_income_timer.wait_time = 5.0
+	_income_timer.timeout.connect(_income_notice.hide)
+	_income_notice.add_child(_income_timer)
+
+
+func _show_daily_income(result: Dictionary) -> void:
+	_income_heading.text = "Day %d  ·  跨日收入 +%dG" % [result.day, result.income]
+	var streak := "连胜 / 连败奖励"
+	if result.win_streak > 0:
+		streak = "连胜奖励"
+	elif result.loss_streak > 0:
+		streak = "连败补贴"
+	_income_detail.text = "基础收入 +%dG   ·   利息 +%dG   ·   %s +%dG" % [
+		result.base_gold, result.interest, streak, result.streak_gold,
+	]
+	_income_notice.show()
+	_income_timer.start()
 
 
 func _panel_style(background: Color, horizontal := 14, vertical := 8) -> StyleBoxFlat:
@@ -686,54 +819,173 @@ func _make_label(font_size: int, color: Color) -> Label:
 
 
 func _update_hud() -> void:
+	_inspection_dirty = true
 	var next_exp := _shop.get_exp_to_next()
 	var xp := "%d/%d EXP" % [_shop.exp, next_exp] if next_exp > 0 else "已满级"
-	_hud_stats.text = "Day %d  |  Lv.%d (%s)\n金币 %dG  |  免费刷新 %d\n备战席 %d/%d" % [
-		_shop.day, _shop.level, xp, _shop.gold, _shop.free_refreshes, _shop.bench.size(), _shop.get_bench_capacity(),
+	var phase := ""
+	if _day_phase != null:
+		phase = " · %s %s\n" % [_day_phase.get_clock_text(), _day_phase.get_phase_label()]
+	else:
+		phase = "  |  "
+	_hud_stats.text = "Day %d%sLv.%d (%s)\n金币 %dG  |  免费刷新 %d\n备战席 %d/%d" % [
+		_shop.day, phase, _shop.level, xp, _shop.gold, _shop.free_refreshes, _shop.bench.size(), _shop.get_bench_capacity(),
 	]
-	for child in _hud_bench.get_children():
-		_hud_bench.remove_child(child)
-		child.queue_free()
-	for unit in _shop.bench:
+	_refresh_phase_control()
+	if _bench_labels.is_empty():
+		var style := _panel_style(Color("#ffffff18"), 7, 3)
+		for index in _shop.get_bench_capacity():
+			var tag := PanelContainer.new()
+			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tag.add_theme_stylebox_override("panel", style)
+			var label := _make_label(15, Color.WHITE)
+			tag.add_child(label)
+			_hud_bench.add_child(tag)
+			_bench_labels.append(label)
+	for index in _bench_labels.size():
+		var label := _bench_labels[index]
+		label.get_parent().visible = index < _shop.bench.size()
+		if index >= _shop.bench.size():
+			continue
+		var unit: Dictionary = _shop.bench[index]
 		var data := _catalog.get_unit(unit.char_id)
-		var tag := PanelContainer.new()
-		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tag.add_theme_stylebox_override("panel", _panel_style(Color("#ffffff18"), 7, 3))
-		tag.add_child(_make_label(15, DISPLAY_COLORS[int(data.cost) - 1]))
-		var label := tag.get_child(0) as Label
+		label.add_theme_color_override("font_color", DISPLAY_COLORS[int(data.cost) - 1])
 		label.text = "%s %d★" % [data.display_name, unit.stars]
-		_hud_bench.add_child(tag)
+
+
+func set_inspection_suppressed(suppressed: bool) -> void:
+	_inspection_suppressed = suppressed
+	_inspection_dirty = true
+	if _inspection != null:
+		_update_prompt()
+
+
+func set_preview_inspection(index: int) -> void:
+	_inspection_preview_slot = index
+	_inspection_dirty = true
+
+
+func is_inspection_visible() -> bool:
+	return _inspection != null and _inspection.visible
+
+
+func format_inspection_card(char_id: String) -> Dictionary:
+	var unit := _catalog.get_unit(char_id)
+	if unit.is_empty():
+		return {}
+	var merge := _shop.preview_purchase_merge(char_id)
+	var faction := _preview_synergy(unit.faction_id, "faction_id", int(merge.roster_delta))
+	var role := _preview_synergy(unit.class_id, "class_id", int(merge.roster_delta))
+	var ownership := "未拥有"
+	if merge.result_star > 1:
+		ownership = "已拥有 %d 张 · 买入即升 %d★！" % [merge.owned_copies, merge.result_star]
+	elif merge.owned_copies > 0:
+		ownership = "已拥有 %d 张 · 再买 %d 张升 2★" % [merge.owned_copies, merge.remaining_to_two]
+	var skill := _catalog.get_skill(char_id)
+	var paragraphs: PackedStringArray = unit.skill_summary.split("，", false, 1)
+	if paragraphs.size() == 2 and skill.get("parameters", {}).has("skill_crit"):
+		paragraphs[1] = paragraphs[1].replace("有概率", "%d%% 概率" % roundi(float(skill.parameters.skill_crit) * 100.0))
+	var break_lines := paragraphs.size() == 2 and paragraphs[0].length() <= 24 and paragraphs[1].length() <= 25
+	return {
+		"name": unit.display_name, "faction": unit.faction_name, "class_label": unit["class_name"], "cost": int(unit.cost),
+		"rarity": DISPLAY_COLORS[int(unit.cost) - 1], "stats": ENGINE.scaled_stats(unit, 1),
+		"skill": unit.skill_name, "summary": ("\n" if break_lines else "，").join(paragraphs), "archetype": ARCHETYPES[skill.get("archetype", unit.skill_archetype)],
+		"ownership": ownership, "merge": merge, "gold": _shop.gold, "affordable": _shop.gold >= int(unit.cost),
+		"faction_preview": faction, "class_preview": role,
+	}
+
+
+func _preview_synergy(id: String, field: String, delta: int) -> Dictionary:
+	var synergy := _catalog.get_synergy(id)
+	var current := 0
+	var members: Array[String] = []
+	for roster in [_shop.board, _shop.bench]:
+		for owned in roster:
+			var row := _catalog.get_unit(owned.char_id)
+			if row[field] == id:
+				current += 1
+				if members.size() < 4:
+					members.append(row.display_name)
+	var after := current + delta
+	var old_tier := 0
+	var active_after := 0
+	var next_tier := 0
+	var bonus := ""
+	for tier in synergy.tiers:
+		var threshold := int(tier.count)
+		if current >= threshold:
+			old_tier = threshold
+		elif next_tier == 0:
+			next_tier = threshold
+		if after >= threshold:
+			active_after = threshold
+			bonus = _synergy_bonus(tier.combat)
+	return {
+		"name": synergy.name, "current": current, "after": after, "next_tier": next_tier, "delta": delta,
+		"activation": active_after if active_after > old_tier else 0, "bonus": bonus,
+		"lost_tier": old_tier if active_after < old_tier else 0, "active_after": active_after, "members": members,
+	}
+
+
+func _synergy_bonus(combat: Dictionary) -> String:
+	for key in combat:
+		if BONUS_LABELS.has(key):
+			var rule: Array = BONUS_LABELS[key]
+			return str(rule[0]) % roundi(float(combat[key]) * float(rule[1]))
+	return ""
 
 
 func _update_prompt() -> void:
-	var text := ""
 	var index := _nearest_offer_slot()
-	if _notice_elapsed > 0.0:
-		text = _notice
-	elif _use_terminal(index):
-		if _load_failed:
-			text = "召唤商店载入失败"
-		elif not is_ready_to_refresh():
-			text = "正在准备召唤，请稍候"
+	var use_terminal := _use_terminal(index)
+	if _inspection_preview_slot >= 0 and is_ready_to_refresh() and not _daily_lineup_pending:
+		index = _inspection_preview_slot
+		if index >= _slots.size() or _slots[index].actor == null or _shop.offers[index].is_empty():
+			index = _first_displayed_offer()
+		use_terminal = false
+	if _inspection_suppressed or use_terminal:
+		index = -1
+	if index != _inspected_slot or _inspection_dirty:
+		_inspected_slot = index
+		if index >= 0:
+			_inspection.present(format_inspection_card(_shop.offers[index].char_id))
 		else:
-			var price := "%dG" % _shop.get_refresh_price()
-			if _shop.free_refreshes > 0:
-				price = "免费 %d 次" % _shop.free_refreshes
-			var xp := "[F] 购买 %d EXP (%dG)" % [_shop.get_exp_purchase_amount(), _shop.get_exp_price()]
-			if _shop.get_exp_to_next() == 0:
-				xp = "人口已满级"
-			text = "[E] 刷新召唤商店 (%s)  |  %s  |  金币 %dG" % [price, xp, _shop.gold]
-	elif index >= 0:
-		var offer := get_slot_offer(index)
-		text = "[E] 购买 %s · %dG · %s/%s" % [offer.display_name, offer.cost, offer.faction_name, offer["class_name"]]
-	_prompt.visible = not text.is_empty()
-	if _prompt_text.text != text:
-		_prompt_text.text = text
+			_inspection.hide()
+
+	var kind: StringName = &""
+	if _notice_elapsed > 0.0:
+		kind = &"notice"
+	elif use_terminal and not _inspection_suppressed:
+		kind = &"terminal" if is_ready_to_refresh() else &"loading"
+	if kind != _prompt_kind or _inspection_dirty:
+		_prompt_kind = kind
+		_prompt.visible = kind != &""
+		match kind:
+			&"notice":
+				_prompt_text.text = _notice
+			&"loading":
+				_prompt_text.text = "召唤商店载入失败" if _load_failed else "正在准备召唤，请稍候"
+			&"terminal":
+				var price := "%dG" % _shop.get_refresh_price()
+				if _shop.free_refreshes > 0:
+					price = "免费 %d 次" % _shop.free_refreshes
+				var xp := "[F] 购买 %d EXP (%dG)" % [_shop.get_exp_purchase_amount(), _shop.get_exp_price()]
+				if _shop.get_exp_to_next() == 0:
+					xp = "人口已满级"
+				_prompt_text.text = "[E] 刷新召唤商店 (%s)  |  %s  |  金币 %dG" % [price, xp, _shop.gold]
+	_inspection_dirty = false
+
+
+func _first_displayed_offer() -> int:
+	for index in _slots.size():
+		if _slots[index].actor != null and not _shop.offers[index].is_empty():
+			return index
+	return -1
 
 
 func _show_notice(text: String) -> void:
 	_notice = text
 	_notice_elapsed = 2.4
+	_inspection_dirty = true
 
 
 func _show_result(result: Dictionary) -> void:
@@ -752,6 +1004,20 @@ func _park_actor(actor: CachedActor) -> void:
 	for mesh in actor.meshes:
 		mesh.transparency = 0.0
 	actor.reserved = false
+	_touch_actor(actor)
+	_trim_parked_actors()
+
+
+func _trim_parked_actors() -> void:
+	var parked := 0
+	for index in range(_cache.size() - 1, -1, -1):
+		var actor := _cache[index]
+		if actor.reserved:
+			continue
+		parked += 1
+		if parked > PARKED_ACTOR_LIMIT:
+			_cache.remove_at(index)
+			actor.node.queue_free()
 
 
 func _clear_slot(slot: Slot) -> void:
@@ -816,13 +1082,15 @@ func _set_actor_transform(slot: Slot, factor: float, lift: float) -> void:
 	slot.actor.node.position = Vector3.UP * (slot.actor.sole_offset * factor + lift)
 
 
-func _update_idle(slot: Slot, delta: float) -> void:
+func _update_idle(slot: Slot, delta: float, camera: Camera3D = null) -> void:
 	if slot.actor == null:
 		return
 	slot.idle_elapsed += delta
 	if slot.idle_elapsed < IDLE_STEP:
 		return
 	slot.idle_elapsed = fmod(slot.idle_elapsed, IDLE_STEP)
+	if not MOTION.pose_in_view(camera, slot.anchor.global_position):
+		return
 	slot.actor.node.sample_time(fmod(_idle_clock + slot.idle_phase, IDLE.length))
 
 

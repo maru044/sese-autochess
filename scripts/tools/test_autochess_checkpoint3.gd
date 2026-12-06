@@ -32,7 +32,7 @@ func _test_day_flow() -> void:
 	var events: Array[Vector3i] = []
 	day.phase_changed.connect(func(old: int, next: int, index: int) -> void: events.append(Vector3i(old, next, index)))
 	_check(day.get_phase() == DAY_PHASE.Phase.MORNING_SHOP, "morning is the initial phase")
-	_check(day.get_phase_label() == "上午·商店购买与热身" and day.get_clock_text() == "10:00", "initial clock and phase text")
+	_check(day.get_phase_label() == "上午·商店购买与敌情侦察" and day.get_clock_text() == "10:00", "initial clock and phase text")
 	_check(day.set_phase(-1) == DAY_PHASE.Phase.MORNING_SHOP and events.is_empty(), "invalid set_phase does not mutate or emit")
 	_check(day.set_phase(DAY_PHASE.Phase.MORNING_SHOP) == DAY_PHASE.Phase.MORNING_SHOP and events.is_empty(), "setting the current phase does not emit")
 
@@ -41,7 +41,7 @@ func _test_day_flow() -> void:
 	_check(shop.refresh_shop().ok and shop.free_refreshes == 0, "fixture consumes the daily free reroll")
 	_check(shop.buy_offer(0).ok and shop.offers[0].is_empty(), "fixture leaves one sold stand for dawn refill")
 	shop.gold = 19
-	var clocks := ["12:00", "13:00", "14:00", "15:00+"]
+	var clocks := ["11:00", "12:00", "13:00", "14:00", "15:00+"]
 	for i in clocks.size():
 		var next := i + 1
 		_check(day.advance_phase(shop) == next and day.get_clock_text() == clocks[i], "manual advance to " + clocks[i])
@@ -53,7 +53,7 @@ func _test_day_flow() -> void:
 	_check(shop.level == 4 and shop.exp == 0, "daily two XP can promote population")
 	_check(shop.free_refreshes == 1 and shop.offers.all(func(offer: Dictionary) -> bool: return not offer.is_empty()), "dawn regenerates all offers and leaves free token unused")
 	_check(_stock_total(shop) == 622, "dawn returns old reservations and conserves 622 copies")
-	_check(events == [Vector3i(0, 1, 1), Vector3i(1, 2, 1), Vector3i(2, 3, 1), Vector3i(3, 4, 1), Vector3i(4, 0, 2)], "phase_changed records exact transitions and day")
+	_check(events == [Vector3i(0, 1, 1), Vector3i(1, 2, 1), Vector3i(2, 3, 1), Vector3i(3, 4, 1), Vector3i(4, 5, 1), Vector3i(5, 0, 2)], "phase_changed records exact transitions and day")
 	day.advance_phase(shop)
 	_check(shop.day == 2 and shop.gold == 25, "following phase does not repeat dawn income")
 	shop.gold = 67
@@ -63,7 +63,7 @@ func _test_day_flow() -> void:
 	var empty_shop := SHOP.new()
 	day.set_phase(DAY_PHASE.Phase.POST_BATTLE_REST)
 	_check(day.advance_phase(empty_shop) == DAY_PHASE.Phase.POST_BATTLE_REST, "failed shop rollover leaves current phase intact")
-	_check(day.advance_phase() == DAY_PHASE.Phase.MORNING_SHOP and events.back() == Vector3i(4, 0, 4), "phase state can advance independently of a shop")
+	_check(day.advance_phase() == DAY_PHASE.Phase.MORNING_SHOP and events.back() == Vector3i(5, 0, 4), "phase state can advance independently of a shop")
 
 
 func _test_home_and_preparation() -> void:
@@ -118,6 +118,7 @@ func _assert_daily(shop: SHOP, day: DAY_PHASE, home: RESIDENTS, view: BOARD_VIEW
 	_check(terminal._stats.text.contains("10:00") and terminal._board_buttons[Vector2i(2, 1)].tooltip_text == "计划投影中", "terminal displays current time and daily plan status")
 	home.step_logic(3.9)
 	_check(home.get_resident_position(ids[0]) == starts[ids[0]], "idle duration is at least four seconds")
+	day.advance_phase(shop)
 	day.advance_phase(shop)
 	home.step_logic(6.6)
 	var moved := false

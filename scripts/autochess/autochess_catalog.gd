@@ -1,6 +1,15 @@
 class_name AutochessCatalog
 extends RefCounted
 
+const MOTIONS_PATH := "res://data/autochess/unit_motions_48.json"
+const MOTION_ROOT := "res://assets/animations/koikatsu_battle/"
+const WEAPON_GROUPS := [
+	"greatsword", "sword", "sword_shield", "polearm", "hammer_scythe", "dual_blades_1", "dual_blades_2",
+	"bow", "rifle", "pistol_1", "pistol_2", "spellbook", "staff", "throwing",
+]
+const PROJECTILE_STYLES := ["none", "arrow", "tracer", "orb"]
+const SKILLS_PATH := "res://data/autochess/skills_48.json"
+const RARITY_COLORS := [Color("#eef4fa"), Color("#1482ff"), Color("#a242ff"), Color("#ff4fb0"), Color("#ffbe2e")]
 const UNITS_PATH := "res://data/autochess/units_48.json"
 const SYNERGIES_PATH := "res://data/autochess/synergies.json"
 const ECONOMY_PATH := "res://data/autochess/economy_rules.json"
@@ -13,6 +22,30 @@ const FACTION_IDS := [
 const SKILL_ARCHETYPES := [
 	"aoe_blast", "line_cleave", "group_heal", "team_shield",
 	"buff_tempo", "burst_execute", "summon_turret", "dot_debuff",
+]
+const SKILL_CHOICES := {
+	"blink": ["adjacent", "behind", "flank", "retreat"], "center": ["self"], "detonate_scope": ["target"],
+	"shape": ["line", "fan", "cross", "global"], "target_order": ["attack", "frontline_and_carry"],
+	"target_order_enemy": ["max_hp"],
+}
+const SKILL_INTEGERS := [
+	"activity_limit", "activity_max", "ally_radius", "basic_hits", "cd_reduction", "charge_per_tick",
+	"charge_required", "delay_ticks", "dot_duration", "duration", "freeze", "hits", "knockback",
+	"length", "max_summons", "move_add", "radius", "range", "range_bonus", "repeat_ticks", "targets", "taunt_radius",
+]
+const SKILL_RATIOS := [
+	"area_low_hp", "armor_pierce", "basic_lifesteal", "crit_chance", "drain", "execute_below", "lifesteal",
+	"recovery_below", "self_hp_cost", "share", "skill_crit",
+]
+const SKILL_NUMBERS := [
+	"activity_gain", "ap_add", "area_low_hp_bonus", "attack_add", "basic_hit", "basic_splash", "charge_per_action",
+	"cleave", "crit_damage_add", "damage_add", "dot", "drain_power", "follow_up", "heal", "hit", "hot",
+	"missing_hp_bonus", "next_basic_heal", "next_hit", "on_hit_dot", "recovery", "reduction_subtract", "retaliate",
+	"self_shield", "shield", "shield_attack", "shielded_bonus", "skill_crit_multiplier", "true_fraction", "vulnerability",
+]
+const SKILL_FLAGS := [
+	"ally_action_charge", "ap", "backline", "cd_reset", "charge_triggers", "cleanse", "crit_per_cast", "decoy",
+	"dense", "detonate", "exclude_self", "kill_assist", "kill_refresh", "random_target",
 ]
 const UNIT_TEXT_FIELDS := [
 	"char_id", "display_name", "faction_id", "faction_name", "class_id", "class_name",
@@ -28,6 +61,9 @@ var _by_faction: Dictionary = {}
 var _by_class: Dictionary = {}
 var _synergies: Dictionary = {}
 var _economy: Dictionary = {}
+var _skills: Dictionary = {}
+var _motions: Dictionary = {}
+var enemy_receives_faction_economy := false
 
 
 func load_data() -> bool:
@@ -38,13 +74,18 @@ func load_data() -> bool:
 	_by_faction.clear()
 	_by_class.clear()
 	_synergies.clear()
+	_skills.clear()
+	_motions.clear()
 	_economy = _read_object(ECONOMY_PATH)
 	var unit_data := _read_object(UNITS_PATH)
 	var synergy_data := _read_object(SYNERGIES_PATH)
 	var manifest := _read_object(MANIFEST_PATH)
+	var skill_data := _read_object(SKILLS_PATH)
+	var motion_data := _read_object(MOTIONS_PATH)
+	var motion_manifest := _read_object(MOTION_ROOT + "manifest.json")
 	if last_error != "":
 		return false
-	for data in [_economy, unit_data, synergy_data, manifest]:
+	for data in [_economy, unit_data, synergy_data, manifest, skill_data, motion_data, motion_manifest]:
 		if data.get("schema") != 1:
 			return _invalid("Unsupported catalog schema")
 	if not _index_synergies(synergy_data.get("classes"), CLASS_IDS, [3, 6], false):
@@ -53,13 +94,126 @@ func load_data() -> bool:
 		return false
 	if not _index_units(unit_data.get("units"), manifest.get("characters")):
 		return false
+	if not _index_skills(skill_data.get("skills")) or not _index_motions(motion_data.get("motions"), motion_manifest.get("clips")):
+		return false
+	enemy_receives_faction_economy = bool(synergy_data.get("enemy_receives_faction_economy", false))
 	loaded = _validate_economy()
 	return loaded
+
+
+func _index_motions(rows: Variant, manifest: Variant) -> bool:
+	if not rows is Dictionary or rows.size() != _units.size() or not manifest is Array:
+		return _invalid("Motion profiles must cover the entire roster")
+	var clips := {}
+	for entry in manifest:
+		if not entry is Dictionary:
+			continue
+		var id := str(entry.get("id", ""))
+		var group := id.left(-3)
+		var path := str(entry.get("tres_path", ""))
+		if group in WEAPON_GROUPS and path.begins_with(MOTION_ROOT + "kk_battle_" + group + "_") and path.ends_with(".tres") and FileAccess.file_exists(path):
+			clips[path] = [group, entry.get("clip_name", "")]
+	var groups := {}
+	for id in _units:
+		var row: Variant = rows.get(id)
+		if not _valid_motion_profile(row, clips):
+			return _invalid("Missing or invalid motion profile: " + str(id))
+		groups[row.weapon_group] = true
+	if groups.size() != WEAPON_GROUPS.size():
+		return _invalid("Motion profiles must cover all weapon variants")
+	_motions = rows
+	return true
+
+
+func _valid_motion_profile(row: Variant, clips: Dictionary) -> bool:
+	if not row is Dictionary or row.get("weapon_group") not in WEAPON_GROUPS or row.get("projectile_style") not in PROJECTILE_STYLES:
+		return false
+	var group: String = row.weapon_group
+	var basics: Variant = row.get("basic_clips")
+	var tint: Variant = row.get("vfx_tint")
+	if not basics is Array or basics.size() != 2 or not tint is String or tint.length() != 7 or not tint.begins_with("#") or not Color.html_is_valid(tint):
+		return false
+	var skill: Array = clips.get(row.get("skill_clip"), [])
+	return clips.get(basics[0]) == [group, "attack_00"] and clips.get(basics[1]) == [group, "attack_01"] \
+		and skill.size() == 2 and skill[0] == group and skill[1] in ["attack_02", "attack_03"] \
+		and clips.get(row.get("guard_clip")) == [group, "defense_00"] and clips.get(row.get("down_clip")) == [group, "down_00"]
+
+
+static func is_valid_motion_clip(clip: Animation) -> bool:
+	return clip != null and clip.length > 0.0 and clip.get_track_count() > 0 and clip.get_meta("shared_humanoid_schema", 0) == 1
+
+
+func _index_skills(skills: Variant) -> bool:
+	if not skills is Dictionary or skills.size() != _units.size():
+		return _invalid("Custom skills must cover the entire roster")
+	for id in _units:
+		if not _valid_skill(skills.get(id), _units[id].skill_archetype):
+			return _invalid("Missing or invalid custom skill: " + str(id))
+	_skills = skills
+	return true
+
+
+func _valid_skill(skill: Variant, archetype: String) -> bool:
+	if not skill is Dictionary or skill.get("archetype") != archetype or archetype not in SKILL_ARCHETYPES:
+		return false
+	var description: Variant = skill.get("description")
+	var params: Variant = skill.get("parameters")
+	if not description is String or description.strip_edges().is_empty() or not params is Dictionary or params.is_empty():
+		return false
+	for key in params:
+		if not _valid_skill_parameter(key, params[key]):
+			return false
+	if params.has("delay_ticks") and not params.has("radius"):
+		return false
+	if params.has("on_hit_dot") and not params.has("dot_duration"):
+		return false
+	if params.has("charge_triggers") and not params.has("charge_required"):
+		return false
+	if params.has("basic_hits") and not params.has("basic_hit"):
+		return false
+	if params.has("area_low_hp") != params.has("area_low_hp_bonus"):
+		return false
+	match archetype:
+		"aoe_blast": return params.has_all(["radius", "hit"])
+		"line_cleave": return params.has("hit") and (params.has("shape") or params.has("delay_ticks"))
+		"group_heal": return params.has("heal")
+		"team_shield": return params.has("shield")
+		"buff_tempo": return ["attack_add", "damage_add", "ap_add", "next_hit", "cd_reset", "cd_reduction"].any(func(key: String) -> bool: return params.has(key))
+		"burst_execute": return params.has("hit") or params.has("basic_hits") or params.has("self_shield")
+		"summon_turret": return params.has_all(["duration", "range", "hit"])
+		"dot_debuff": return ["dot", "reduction_subtract", "detonate", "ally_radius", "decoy"].any(func(key: String) -> bool: return params.has(key))
+	return false
+
+
+func _valid_skill_parameter(key: String, value: Variant) -> bool:
+	if SKILL_CHOICES.has(key):
+		return value in SKILL_CHOICES[key]
+	if key in SKILL_FLAGS:
+		return value is bool
+	if key == "ally_classes":
+		return value is Array and not value.is_empty() and value.all(func(id: Variant) -> bool: return id in CLASS_IDS)
+	if not (value is int or value is float) or not is_finite(float(value)):
+		return false
+	if key in SKILL_INTEGERS:
+		return value >= 1 and value <= 99 and float(value) == floorf(float(value))
+	if key in SKILL_RATIOS:
+		return value > 0.0 and value <= 1.0
+	return key in SKILL_NUMBERS and value > 0.0
 
 
 func get_unit(char_id: String) -> Dictionary:
 	var unit: Dictionary = _units.get(char_id, {})
 	return unit.duplicate(true)
+
+
+func get_skill(char_id: String) -> Dictionary:
+	var skill: Dictionary = _skills.get(char_id, {})
+	return skill.duplicate(true)
+
+
+func get_unit_motion(char_id: String) -> Dictionary:
+	var motion: Dictionary = _motions.get(char_id, {})
+	return motion.duplicate(true)
 
 
 func get_units() -> Array[Dictionary]:

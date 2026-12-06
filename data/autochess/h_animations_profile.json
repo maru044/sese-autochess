@@ -1,0 +1,2642 @@
+{
+  "schema": 1,
+  "source_catalog": "res://assets/animations/paired_motion_review/catalog.json",
+  "source_audit": "res://data/autochess/h_animation_height_audit.json",
+  "display_name_source": "entries.display_label with entries.label fallback",
+  "coordinates": "Godot +Y up. reference_facing_xz is the authored usable-side direction, independent of character gaze. A positive anchor_inset_m moves the rigid cast toward the anchor usable side. Mattress transfers use a separate footprint center and long axis.",
+  "animations": [
+    {
+      "id": "kk_ekiben_all",
+      "pack_id": "kk_ekiben",
+      "display_name": "駅弁 · Koikatsu",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_standing",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "一侧角色承担组内支撑，地面校准保留抬高槽位的原始相对位置。",
+      "default_master_slot": 0,
+      "source_master_slot": 0,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "攻方 / 主角",
+        "受方 / 侍奉"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_0a3f6ba5f5de_all",
+      "pack_id": "mmd_0a3f6ba5f5de",
+      "display_name": "【前戏互动】床沿仰卧胸部侍奉 (Armchair Paizuri - By Ademar440)",
+      "category": "foreplay",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "bed_baked_elevated",
+      "allowed_anchor_types": [
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.37556,
+      "height_tolerance_m": 0.14,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        -0.05941
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "动作保留烘焙床高，按槽位 B 的骨盆与躯干承托代理对齐床面。保留其他槽位垂直关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_16a2ecfb7781_all",
+      "pack_id": "mmd_16a2ecfb7781",
+      "display_name": "【口交侍奉】双人平躺口交侍奉 (BJ in Bed)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.1952,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.01778,
+        -0.40446
+      ],
+      "bed_facing_xz": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "mmd_67d58e9d607e_all",
+      "pack_id": "mmd_67d58e9d607e",
+      "display_name": "【前戏互动】女王踩踏足交 (Dominating FJ)",
+      "category": "foreplay",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.30664,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.00055,
+        -0.31488
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "mmd_6e891982bb51_all",
+      "pack_id": "mmd_6e891982bb51",
+      "display_name": "【单人自慰】单人沉醉自慰循环 (Loop 02)",
+      "category": "solo",
+      "actor_count": 1,
+      "roles": [
+        "A"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": -0.384,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "单槽位整体抬高实测为 0.38377 m。校准下降 0.384 m，允许落地或转接到床面。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "单人展示",
+      "slot_role_label": [
+        "单人展示"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.00052,
+        0.04614
+      ],
+      "bed_facing_xz": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "mmd_71dec5bd8390_all",
+      "pack_id": "mmd_71dec5bd8390",
+      "display_name": "【百合互慰】双女床沿闲坐温存 (Loop 03)",
+      "category": "yuri",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "bed_baked_elevated",
+      "allowed_anchor_types": [
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.53233,
+      "height_tolerance_m": 0.14,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        -0.53675
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "动作保留烘焙床高，按槽位 A 的骨盆与躯干承托代理对齐床面。保留其他槽位垂直关系。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "目录为纯百合，角色均可独立指派",
+      "slot_role_label": [
+        "百合自选 A",
+        "百合自选 B"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_aec34d147925_all",
+      "pack_id": "mmd_aec34d147925",
+      "display_name": "【百合互慰】双女床沿深层爱抚 (Loop 05)",
+      "category": "yuri",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_high",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.55169,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        -0.00231,
+        -0.40486
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 A 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "目录为纯百合，角色均可独立指派",
+      "slot_role_label": [
+        "百合自选 A",
+        "百合自选 B"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_9957977a1355_all",
+      "pack_id": "mmd_9957977a1355",
+      "display_name": "【百合互慰】双女百合磨豆腐 (Loop 08)",
+      "category": "yuri",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.17761,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "目录为纯百合，角色均可独立指派",
+      "slot_role_label": [
+        "百合自选 A",
+        "百合自选 B"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.05373,
+        0.0301
+      ],
+      "bed_facing_xz": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "mmd_fcc0340f8227_all",
+      "pack_id": "mmd_fcc0340f8227",
+      "display_name": "【口交侍奉】站姿受纳跪地侍奉 (Loop 13 - KBJ)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_kneeling",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.11465,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "用膝部和鞋底的低位包络校准地面。保留槽位间垂直关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_8c5c490fb87c_all",
+      "pack_id": "mmd_8c5c490fb87c",
+      "display_name": "【日常温存】背后贴身亲密爱抚 (Loop 17 - Chikan 01)",
+      "category": "intimate_daily",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_standing",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "目录为开放地面，手部候选几何可能来自组内接触。按站姿地面处理。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录 B 为环抱方，A 为被拥方",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_beee0d2eb57b_all",
+      "pack_id": "mmd_beee0d2eb57b",
+      "display_name": "【日常温存】坐姿膝上怀抱把玩 (Loop 20 - Chikan 03)",
+      "category": "intimate_daily",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_high",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.49838,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        0.04572
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_7869c66910b9_all",
+      "pack_id": "mmd_7869c66910b9",
+      "display_name": "【口交侍奉】双女天使合璧侍奉 (Loop 27 - Twin Angels-V2)",
+      "category": "oral",
+      "actor_count": 3,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.29013,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 2,
+      "source_master_slot": 2,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.06577,
+        -0.3181
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "anchor_placement": {
+        "l1_courtyard_edge": {
+          "anchor_inset_m": 0.22
+        }
+      }
+    },
+    {
+      "id": "mmd_781d8c87fd79_all",
+      "pack_id": "mmd_781d8c87fd79",
+      "display_name": "【口交侍奉】沙发端坐受纳口交 (Welcome - BJV2 2021 Uptade)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.41221,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        0.04616
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_87e004f6db53_all",
+      "pack_id": "mmd_87e004f6db53",
+      "display_name": "【本番性爱】日式温泉仰卧正常位 (Bath House Service V2)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        -0.01155,
+        0.30249
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "mmd_43916ffe3d35_all",
+      "pack_id": "mmd_43916ffe3d35",
+      "display_name": "【本番性爱】双人夜色卧姿骑乘 (Just Tonight - By Ademar440)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "bed_baked_elevated",
+      "allowed_anchor_types": [
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.4609,
+      "height_tolerance_m": 0.14,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        -0.13055
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "动作保留烘焙床高，按槽位 B 的骨盆与躯干承托代理对齐床面。保留其他槽位垂直关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_2864892bd378_all",
+      "pack_id": "mmd_2864892bd378",
+      "display_name": "【本番性爱】情趣后背跪趴位 (LHDS V3 - By Ademar440)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.0,
+        -0.07661
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "mmd_160b1e7a411c_all",
+      "pack_id": "mmd_160b1e7a411c",
+      "display_name": "【本番性爱】浪漫情侣背面坐位 (Lap Sitting)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.32138,
+      "height_tolerance_m": 0.09,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        0.04771
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_1256ad646811_all",
+      "pack_id": "mmd_1256ad646811",
+      "display_name": "【本番性爱】双人侧卧相拥汤匙位 (Loop 07 - Spooning)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.16489,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        -0.35829,
+        -0.01182
+      ],
+      "bed_facing_xz": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "mmd_c63e75bc7057_all",
+      "pack_id": "mmd_c63e75bc7057",
+      "display_name": "【本番性爱】逆火车便当悬空抱操 (Loop 33 - Suspended Congress)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_standing",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "一侧角色承担组内支撑，地面校准保留抬高槽位的原始相对位置。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "mmd_fca4bab1635f_all",
+      "pack_id": "mmd_fca4bab1635f",
+      "display_name": "【本番性爱】经典俯身扶桌后背位 (TSFB V2)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "table_desk",
+      "allowed_anchor_types": [
+        "table_surface",
+        "desk_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.838,
+      "height_tolerance_m": 0.14,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        1e-05,
+        -0.07383
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "手掌的全程平面证据不足，采用来源条目指定的桌面基准 0.838 m 和双掌中位位置。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": -0.025,
+      "placement_reference": "A 双掌中点；同组脚掌中位 Z 大于双掌 Z，局部 +Z 通向过道。"
+    },
+    {
+      "id": "mmd_86e40adc8f14_all",
+      "pack_id": "mmd_86e40adc8f14",
+      "display_name": "【日常温存】站姿相拥股间素股 (Thigh service)",
+      "category": "intimate_daily",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "pool_shallow_water",
+      "allowed_anchor_types": [
+        "floor_open",
+        "pool_shallow_water"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "全程站姿开放浅水锚点。取实测落脚面高度，保留水面作独立标高。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义与源轨道角色身份",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_sakiname_all",
+      "pack_id": "kk_sakiname",
+      "display_name": "【前戏侍奉】轻柔舔弄前戏 (先舐め＋竿舐め · KK)",
+      "category": "foreplay",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.21402,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.01069,
+        -0.19049
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_ryoutekoki_all",
+      "pack_id": "kk_ryoutekoki",
+      "display_name": "【前戏侍奉】面对面双手手交 (両手コキ · KK)",
+      "category": "foreplay",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.21399,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.00822,
+        -0.13375
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_nohand_fera_all",
+      "pack_id": "kk_nohand_fera",
+      "display_name": "【口交侍奉】站姿无手纯口交 (立ちノーハンドフェラ · KK)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_kneeling",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "用膝部和鞋底的低位包络校准地面。保留槽位间垂直关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_isu_matagari_fera_all",
+      "pack_id": "kk_isu_matagari_fera",
+      "display_name": "【口交侍奉】跨坐椅子俯身口交 (椅子またがりフェラ · KK)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.40012,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        -0.00116,
+        0.28595
+      ],
+      "reference_facing_xz": [
+        0.0,
+        -1.0
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "B 靠背与脚掌投影位于骨盆的相反侧，座椅前方为局部 -Z。"
+    },
+    {
+      "id": "kk_tachi_paizuri_kuwae_all",
+      "pack_id": "kk_tachi_paizuri_kuwae",
+      "display_name": "【口交侍奉】站姿夹胸兼含吮 (立ちパイズリ+咥え · KK)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_kneeling",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "用膝部和鞋底的低位包络校准地面。保留槽位间垂直关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_oshitsuke_paizuri_all",
+      "pack_id": "kk_oshitsuke_paizuri",
+      "display_name": "【前戏侍奉】贴身压迫乳交 (押し付けパイズリ · KK)",
+      "category": "foreplay",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.24009,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.01847,
+        -0.30362
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_mitchaku_tekoki_all",
+      "pack_id": "kk_mitchaku_tekoki",
+      "display_name": "【前戏侍奉】站姿贴身耳语手交 (密着手コキ · KK)",
+      "category": "foreplay",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_standing",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "目录为开放地面，手部候选几何可能来自组内接触。按站姿地面处理。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_tanetsuke_press_all",
+      "pack_id": "kk_tanetsuke_press",
+      "display_name": "【本番性爱】深压折腿正常位 (種付けプレス · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.00197,
+        0.2161
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_manguri_seijoui_all",
+      "pack_id": "kk_manguri_seijoui",
+      "display_name": "【本番性爱】M字折叠压腿正常位 (マングリ正常位 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        -0.00043,
+        0.30745
+      ],
+      "bed_facing_xz": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "kk_udehippari_kouhai_all",
+      "pack_id": "kk_udehippari_kouhai",
+      "display_name": "【本番性爱】拉臂掌控后背位 (腕引っ張り後背位 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_kneeling",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "用膝部和鞋底的低位包络校准地面。保留槽位间垂直关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_neback_all",
+      "pack_id": "kk_neback",
+      "display_name": "【本番性爱】贴床俯卧后背位 (寝バック · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.02146,
+        0.52894
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_isu_taimen_all",
+      "pack_id": "kk_isu_taimen",
+      "display_name": "【本番性爱】椅子面对面抱坐位 (椅子対面 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.41156,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        0.08207
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_isu_back_all",
+      "pack_id": "kk_isu_back",
+      "display_name": "【本番性爱】扶椅背站姿后背位 (椅子バック · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_high",
+      "allowed_anchor_types": [
+        "sofa_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.58831,
+      "height_tolerance_m": 0.135,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00853,
+        0.25599
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "以槽位 A 的手掌支撑高度匹配较高的沙发，保留整组原高度关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_sofa_kijoui_all",
+      "pack_id": "kk_sofa_kijoui",
+      "display_name": "【本番性爱】沙发／长榻骑乘位 (ソファ騎乗位 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_high",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.57927,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        0.23293
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 A 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_tsukue_nei_all",
+      "pack_id": "kk_tsukue_nei",
+      "display_name": "【本番性爱】桌面仰卧站插位 (机寝位 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "table_desk",
+      "allowed_anchor_types": [
+        "table_surface",
+        "desk_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.70022,
+      "height_tolerance_m": 0.14,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00498,
+        0.0754
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "取槽位 A 的骨盆承托高度和双掌中位平面位置。朝桌边走道对齐。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": -0.025,
+      "placement_reference": "A 双掌中点；同组脚掌中位 Z 大于双掌 Z，局部 +Z 通向过道。"
+    },
+    {
+      "id": "kk_kabe_taimen_ashiage_all",
+      "pack_id": "kk_kabe_taimen_ashiage",
+      "display_name": "【本番性爱】壁咚抬单腿面对面位 (壁対面片足上げ · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "wall_vertical",
+      "allowed_anchor_types": [
+        "wall_vertical"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 1.12508,
+      "height_tolerance_m": 0.1,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "vertical_plane",
+      "reference_contact_xz": [
+        -1e-05,
+        0.12762
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "使用槽位 A 的手部接触高度和位置。竖直面按有效高度区间贴合，站立基准保留在地面。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.035,
+      "placement_reference": "A 胸背的靠墙一面，站立侧朝局部 +Z。缩进保留脚掌与玻璃的间距。"
+    },
+    {
+      "id": "kk_kabe_back_ashiage_all",
+      "pack_id": "kk_kabe_back_ashiage",
+      "display_name": "【本番性爱】扶墙抬单腿后背位 (片足上げ壁バック · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "wall_vertical",
+      "allowed_anchor_types": [
+        "wall_vertical"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.86557,
+      "height_tolerance_m": 0.1,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "vertical_plane",
+      "reference_contact_xz": [
+        0.00296,
+        0.30617
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "使用槽位 B 的手部接触高度和位置。竖直面按有效高度区间贴合，站立基准保留在地面。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.04,
+      "placement_reference": "A 双掌为靠墙支撑，B 双掌在组内，站立侧朝局部 +Z。"
+    },
+    {
+      "id": "kk_isu_kunni_all",
+      "pack_id": "kk_isu_kunni",
+      "display_name": "【百合协同】双女椅子百合舔阴 (椅子クンニ · KK)",
+      "category": "yuri",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.42008,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.01634,
+        0.20583
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "目录为纯百合，角色均可独立指派",
+      "slot_role_label": [
+        "百合自选 A",
+        "百合自选 B"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_tagai_ijiri_all",
+      "pack_id": "kk_tagai_ijiri",
+      "display_name": "【百合协同】站姿双女相互爱抚 (互い弄り · KK)",
+      "category": "yuri",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_standing",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "目录为开放地面，手部候选几何可能来自组内接触。按站姿地面处理。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "目录为纯百合，角色均可独立指派",
+      "slot_role_label": [
+        "百合自选 A",
+        "百合自选 B"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_kijoui_kunni_all",
+      "pack_id": "kk_kijoui_kunni",
+      "display_name": "【多人协同】3P 骑乘兼坐脸舔弄 (騎乗位クンニ · KK)",
+      "category": "threesome",
+      "actor_count": 3,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.2123,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": -1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "源目录 B 为竿役。按指定百合自选策略，默认不锁定 Master",
+      "slot_role_label": [
+        "百合自选 A",
+        "百合自选 B",
+        "百合自选 C"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        -1e-05,
+        0.10149
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_isu_onani_all",
+      "pack_id": "kk_isu_onani",
+      "display_name": "【单人展示】椅子坐姿自慰展示 (椅子オナニー · KK)",
+      "category": "solo",
+      "actor_count": 1,
+      "roles": [
+        "A"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.38657,
+      "height_tolerance_m": 0.13,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00101,
+        0.196
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "实测坐面代理 0.38999 m，和观战沙发相差 3.42 mm。配置吸附到实测坐垫，贴合差为 0。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "单人展示",
+      "slot_role_label": [
+        "单人展示"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_tachi_onani_all",
+      "pack_id": "kk_tachi_onani",
+      "display_name": "【单人展示】站立自慰展示 (立ちオナニー · KK)",
+      "category": "solo",
+      "actor_count": 1,
+      "roles": [
+        "A"
+      ],
+      "contact_type": "pool_shallow_water",
+      "allowed_anchor_types": [
+        "floor_open",
+        "pool_shallow_water"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "全程站姿开放浅水锚点。取实测落脚面高度，保留水面作独立标高。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "单人展示",
+      "slot_role_label": [
+        "单人展示"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_shower_onani_all",
+      "pack_id": "kk_shower_onani",
+      "display_name": "【单人展示】淋浴自慰展示 (シャワーオナニー · KK)",
+      "category": "solo",
+      "actor_count": 1,
+      "roles": [
+        "A"
+      ],
+      "contact_type": "wall_vertical",
+      "allowed_anchor_types": [
+        "wall_vertical"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.95778,
+      "height_tolerance_m": 0.1,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "vertical_plane",
+      "reference_contact_xz": [
+        0.01908,
+        -0.00443
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "使用槽位 A 的手部接触高度和位置。竖直面按有效高度区间贴合，站立基准保留在地面。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "单人展示",
+      "slot_role_label": [
+        "单人展示"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.1,
+      "placement_reference": "A 胸背的靠墙一面，站立侧朝局部 +Z。缩进保留脚掌与玻璃的间距。"
+    },
+    {
+      "id": "kk_kado_onani_all",
+      "pack_id": "kk_kado_onani",
+      "display_name": "【单人展示】桌角摩擦自慰 (角オナニー · KK)",
+      "category": "solo",
+      "actor_count": 1,
+      "roles": [
+        "A"
+      ],
+      "contact_type": "seat_high",
+      "allowed_anchor_types": [
+        "sofa_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.62494,
+      "height_tolerance_m": 0.135,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        -0.015,
+        0.20886
+      ],
+      "reference_facing_xz": [
+        0.0,
+        -1.0
+      ],
+      "notes": "以槽位 A 的手掌支撑高度匹配较高的沙发，保留整组原高度关系。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "单人展示",
+      "slot_role_label": [
+        "单人展示"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "A 双掌靠向家具，脚掌和骨盆位于局部 -Z 的过道侧。"
+    },
+    {
+      "id": "kk_pool_paizuri_all",
+      "pack_id": "kk_pool_paizuri",
+      "display_name": "【前戏侍奉】泳池水中乳交 (プールパイズリ · KK)",
+      "category": "foreplay",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "pool_deep_edge",
+      "allowed_anchor_types": [
+        "pool_deep_edge"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.98209,
+      "height_tolerance_m": 0.18,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        -0.00586
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "槽位 B 双掌对齐池沿。使用 B1 深落差场地，接入时复核池底脚部净空。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": -0.015,
+      "placement_reference": "B 的臀部为池沿承托点，A 双脚从局部 +Z 落向池内。"
+    },
+    {
+      "id": "kk_pool_back_all",
+      "pack_id": "kk_pool_back",
+      "display_name": "【本番性爱】泳池扶边后背位 (プールバック · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "pool_deep_edge",
+      "allowed_anchor_types": [
+        "pool_deep_edge"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.70176,
+      "height_tolerance_m": 0.18,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        -0.00971,
+        0.32719
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "槽位 A 骨盆和躯干对齐石质池沿。槽位 B 保留原高度，接入时复核池底脚部净空。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "A 双掌对准池沿水平位置，B 在局部 +Z 的下沉池底侧。"
+    },
+    {
+      "id": "kk_fence_back_all",
+      "pack_id": "kk_fence_back",
+      "display_name": "【本番性爱】海景扶栏杆后背位 (フェンス後背位 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "railing_fence",
+      "allowed_anchor_types": [
+        "railing_fence"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 1.08821,
+      "height_tolerance_m": 0.13,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00505,
+        0.27844
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "取朝栏一侧双掌中位，栏外法向翻到可站立一侧。保留栏杆碰撞。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.32,
+      "placement_reference": "A 双掌贴近扶手，A/B 的脚掌移入甲板以避开玻璃底座。保持原地面标高并按真实扶手求解双臂接触。",
+      "hand_contact_slot": 0,
+      "hand_contact_depth_m": 0.047,
+      "keep_ground_height": true
+    },
+    {
+      "id": "kk_fence_ekiben_all",
+      "pack_id": "kk_fence_ekiben",
+      "display_name": "【本番性爱】扶栏杆凌空抱起位 (フェンス掴まり駅弁 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "railing_fence",
+      "allowed_anchor_types": [
+        "railing_fence"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 1.25382,
+      "height_tolerance_m": 0.13,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        -1e-05,
+        0.19312
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "取朝栏一侧双掌中位，栏外法向翻到可站立一侧。保留栏杆碰撞。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.055,
+      "placement_reference": "A 背部靠栏，A 双掌位于组内另一人一侧。"
+    },
+    {
+      "id": "kk_guawase_all",
+      "pack_id": "kk_guawase",
+      "display_name": "【百合互动】双人磨豆腐纯百合 (具合わせ · KK)",
+      "category": "yuri",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.24329,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": -1,
+      "source_master_slot": -1,
+      "master_slot_evidence": "目录为纯百合，角色均可独立指派",
+      "slot_role_label": [
+        "百合自选 A",
+        "百合自选 B"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.00117,
+        0.15706
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_w_fera_all",
+      "pack_id": "kk_w_fera",
+      "display_name": "【多人协同】3P 双人 W 口交 (Wフェラ · KK)",
+      "category": "threesome",
+      "actor_count": 3,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.22432,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角",
+        "受方 / 侍奉"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.01339,
+        -0.34261
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_munemomare_tekoki_all",
+      "pack_id": "kk_munemomare_tekoki",
+      "display_name": "【多人协同】3P 揉胸加手交日常侍奉 (胸揉まれ手コキ · KK)",
+      "category": "threesome",
+      "actor_count": 3,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "contact_type": "floor_standing",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.17638,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "三槽位中有低位参与者，按整组最低点补偿。仅匹配三人开阔地面。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角",
+        "受方 / 侍奉"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_fera_and_tekoki_all",
+      "pack_id": "kk_fera_and_tekoki",
+      "display_name": "【多人协同】3P 口交加手交协同侍奉 (フェラ＆手コキ · KK)",
+      "category": "threesome",
+      "actor_count": 3,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "contact_type": "floor_kneeling",
+      "allowed_anchor_types": [
+        "floor_open"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": false,
+      "support_mode": "floor_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "用膝部和鞋底的低位包络校准地面。保留槽位间垂直关系。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角",
+        "受方 / 侍奉"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_back_and_fera_all",
+      "pack_id": "kk_back_and_fera",
+      "display_name": "【多人协同】3P 后背位加口交串烧 (バック＆フェラ · KK)",
+      "category": "threesome",
+      "actor_count": 3,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角",
+        "受方 / 侍奉"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        -0.00352,
+        0.40991
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_kouhai_teman_all",
+      "pack_id": "kk_kouhai_teman",
+      "display_name": "【多人协同】3P 后背位加辅助挑逗 (後背位手マン · KK)",
+      "category": "threesome",
+      "actor_count": 3,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角",
+        "受方 / 侍奉"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.13466,
+        0.34995
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_bench_fera_all",
+      "pack_id": "kk_bench_fera",
+      "display_name": "【口交侍奉】长椅／沙发侧身口交 (ベンチフェラ · KK)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.40553,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        -0.0016,
+        0.21481
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。"
+    },
+    {
+      "id": "kk_isu_nohand_sakiname_all",
+      "pack_id": "kk_isu_nohand_sakiname",
+      "display_name": "【口交侍奉】坐姿无手轻舔前端 (椅子ノーハンド先舐め · KK)",
+      "category": "oral",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "seat_low",
+      "allowed_anchor_types": [
+        "sofa_seat",
+        "chair_seat",
+        "stool_seat"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.40949,
+      "height_tolerance_m": 0.105,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.00097,
+        0.18568
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "使用槽位 B 的骨盆下缘坐面代理，按家具渲染坐面贴合。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "anchor_placement": {
+        "l2_terrace_sofa": {
+          "anchor_inset_m": -0.12
+        }
+      }
+    },
+    {
+      "id": "kk_kaikyaku_seijoui_all",
+      "pack_id": "kk_kaikyaku_seijoui",
+      "display_name": "【本番性爱】开脚正常位 (開脚正常位 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.08871,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        0.00532,
+        0.25868
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_sokui_all",
+      "pack_id": "kk_sokui",
+      "display_name": "【本番性爱】慵懒侧卧位 (側位 · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "floor_lying",
+      "allowed_anchor_types": [
+        "floor_open",
+        "bed_surface"
+      ],
+      "root_y_offset": 0.09569,
+      "reference_surface_y": 0.0,
+      "height_tolerance_m": 0.08,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "transferable_plane",
+      "reference_contact_xz": [
+        0,
+        0
+      ],
+      "reference_facing_xz": [
+        0,
+        1
+      ],
+      "notes": "基准面可使用地板或床铺。按最低人体代理校正整组，床铺再叠加实际渲染面高程。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": 0.0,
+      "placement_reference": "审计骨骼承托点。局部安全侧朝向与锚点的可站立侧对齐。",
+      "bed_contact_xz": [
+        -0.00011,
+        0.4848
+      ],
+      "bed_facing_xz": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "kk_tsukue_back_all",
+      "pack_id": "kk_tsukue_back",
+      "display_name": "【本番性爱】扶桌后背位 (机バック · KK)",
+      "category": "intercourse",
+      "actor_count": 2,
+      "roles": [
+        "A",
+        "B"
+      ],
+      "contact_type": "table_desk",
+      "allowed_anchor_types": [
+        "table_surface",
+        "desk_surface"
+      ],
+      "root_y_offset": 0.0,
+      "reference_surface_y": 0.77495,
+      "height_tolerance_m": 0.14,
+      "actor_group_policy": "rigid_group",
+      "disable_furniture_collision": true,
+      "support_mode": "fixed_height",
+      "reference_contact_xz": [
+        0.0064,
+        0.36133
+      ],
+      "reference_facing_xz": [
+        0.0,
+        1.0
+      ],
+      "notes": "取槽位 A 的骨盆承托高度和双掌中位平面位置。朝桌边走道对齐。",
+      "default_master_slot": 1,
+      "source_master_slot": 1,
+      "master_slot_evidence": "目录角色定义含竿役",
+      "slot_role_label": [
+        "受方 / 侍奉",
+        "攻方 / 主角"
+      ],
+      "yaw_offset_deg": 0.0,
+      "anchor_inset_m": -0.025,
+      "placement_reference": "A 双掌中点；同组脚掌中位 Z 大于双掌 Z，局部 +Z 通向过道。",
+      "hand_contact_slot": 0,
+      "hand_contact_depth_m": -0.07
+    }
+  ]
+}

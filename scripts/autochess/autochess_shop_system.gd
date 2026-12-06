@@ -94,18 +94,23 @@ func advance_to_next_day() -> Dictionary:
 	var interest_gold := mini(int(interest.cap), brackets * int(interest.gold_per_step))
 	var outcome := get_battle_outcome(day)
 	var streak_gold := int(outcome.get("streak_gold", 0))
-	var income := int(_rules.base_daily_gold) + interest_gold + streak_gold
+	var base_gold := int(_rules.base_daily_gold)
+	var income := base_gold + interest_gold + streak_gold
 	gold += income
 	_add_exp(int(_rules.daily_exp))
 	day += 1
-	free_refreshes = int(_rules.daily_free_refreshes)
+	free_refreshes = int(_rules.daily_free_refreshes) + int(outcome.get("faction_free_refreshes", 0))
 	if _rules.daily_auto_refresh:
 		_return_offers_to_pool()
 		_draw_offers()
-	return _finish(&"advance_to_next_day", true, &"", {"day": day, "income": income, "interest": interest_gold, "streak_gold": streak_gold})
+	return _finish(&"advance_to_next_day", true, &"", {
+		"day": day, "income": income, "base_gold": base_gold, "interest": interest_gold,
+		"streak_gold": streak_gold, "win_streak": int(outcome.get("win_streak", 0)),
+		"loss_streak": int(outcome.get("loss_streak", 0)),
+	})
 
 
-func record_battle_outcome(day_index: int, won: bool, enemies_defeated: int, bounty_gold: int) -> Dictionary:
+func record_battle_outcome(day_index: int, won: bool, enemies_defeated: int, bounty_gold: int, faction_rewards: Dictionary = {}) -> Dictionary:
 	var operation := &"record_battle_outcome"
 	if _battle_outcomes.has(day_index):
 		var previous := get_battle_outcome(day_index)
@@ -118,6 +123,11 @@ func record_battle_outcome(day_index: int, won: bool, enemies_defeated: int, bou
 	var expected := mini(int(rules.cap), (enemies_defeated / int(rules.enemy_knockouts_per_reward)) * int(rules.gold_per_reward))
 	if enemies_defeated < 0 or enemies_defeated > 9 or expected != bounty_gold:
 		return _finish(operation, false, &"invalid_bounty")
+	var faction_gold := int(faction_rewards.get("gold", 0))
+	var faction_refreshes := int(faction_rewards.get("free_refreshes", 0))
+	var faction_details: Variant = faction_rewards.get("details", [])
+	if faction_gold < 0 or faction_refreshes < 0 or not faction_details is Array:
+		return _finish(operation, false, &"invalid_faction_reward")
 	var consecutive := _battle_outcomes.has(day_index - 1)
 	win_streak = (win_streak if consecutive else 0) + 1 if won else 0
 	loss_streak = (loss_streak if consecutive else 0) + 1 if not won else 0
@@ -126,11 +136,12 @@ func record_battle_outcome(day_index: int, won: bool, enemies_defeated: int, bou
 	for tier in _rules.streak_gold:
 		if streak >= int(tier.minimum_days):
 			streak_gold = int(tier.gold)
-	gold += bounty_gold
+	gold += bounty_gold + faction_gold
 	var outcome := {
 		"day": day_index, "won": won, "enemies_defeated": enemies_defeated,
 		"bounty_gold": bounty_gold, "win_streak": win_streak, "loss_streak": loss_streak,
-		"streak_gold": streak_gold, "applied": true,
+		"streak_gold": streak_gold, "applied": true, "faction_gold": faction_gold,
+		"faction_free_refreshes": faction_refreshes, "faction_details": faction_details.duplicate(true),
 	}
 	# Commit before signaling so reentrant presentation calls cannot pay twice.
 	_battle_outcomes[day_index] = outcome.merged({"ok": true, "reason": &""})
@@ -278,8 +289,42 @@ func get_board_unit(x: int, y: int) -> Dictionary:
 	return board[index].duplicate() if index >= 0 else {}
 
 
+func preview_purchase_merge(char_id: String) -> Dictionary:
+	var copies_per_star := int(_rules.merge.copies_per_star)
+	var max_stars := int(_rules.merge.max_stars)
+	var counts := PackedInt32Array()
+	counts.resize(max_stars + 1)
+	var copies := 0
+	for roster in [board, bench]:
+		for unit in roster:
+			if unit.char_id == char_id:
+				var star := int(unit.star)
+				counts[star] += 1
+				copies += int(pow(copies_per_star, star - 1))
+	var result_star := 1
+	while result_star < max_stars and counts[result_star] >= copies_per_star - 1:
+		result_star += 1
+	return {
+		"owned_copies": copies, "result_star": result_star, "copies_per_star": copies_per_star,
+		"remaining_to_two": maxi(0, copies_per_star - counts[1]),
+		"roster_delta": 1 - (result_star - 1) * (copies_per_star - 1),
+	}
+
+
 func get_unit_config(char_id: String) -> Dictionary:
 	return _catalog.get_unit(char_id)
+
+
+func get_unit_skill(char_id: String) -> Dictionary:
+	return _catalog.get_skill(char_id)
+
+
+func get_unit_motion(char_id: String) -> Dictionary:
+	return _catalog.get_unit_motion(char_id)
+
+
+func get_synergy_config(id: String) -> Dictionary:
+	return _catalog.get_synergy(id)
 
 
 func get_board_synergies() -> Dictionary:
@@ -287,13 +332,17 @@ func get_board_synergies() -> Dictionary:
 
 
 func get_board_range_cells(x: int, y: int) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
 	var unit := get_board_unit(x, y)
 	if unit.is_empty():
-		return cells
+		return []
 	var stats := get_unit_config(String(unit.char_id))
 	var sniper: Dictionary = get_board_synergies().classes.get("sniper", {})
 	var radius := int(stats.range) + int(sniper.get("combat", {}).get("range_add", 0))
+	return range_cells(x, y, radius)
+
+
+static func range_cells(x: int, y: int, radius: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
 	for row in range(maxi(0, y - radius), mini(BOARD_SIZE, y + radius + 1)):
 		for column in range(maxi(0, x - radius), mini(BOARD_SIZE, x + radius + 1)):
 			if column != x or row != y:

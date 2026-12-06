@@ -1,0 +1,541 @@
+{
+  "schema": 1,
+  "skills": {
+    "noelle": {
+      "archetype": "team_shield",
+      "description": "为自己获得护盾，下次普攻为附近友军回血。",
+      "parameters": {
+        "targets": 1,
+        "shield": 0.24,
+        "hit": 1.25,
+        "next_basic_heal": 0.35,
+        "radius": 1
+      }
+    },
+    "eula": {
+      "archetype": "line_cleave",
+      "description": "蓄力 2 Tick 后引爆 3×3 光剑，蓄力期间出手可强化爆炸。",
+      "parameters": {
+        "radius": 1,
+        "delay_ticks": 2,
+        "hit": 2.8,
+        "charge_per_action": 0.3
+      }
+    },
+    "rosaria": {
+      "archetype": "dot_debuff",
+      "description": "突进至目标邻格插下冰枪，命中周围敌人，并提升落点附近友军暴击率 2 Tick。",
+      "parameters": {
+        "blink": "adjacent",
+        "range_bonus": 2,
+        "radius": 1,
+        "hit": 1.3,
+        "ally_radius": 2,
+        "crit_chance": 0.22,
+        "duration": 2
+      }
+    },
+    "fischl": {
+      "archetype": "summon_turret",
+      "description": "在空格召唤奥兹，持续 3 Tick 协同攻击。",
+      "parameters": {
+        "duration": 3,
+        "range": 5,
+        "hit": 0.75
+      }
+    },
+    "mona": {
+      "archetype": "aoe_blast",
+      "description": "引爆 3×3 星异水泡，命中敌人获得 15% 易伤，持续 1 Tick。",
+      "parameters": {
+        "radius": 1,
+        "hit": 1.33,
+        "ap": true,
+        "vulnerability": 0.15,
+        "duration": 1
+      }
+    },
+    "barbara": {
+      "archetype": "group_heal",
+      "description": "治疗生命百分比最低的 3 名友军，并附加 2 Tick 缓回。",
+      "parameters": {
+        "targets": 3,
+        "heal": 0.12,
+        "hot": 0.045,
+        "duration": 2,
+        "hit": 0.65
+      }
+    },
+    "shenhe": {
+      "archetype": "buff_tempo",
+      "description": "为自身套盾，并为近战友军和攻击最高的队友附加冰翎，下次有效攻击附加额外冰伤。",
+      "parameters": {
+        "self_shield": 0.21,
+        "target_order": "frontline_and_carry",
+        "next_hit": 0.7,
+        "duration": 4
+      }
+    },
+    "hutao": {
+      "archetype": "burst_execute",
+      "description": "消耗 20% 当前生命强化火重击，已损生命越多伤害越高，并按实际造成的生命伤害吸血。",
+      "parameters": {
+        "self_hp_cost": 0.2,
+        "hit": 2.2,
+        "missing_hp_bonus": 0.85,
+        "lifesteal": 0.55
+      }
+    },
+    "keqing": {
+      "archetype": "burst_execute",
+      "description": "相位瞬移至目标身后，以高暴击率发动三段雷斩。",
+      "parameters": {
+        "blink": "behind",
+        "range_bonus": 3,
+        "hit": 0.67,
+        "hits": 3,
+        "skill_crit": 0.65
+      }
+    },
+    "ganyu": {
+      "archetype": "aoe_blast",
+      "description": "在敌军最密集处释放 3×3 冰雹，持续 2 Tick。",
+      "parameters": {
+        "radius": 1,
+        "repeat_ticks": 2,
+        "hit": 1.65,
+        "ap": true,
+        "dense": true
+      }
+    },
+    "ningguang": {
+      "archetype": "aoe_blast",
+      "description": "宝石齐射打击最多 3 名敌军，并为自身附加薄盾。",
+      "parameters": {
+        "radius": 2,
+        "targets": 3,
+        "hit": 1.7,
+        "ap": true,
+        "self_shield": 0.09
+      }
+    },
+    "xianyun": {
+      "archetype": "group_heal",
+      "description": "治疗全队，并为近战友军提升 20% 攻击与 1 格移速，持续 2 Tick。",
+      "parameters": {
+        "heal": 0.17,
+        "ally_classes": [
+          "defender",
+          "warrior",
+          "striker"
+        ],
+        "attack_add": 0.2,
+        "move_add": 1,
+        "duration": 2
+      }
+    },
+    "kirara": {
+      "archetype": "team_shield",
+      "description": "获得护盾，冲撞并击退目标 1 格。",
+      "parameters": {
+        "targets": 1,
+        "shield": 0.21,
+        "hit": 1.1,
+        "knockback": 1
+      }
+    },
+    "raiden_shogun": {
+      "archetype": "line_cleave",
+      "description": "以 3 格直线重斩命中敌军，全队在下一 Tick 获得 1 Tick 减 CD。",
+      "parameters": {
+        "shape": "line",
+        "length": 3,
+        "range_bonus": 2,
+        "hit": 2.3,
+        "cleave": 0.8,
+        "cd_reduction": 1
+      }
+    },
+    "ayaka": {
+      "archetype": "line_cleave",
+      "description": "释放直线 3 格冰风暴，对命中敌人造成三段切割。",
+      "parameters": {
+        "shape": "line",
+        "length": 3,
+        "range_bonus": 2,
+        "hit": 0.63,
+        "hits": 3,
+        "cleave": 0.85
+      }
+    },
+    "yoimiya": {
+      "archetype": "burst_execute",
+      "description": "点燃弓弦，接下来 2 Tick 的普攻改为两连射。",
+      "parameters": {
+        "basic_hits": 2,
+        "basic_hit": 0.78,
+        "duration": 2
+      }
+    },
+    "yae_miko": {
+      "archetype": "summon_turret",
+      "description": "在空格设置杀生樱，每株持续 5 Tick，每 Tick 随机劈击射程内敌人，最多同时两株。",
+      "parameters": {
+        "duration": 5,
+        "range": 5,
+        "hit": 0.88,
+        "ap": true,
+        "max_summons": 2,
+        "random_target": true
+      }
+    },
+    "kokomi": {
+      "archetype": "group_heal",
+      "description": "治疗我方全体，并附加 2 Tick 持续缓回。",
+      "parameters": {
+        "heal": 0.14,
+        "hot": 0.055,
+        "duration": 2
+      }
+    },
+    "layla": {
+      "archetype": "team_shield",
+      "description": "获得厚盾，护盾吸收攻击时以星弹反击攻击者。",
+      "parameters": {
+        "targets": 1,
+        "shield": 0.3,
+        "retaliate": 0.6,
+        "duration": 15
+      }
+    },
+    "nilou": {
+      "archetype": "aoe_blast",
+      "description": "以自身为中心向周围 8 格释放绽放水环。",
+      "parameters": {
+        "center": "self",
+        "radius": 1,
+        "hit": 1.65
+      }
+    },
+    "lynette": {
+      "archetype": "dot_debuff",
+      "description": "相位后撤，在原处留下猫盒，替附近友军吸收一次普攻。",
+      "parameters": {
+        "blink": "retreat",
+        "duration": 2,
+        "range": 1,
+        "decoy": true
+      }
+    },
+    "navia": {
+      "archetype": "burst_execute",
+      "description": "蓄积裂片轰出穿甲炮，对有盾目标额外造成 50% 伤害。",
+      "parameters": {
+        "hit": 2.6,
+        "shielded_bonus": 0.5,
+        "armor_pierce": 0.35
+      }
+    },
+    "faruzan": {
+      "archetype": "buff_tempo",
+      "description": "造成小范围风伤并降低命中敌人减伤，提升我方后排法强，持续 2 Tick。",
+      "parameters": {
+        "radius": 1,
+        "hit": 1.2,
+        "ap": true,
+        "reduction_subtract": 0.08,
+        "ally_classes": [
+          "sniper",
+          "caster",
+          "support"
+        ],
+        "ap_add": 0.14,
+        "duration": 2
+      }
+    },
+    "furina": {
+      "archetype": "buff_tempo",
+      "description": "随实际掉血或回血积累气氛，鼓舞全队并治疗最虚弱的队友。",
+      "parameters": {
+        "duration": 2,
+        "damage_add": 0.12,
+        "heal": 0.12,
+        "hit": 0.8,
+        "activity_gain": 0.025,
+        "activity_limit": 4,
+        "activity_max": 12
+      }
+    },
+    "fu_xuan": {
+      "archetype": "team_shield",
+      "description": "为周围友军提供护盾并分摊 37% 伤害，首次低于 40% 生命时回复。",
+      "parameters": {
+        "targets": 9,
+        "radius": 2,
+        "shield": 0.08,
+        "share": 0.37,
+        "duration": 3,
+        "recovery_below": 0.4,
+        "recovery": 0.24,
+        "hit": 1.15
+      }
+    },
+    "jingliu": {
+      "archetype": "line_cleave",
+      "description": "吸取周围友军 6% 当前生命强化扇形冰刃。",
+      "parameters": {
+        "shape": "fan",
+        "length": 2,
+        "hit": 2.25,
+        "cleave": 0.8,
+        "drain": 0.06,
+        "drain_power": 0.55
+      }
+    },
+    "feixiao": {
+      "archetype": "burst_execute",
+      "description": "友军每次普攻或施技各叠一层，满 4 层后于可行动的下一 Tick 释放五段追击。",
+      "parameters": {
+        "ally_action_charge": true,
+        "charge_required": 4,
+        "charge_triggers": true,
+        "hits": 5,
+        "hit": 0.58
+      }
+    },
+    "yukong": {
+      "archetype": "buff_tempo",
+      "description": "射出穿云箭，为攻击最高的 2 名友军提升攻击与暴击，持续 2 Tick。",
+      "parameters": {
+        "targets": 2,
+        "target_order": "attack",
+        "hit": 1.2,
+        "attack_add": 0.15,
+        "crit_chance": 0.1,
+        "duration": 2
+      }
+    },
+    "qingque": {
+      "archetype": "aoe_blast",
+      "description": "对 3×3 区域爆牌，有 35% 概率摸出 1.6 倍伤害的大胡。",
+      "parameters": {
+        "radius": 1,
+        "hit": 1.55,
+        "ap": true,
+        "skill_crit": 0.35,
+        "skill_crit_multiplier": 1.6,
+        "crit_per_cast": true
+      }
+    },
+    "tingyun": {
+      "archetype": "buff_tempo",
+      "description": "为攻击最高的其他友军拉条，下一 Tick 减少 2 Tick 冷却，并为其下次有效攻击附加雷伤。",
+      "parameters": {
+        "target_order": "attack",
+        "exclude_self": true,
+        "targets": 1,
+        "cd_reduction": 2,
+        "next_hit": 0.75,
+        "duration": 4
+      }
+    },
+    "stelle": {
+      "archetype": "team_shield",
+      "description": "给自己套盾并嘲讽周围 1 格敌军 1 Tick。",
+      "parameters": {
+        "targets": 1,
+        "shield": 0.22,
+        "hit": 1.2,
+        "taunt_radius": 1,
+        "duration": 1
+      }
+    },
+    "himeko": {
+      "archetype": "aoe_blast",
+      "description": "召唤轨道炮轰炸 3×3 区域，对命中敌军施加 2 Tick 灼烧。",
+      "parameters": {
+        "radius": 1,
+        "hit": 1.55,
+        "dot": 0.32,
+        "duration": 2
+      }
+    },
+    "seele": {
+      "archetype": "burst_execute",
+      "description": "发动高倍率单体镰斩。参与击杀并存活时，下一 Tick 刷新冷却并追加一次追击。",
+      "parameters": {
+        "hit": 2.6,
+        "kill_assist": true,
+        "kill_refresh": true,
+        "follow_up": 1.15
+      }
+    },
+    "bronya": {
+      "archetype": "buff_tempo",
+      "description": "点射敌人，为全队提升攻击，并为每名友军随机清除一种负面状态。",
+      "parameters": {
+        "hit": 1.4,
+        "attack_add": 0.16,
+        "cleanse": true,
+        "duration": 2
+      }
+    },
+    "herta": {
+      "archetype": "aoe_blast",
+      "description": "以自身为中心打击周围 8 格，范围内有敌人低于半血时整次伤害提高 35%。",
+      "parameters": {
+        "center": "self",
+        "radius": 1,
+        "hit": 1.55,
+        "ap": true,
+        "area_low_hp": 0.5,
+        "area_low_hp_bonus": 0.35
+      }
+    },
+    "ruan_mei": {
+      "archetype": "buff_tempo",
+      "description": "提升全队攻击和法强，并赋予无视护盾的额外伤害。",
+      "parameters": {
+        "duration": 3,
+        "attack_add": 0.25,
+        "ap_add": 0.25,
+        "true_fraction": 0.12,
+        "hit": 1.1
+      }
+    },
+    "firefly": {
+      "archetype": "burst_execute",
+      "description": "变身萨姆并获得护盾，接下来 2 Tick 移速 +1，普攻附带溅射与吸血。",
+      "parameters": {
+        "self_shield": 0.23,
+        "move_add": 1,
+        "basic_splash": 0.55,
+        "basic_lifesteal": 0.28,
+        "duration": 2
+      }
+    },
+    "acheron": {
+      "archetype": "line_cleave",
+      "description": "敌方受到减益、持续伤害或阵亡时叠残梦，满 6 层后全屏多段斩击并处决低血敌军。击倒后可在下一 Tick 刷新冷却。",
+      "parameters": {
+        "hits": 2,
+        "hit": 1.2,
+        "radius": 10,
+        "execute_below": 0.18,
+        "charge_required": 6,
+        "charge_per_tick": 3,
+        "kill_refresh": true,
+        "shape": "global",
+        "cleave": 1.0
+      }
+    },
+    "silver_wolf": {
+      "archetype": "dot_debuff",
+      "description": "切入射程内最大生命最高的敌人，永久降低其减伤 35%。",
+      "parameters": {
+        "blink": "adjacent",
+        "range_bonus": 3,
+        "target_order_enemy": "max_hp",
+        "hit": 1.1,
+        "reduction_subtract": 0.35,
+        "duration": 15
+      }
+    },
+    "kafka": {
+      "archetype": "dot_debuff",
+      "description": "施加触电并引爆敌方全部持续伤害，每层立即结算一次并保留原持续时间。",
+      "parameters": {
+        "hit": 1.35,
+        "dot": 0.4,
+        "duration": 3,
+        "detonate": true
+      }
+    },
+    "black_swan": {
+      "archetype": "dot_debuff",
+      "description": "对 3×3 区域的敌人附加可独立叠加的 3 Tick 奥迹。",
+      "parameters": {
+        "radius": 1,
+        "dot": 0.45,
+        "duration": 3
+      }
+    },
+    "huahuo": {
+      "archetype": "buff_tempo",
+      "description": "使攻击最高的其他友军下一 Tick 冷却清零，并在 2 Tick 内提高暴击伤害。",
+      "parameters": {
+        "target_order": "attack",
+        "exclude_self": true,
+        "targets": 1,
+        "cd_reset": true,
+        "crit_damage_add": 0.45,
+        "duration": 2
+      }
+    },
+    "caesar": {
+      "archetype": "team_shield",
+      "description": "为自身和周围 1 格友军套盾，受盾者在护盾未破时提升 20% 攻击。",
+      "parameters": {
+        "radius": 1,
+        "shield": 0.24,
+        "shield_attack": 0.2,
+        "hit": 1.1
+      }
+    },
+    "ellen": {
+      "archetype": "line_cleave",
+      "description": "对目标和短扇形区域造成冰伤。",
+      "parameters": {
+        "shape": "fan",
+        "length": 2,
+        "hit": 1.85,
+        "cleave": 0.72
+      }
+    },
+    "miyabi": {
+      "archetype": "line_cleave",
+      "description": "向后排施放十字冰斩，冻结命中目标 1 Tick。",
+      "parameters": {
+        "shape": "cross",
+        "length": 2,
+        "range_bonus": 8,
+        "backline": true,
+        "hit": 2.25,
+        "cleave": 0.8,
+        "freeze": 1,
+        "blink": "flank"
+      }
+    },
+    "zhu_yuan": {
+      "archetype": "burst_execute",
+      "description": "消耗强化弹药，对目标发射三段高速以太弹。",
+      "parameters": {
+        "hit": 0.76,
+        "hits": 3
+      }
+    },
+    "nicole": {
+      "archetype": "aoe_blast",
+      "description": "3×3 黑洞轰炸，并使敌人减伤降低 13%，持续 2 Tick。",
+      "parameters": {
+        "radius": 1,
+        "hit": 1.5,
+        "ap": true,
+        "reduction_subtract": 0.13,
+        "duration": 2
+      }
+    },
+    "yanagi": {
+      "archetype": "dot_debuff",
+      "description": "引爆目标已有持续伤害，并使全队在接下来 2 Tick 的有效攻击附加感电。",
+      "parameters": {
+        "hit": 1.35,
+        "detonate": true,
+        "detonate_scope": "target",
+        "on_hit_dot": 0.24,
+        "dot_duration": 2,
+        "duration": 2
+      }
+    }
+  }
+}

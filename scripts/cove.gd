@@ -11,6 +11,7 @@ const WATER_CONTACT_LIFETIME := 3.0
 const WATER_CONTACT_REACH := 5.0
 const PLAYER_SCENE := preload("res://scenes/characters/world_lumine.tscn")
 const WORLD_CONTROLLER := preload("res://scripts/world_character_controller.gd")
+const ESCAPE_MENU := preload("res://scripts/island/island_escape_menu.gd")
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const WETNESS := preload("res://scripts/characters/character_wetness.gd")
 const SKY_PANORAMA := preload("res://assets/environment/sky/acg_summer_panorama_v3.png")
@@ -24,6 +25,7 @@ var simulation: BeachSim
 var shore_water: ShaderMaterial
 var review_camera: Camera3D
 var player: WORLD_CONTROLLER
+var _escape_menu: ESCAPE_MENU
 var wetness: Node
 var player_ready := false
 var animation_time := 0.0
@@ -55,6 +57,10 @@ func _ready() -> void:
 	_build_coast()
 	_build_scenery()
 	_build_player()
+	_escape_menu = ESCAPE_MENU.new()
+	_escape_menu.name = "IslandEscapeMenu"
+	add_child(_escape_menu)
+	_escape_menu.bind(player)
 	review_camera = get_node_or_null("Views/ReviewCamera") as Camera3D
 	if review_camera == null:
 		review_camera = Camera3D.new()
@@ -449,7 +455,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_1: _set_review_camera(0)
 			KEY_2: _set_review_camera(1)
 			KEY_3: player.camera.make_current()
-			KEY_ESCAPE: get_tree().quit()
 
 
 func _on_foot_planted(point: Vector2, yaw: float, left: bool, running: bool) -> void:

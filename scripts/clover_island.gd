@@ -9,6 +9,16 @@ const AUTOCHESS_BOARD_VIEW := preload("res://scripts/autochess/autochess_board_3
 const AUTOCHESS_TERMINAL := preload("res://scripts/autochess/autochess_tactical_terminal.gd")
 const AUTOCHESS_SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
 const SUMMONING_SHOP := preload("res://scripts/island/l1_summoning_shop_controller.gd")
+const AUTOCHESS_RUN_STATE := preload("res://scripts/autochess/autochess_run_state.gd")
+const H_INTERACTION := preload("res://scripts/island/island_h_interaction_controller.gd")
+const DAILY_SLOTS := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
+const DAILY_INTERACTION := preload("res://scripts/island/island_daily_interaction_controller.gd")
+const SPA_RECOVERY := preload("res://scripts/island/island_postbattle_spa_recovery.gd")
+const SPA_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/spa_drag"
+const ENEMY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/enemy_arrival"
+const DAILY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/daily_life"
+const DAILY_7B_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/daily_life_7b"
+const H_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/h_interaction"
 
 const ISLAND_BED := "res://assets/clover_island/clover_island_bed.f32"
 const ISLAND_CELLS := 512
@@ -37,6 +47,9 @@ const SAND_GRAINS := preload("res://scripts/characters/sand_grains.gd")
 const B1_SPA := preload("res://scripts/b1_spa.gd")
 
 var _battle_director: AUTOCHESS_BATTLE
+var _h_interaction: H_INTERACTION
+var _daily_interaction: DAILY_INTERACTION
+var _spa_recovery: SPA_RECOVERY
 var ground_samples: PackedFloat32Array
 var footprint_surface: MeshInstance3D
 var island_sand_material: ShaderMaterial
@@ -79,6 +92,7 @@ func _attach_autochess() -> void:
 	controller.bind_player(player)
 	var shop := controller.shop_system
 	var day_phase := AUTOCHESS_DAY_PHASE.new()
+	controller.bind_day_phase(day_phase)
 	var board_view := AUTOCHESS_BOARD_VIEW.new()
 	board_view.name = "AutochessBoardView"
 	central_courtyard.add_child(board_view)
@@ -86,11 +100,40 @@ func _attach_autochess() -> void:
 	var residents := AUTOCHESS_RESIDENTS.new()
 	residents.name = "AutochessHomeResidents"
 	add_child(residents)
-	residents.bind(shop, central_courtyard, board_view, day_phase)
+	var daily_slots := DAILY_SLOTS.new()
+	if not daily_slots.load_data():
+		push_error("Could not load daily life slots")
+		daily_slots = null
+	residents.bind(shop, central_courtyard, board_view, day_phase, daily_slots)
+	if daily_slots != null:
+		_daily_interaction = DAILY_INTERACTION.new()
+		_daily_interaction.name = "IslandDailyInteraction"
+		add_child(_daily_interaction)
+		_daily_interaction.bind(player, daily_slots)
+		_escape_menu.daily_interaction = _daily_interaction
+		shop.transaction_finished.connect(func(operation, result):
+			if result.ok and operation in [&"start_new_run", &"advance_to_next_day"]:
+				_daily_interaction.interrupt())
+		day_phase.phase_changed.connect(func(_previous, _next, _day_index): _daily_interaction.check_phase())
 	var terminal := AUTOCHESS_TERMINAL.new()
 	terminal.name = "AutochessTacticalTerminal"
 	add_child(terminal)
 	terminal.bind(shop, board_view, player, day_phase)
+	_h_interaction = H_INTERACTION.new()
+	_h_interaction.name = "IslandHInteraction"
+	add_child(_h_interaction)
+	_h_interaction.bind(AUTOCHESS_RUN_STATE.new(shop), day_phase, residents, player, terminal)
+	_h_interaction.daily_slots = daily_slots
+	if daily_slots != null:
+		terminal.open_changed.connect(func(active):
+			if active:
+				_daily_interaction.interrupt())
+		_h_interaction.assignment_changed.connect(func(active):
+			if active:
+				_daily_interaction.interrupt())
+	_escape_menu.bind(player, terminal, _h_interaction)
+	terminal.open_changed.connect(func(open): controller.set_inspection_suppressed(open or _h_interaction.assignment_active))
+	_h_interaction.assignment_changed.connect(func(active): controller.set_inspection_suppressed(active or terminal.is_open()))
 
 	var flags := OS.get_cmdline_user_args()
 	var battle := "--battle-preview" in flags
@@ -99,9 +142,30 @@ func _attach_autochess() -> void:
 	_battle_director.preview = battle
 	add_child(_battle_director)
 	_battle_director.bind(shop, day_phase, residents, board_view, central_courtyard)
+	if daily_slots != null and b1_pool_water != null:
+		_spa_recovery = SPA_RECOVERY.new()
+		_spa_recovery.name = "IslandPostbattleSpaRecovery"
+		add_child(_spa_recovery)
+		_spa_recovery.bind(shop, day_phase, residents, daily_slots, player, b1_pool_water, controller.has_world_interact_target)
+		_battle_director.post_battle_roster_ready.connect(_spa_recovery.set_roster)
+		_escape_menu.spa_recovery = _spa_recovery
+		terminal.open_changed.connect(func(open):
+			_spa_recovery.set_external_input_lock(open or _h_interaction.assignment_active))
+		_h_interaction.assignment_changed.connect(func(active):
+			_spa_recovery.set_external_input_lock(active or terminal.is_open()))
 	var daily := "--daily-preview" in flags
 	var prep := "--prep-preview" in flags
-	if battle:
+	if "--enemy-arrival-preview" in flags:
+		_run_enemy_arrival_preview.call_deferred(shop, day_phase, residents, board_view, terminal, controller)
+	elif "--spa-drag-preview" in flags:
+		_run_spa_drag_preview.call_deferred(shop, day_phase, residents, controller)
+	elif "--daily-life-preview-7b" in flags:
+		_run_daily_life_preview_7b.call_deferred(shop, day_phase, residents)
+	elif "--daily-life-preview" in flags:
+		_run_daily_life_preview.call_deferred(shop, day_phase, residents)
+	elif "--h-preview" in flags:
+		_run_h_preview.call_deferred(shop, controller)
+	elif battle:
 		if not capture_dir.is_empty():
 			var target := ProjectSettings.globalize_path(capture_dir)
 			if not target.is_absolute_path():
@@ -114,6 +178,13 @@ func _attach_autochess() -> void:
 		_deploy_board_preview(shop, true)
 		controller.sync_initial_offers()
 		day_phase.set_phase(AUTOCHESS_DAY_PHASE.Phase.BATTLE)
+		if capture_dir.is_empty():
+			_set_review_camera(0)
+	elif "--terminal-preview" in flags:
+		_deploy_daily_preview(shop)
+		controller.sync_initial_offers()
+		terminal.set_open(true)
+		terminal.preview_hover_cell(Vector2i(5, 2))
 		if capture_dir.is_empty():
 			_set_review_camera(0)
 	elif daily or prep:
@@ -131,6 +202,463 @@ func _attach_autochess() -> void:
 			_set_review_camera(0)
 
 
+func _run_enemy_arrival_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE,
+		residents: AUTOCHESS_RESIDENTS, board: AUTOCHESS_BOARD_VIEW, terminal: AUTOCHESS_TERMINAL,
+		controller: SUMMONING_SHOP) -> void:
+	capture_dir = ""
+	if _daily_interaction == null or DirAccess.make_dir_recursive_absolute(ENEMY_CAPTURE_DIR) != OK:
+		_h_preview_error("Could not initialize enemy arrival captures")
+		return
+	var window := get_window()
+	window.mode = Window.MODE_WINDOWED
+	window.borderless = true
+	window.size = Vector2i(2560, 1440)
+	_deploy_board_preview(shop, true)
+	controller.sync_initial_offers()
+	controller.set_inspection_suppressed(true)
+	player.set_physics_process(false)
+	_h_preview_camera(Vector3(60.5, 8.15, 69.7), Vector3(66.15, 4.22, 65.95), 57.0)
+	var wave := board.get_enemy_wave()
+	var projection_count := shop.board.size() + wave.size()
+	var deadline := Time.get_ticks_msec() + 18000
+	while board._active.size() < projection_count:
+		if Time.get_ticks_msec() >= deadline:
+			_h_preview_error("The red and blue projections did not finish loading")
+			return
+		await get_tree().process_frame
+	if shop.board.is_empty() or wave.is_empty():
+		_h_preview_error("The preview needs both teams on the plan")
+		return
+	var plans := await _enemy_preview_frame()
+	terminal.set_open(true)
+	var scout: Dictionary = wave[1]
+	terminal.preview_hover_cell(Vector2i(scout.x, scout.y))
+	var scouting := await _enemy_preview_frame()
+	if not _save_enemy_preview_pair(plans, scouting, "01-10am-red-blue-projections.png",
+			1080, Rect2i(320, 185, 1920, 1070)):
+		return
+	terminal.set_open(false)
+	phase.advance_phase(shop)
+	var staff_seats := ["west_garden_sofa_01", "west_garden_sofa_03", "connector_sofa_01", "connector_railing_02"]
+	for i in shop.board.size():
+		var id := int(shop.board[i].instance_id)
+		residents.release_daily_slot(id)
+	for i in shop.board.size():
+		residents.assign_daily_slot(int(shop.board[i].instance_id), staff_seats[i], true)
+	var guest_ids: Array[int] = []
+	for visitor in residents.get_enemy_visitors():
+		guest_ids.append(int(visitor.instance_id))
+	var lounge_seats := ["lounge_sofa_02", "lounge_sofa_04", "lounge_sofa_05"]
+	for i in guest_ids.size():
+		if not residents.assign_daily_slot(guest_ids[i], lounge_seats[i], true):
+			_h_preview_error("Could not assign the 11:00 guest lounge seat")
+			return
+	await get_tree().create_timer(0.78).timeout
+	if board._arrival_pulses.is_empty():
+		_h_preview_error("No crimson arrival pulses were rendered")
+		return
+	var pulses := await _enemy_preview_frame()
+	_h_preview_camera(Vector3(66.25, 5.9, 60.65), Vector3(66.25, 4.92, 56.75), 58.0)
+	if not await _wait_for_daily_preview(residents, guest_ids, false):
+		return
+	var lounge := await _enemy_preview_frame()
+	if not _save_enemy_preview_pair(pulses, lounge, "02-11am-enemy-arrival-lounge.png",
+			1080, Rect2i(540, 0, 1480, 1440)):
+		return
+	phase.advance_phase(shop)
+	var diners: Array[int] = []
+	for unit: Dictionary in shop.board:
+		diners.append(int(unit.instance_id))
+	diners.append_array(guest_ids)
+	var chairs := ["dining_table_03", "dining_table_05", "dining_table_09", "dining_table_11",
+		"dining_table_02", "dining_table_06", "dining_table_10"]
+	for i in diners.size():
+		if not residents.assign_daily_slot(diners[i], chairs[i], true):
+			_h_preview_error("Could not stage the mixed dining party")
+			return
+	if not _daily_interaction.request_slot("dining_table_01", true):
+		_h_preview_error("Could not stage the reserved Master chair")
+		return
+	_h_preview_camera(Vector3(70.78, 5.99, 78.28), Vector3(66.42, 4.85, 77.4), 63.0)
+	if not await _wait_for_daily_preview(residents, diners):
+		return
+	while _daily_interaction._elapsed < 0.94:
+		await get_tree().process_frame
+	if await _save_h_preview(ENEMY_CAPTURE_DIR, "03-12pm-mixed-dining.png", "Enemy arrival"):
+		get_tree().quit(0)
+
+
+func _enemy_preview_frame() -> Image:
+	await RenderingServer.frame_post_draw
+	return get_viewport().get_texture().get_image()
+
+
+func _save_enemy_preview_pair(left: Image, right: Image, filename: String, split: int, right_crop: Rect2i) -> bool:
+	if left == null or right == null or left.get_size() != Vector2i(2560, 1440) or right.get_size() != left.get_size():
+		_h_preview_error("The arrival preview requires two native 2560×1440 frames")
+		return false
+	left.convert(Image.FORMAT_RGBA8)
+	right.convert(Image.FORMAT_RGBA8)
+	var photo := Image.create_empty(2560, 1440, false, Image.FORMAT_RGBA8)
+	photo.fill(Color("#111b29"))
+	photo.blit_rect(left, Rect2i((2560 - split) / 2, 0, split, 1440), Vector2i.ZERO)
+	var tile := right.get_region(right_crop)
+	if tile.get_width() != 2560 - split:
+		var height := roundi(float(tile.get_height()) * float(2560 - split) / tile.get_width())
+		tile.resize(2560 - split, height, Image.INTERPOLATE_LANCZOS)
+	photo.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), Vector2i(split, (1440 - tile.get_height()) / 2))
+	var path := ENEMY_CAPTURE_DIR.path_join(filename)
+	if photo.save_png(path) != OK:
+		_h_preview_error("Could not write native arrival preview " + path)
+		return false
+	print("Enemy arrival capture ", path, " ", photo.get_size())
+	return true
+
+
+func _run_spa_drag_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE,
+		residents: AUTOCHESS_RESIDENTS, controller: SUMMONING_SHOP) -> void:
+	capture_dir = ""
+	if _spa_recovery == null or DirAccess.make_dir_recursive_absolute(SPA_CAPTURE_DIR) != OK:
+		_h_preview_error("Could not initialize SPA drag preview")
+		return
+	if not shop.start_new_run(140).ok or not shop.buy_offer(0).ok or not shop.buy_offer(1).ok:
+		_h_preview_error("Could not stage owned preview operators")
+		return
+	controller.set_inspection_suppressed(true)
+	controller.sync_initial_offers()
+	var fallen: Dictionary = shop.bench[0]
+	var survivor: Dictionary = shop.bench[1]
+	var fallen_id := int(fallen.instance_id)
+	var survivor_id := int(survivor.instance_id)
+	var actors_ready_by := Time.get_ticks_msec() + 15000
+	while residents.get_battle_actor(survivor_id).is_empty():
+		if Time.get_ticks_msec() > actors_ready_by:
+			_h_preview_error("Could not load the allied haul actor")
+			return
+		await get_tree().process_frame
+	player.set_physics_process(false)
+	player.global_position = Vector3(57.9, 4.0, 62.5)
+	player.visual.rotation.y = 0.0
+	residents.update_battle_position(survivor_id, Vector3(57.05, 4.0, 64.4))
+	var roster := {
+		"fallen_allies": [_spa_preview_operator(shop, fallen_id, fallen.char_id, Vector3(57.96, 4.0, 61.57))],
+		"fallen_enemies": [
+			_spa_preview_operator(shop, -1, "noelle", Vector3(57.05, 4.0, 63.35)),
+			_spa_preview_operator(shop, -2, "layla", Vector3(56.55, 4.0, 66.15)),
+		],
+		"surviving_allies": [survivor_id],
+		"surviving_enemies": [_spa_preview_operator(shop, -3, "barbara", Vector3(56.48, 4.0, 67.1))],
+	}
+	_spa_recovery.set_roster(roster)
+	phase.set_phase(AUTOCHESS_DAY_PHASE.Phase.POST_BATTLE_REST)
+	_h_preview_camera(Vector3(58.1, 5.95, 60.3), Vector3(56.9, 4.47, 64.35), 57.0)
+	await get_tree().create_timer(0.45).timeout
+	if not _spa_recovery.bodies.has(fallen_id):
+		_h_preview_error("The preview ally ragdoll could not be prepared")
+		return
+	var corpse := _spa_recovery.bodies[fallen_id].model
+	var ankle := corpse.bone_world_position("LeftFoot")
+	var ray_start := ankle + Vector3.UP * 1.05
+	_spa_recovery.update_aim(player.global_position, ray_start, Vector3.DOWN)
+	if not _spa_recovery.press_interact() or _spa_recovery.master_body != fallen_id:
+		_h_preview_error("Master could not take hold of the preview ragdoll")
+		return
+	player.actor.set_state(&"walk")
+	for i in 300:
+		await get_tree().physics_frame
+		if i < 80:
+			player.global_position.z += 0.013
+		else:
+			player.actor.set_state(&"idle")
+		if i >= 48 and _spa_recovery.haulers.values().all(
+				func(hauler): return hauler.state == SPA_RECOVERY.HaulState.DRAG_TO_SPA):
+			break
+	if not _spa_recovery.haulers.values().all(
+			func(hauler): return hauler.state == SPA_RECOVERY.HaulState.DRAG_TO_SPA):
+		_h_preview_error("Both NPCs must be hauling for the corridor capture")
+		return
+	if not await _save_h_preview(SPA_CAPTURE_DIR, "01-postbattle-drag-corridor.png", "SPA"):
+		return
+	_spa_recovery.release_master()
+	player.actor.set_state(&"idle")
+	player.visual.hide()
+	_h_preview_camera(Vector3(62.35, 2.55, 79.6), Vector3(63.55, 0.23, 76.65), 60.0)
+	var wait_until := Time.get_ticks_msec() + 110000
+	while _spa_recovery._effects.get_child_count() == 0 and Time.get_ticks_msec() < wait_until:
+		await get_tree().process_frame
+	if _spa_recovery._effects.get_child_count() == 0:
+		_h_preview_error("No physical pool delivery reached recovery")
+		return
+	await get_tree().create_timer(0.33).timeout
+	if not await _save_h_preview(SPA_CAPTURE_DIR, "02-drop-into-b1-spa.png", "SPA"):
+		return
+	while (not _spa_recovery.bodies.is_empty() or not residents.get_daily_slot(fallen_id).begins_with("spa_submerged_seat_")
+			or _spa_recovery.haulers.values().any(func(hauler): return hauler.seat_token == 0)):
+		if Time.get_ticks_msec() >= wait_until:
+			_h_preview_error("The preview party did not finish its SPA recovery")
+			return
+		await get_tree().process_frame
+	if _spa_recovery.haulers.size() < 2:
+		_h_preview_error("The preview requires two enemy aftercare actors")
+		return
+	_h_preview_camera(Vector3(65.5, 1.9, 80.12), Vector3(65.5, 0.44, 76.95), 51.0)
+	await get_tree().create_timer(0.40).timeout
+	if await _save_h_preview(SPA_CAPTURE_DIR, "03-b1-spa-aftercare.png", "SPA"):
+		get_tree().quit(0)
+
+
+func _spa_preview_operator(shop: AUTOCHESS_SHOP, id: int, char_id: String, point: Vector3) -> Dictionary:
+	return {"instance_id" if id > 0 else "enemy_id": id, "char_id": char_id,
+		"vrm_path": shop.get_unit_config(char_id).vrm_path, "position": point, "yaw": 0.0}
+
+
+func _run_daily_life_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE, residents: AUTOCHESS_RESIDENTS) -> void:
+	capture_dir = ""
+	if _daily_interaction == null or DirAccess.make_dir_recursive_absolute(DAILY_CAPTURE_DIR) != OK:
+		_h_preview_error("Could not initialize daily life preview")
+		return
+	var window := get_window()
+	window.mode = Window.MODE_WINDOWED
+	window.borderless = true
+	window.size = Vector2i(2560, 1440)
+	shop.start_new_run(140)
+	shop.gold = 40
+	for i in 4:
+		if not shop.buy_offer(i).ok:
+			_h_preview_error("Could not stage daily life actors")
+			return
+	phase.set_phase(AUTOCHESS_DAY_PHASE.Phase.NOON_ACTIVITY)
+	var ids: Array[int] = []
+	for unit in shop.bench:
+		ids.append(int(unit.instance_id))
+	var chairs := ["dining_table_04", "dining_table_05", "dining_table_10", "dining_table_11"]
+	for i in ids.size():
+		if not residents.assign_daily_slot(ids[i], chairs[i], true):
+			_h_preview_error("Could not assign dining chair " + chairs[i])
+			return
+	_daily_interaction.request_slot("dining_table_06", true)
+	_h_preview_camera(Vector3(70.78, 5.99, 78.28), Vector3(66.88, 4.86, 77.46), 58.0)
+	if not await _wait_for_daily_preview(residents, ids):
+		return
+	while _daily_interaction._elapsed < 0.94:
+		await get_tree().process_frame
+	if not await _save_h_preview(DAILY_CAPTURE_DIR, "01-noon-dining-party.png", "Daily life"):
+		return
+	phase.set_phase(AUTOCHESS_DAY_PHASE.Phase.BATTLE_PREP)
+	_daily_interaction.interrupt()
+	for i in 25:
+		await get_tree().process_frame
+	var seated_ids: Array[int] = [ids[0], ids[1]]
+	for i in seated_ids.size():
+		var old_slot := residents.get_daily_slot(seated_ids[i])
+		if not old_slot.is_empty():
+			residents.release_daily_slot(seated_ids[i])
+		if not residents.assign_daily_slot(seated_ids[i], "spectator_sofa_%02d" % (i + 1), true):
+			_h_preview_error("Could not assign spectator sofa")
+			return
+	_daily_interaction.request_slot("spectator_sofa_03", true)
+	_h_preview_camera(Vector3(73.47, 9.85, 69.47), Vector3(75.15, 8.83, 67.16), 56.0)
+	if not await _wait_for_daily_preview(residents, seated_ids):
+		return
+	if await _save_h_preview(DAILY_CAPTURE_DIR, "02-lounge-and-spectator.png", "Daily life"):
+		get_tree().quit(0)
+
+
+func _run_daily_life_preview_7b(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE, residents: AUTOCHESS_RESIDENTS) -> void:
+	capture_dir = ""
+	if _daily_interaction == null or DirAccess.make_dir_recursive_absolute(DAILY_7B_CAPTURE_DIR) != OK:
+		_h_preview_error("Could not initialize daily life 07B preview")
+		return
+	var window := get_window()
+	window.mode = Window.MODE_WINDOWED
+	window.borderless = true
+	window.size = Vector2i(2560, 1440)
+	shop.start_new_run(140)
+	shop.gold = 40
+	var ids: Array[int] = []
+	for i in 3:
+		if not shop.buy_offer(i).ok:
+			_h_preview_error("Could not buy daily life 07B preview residents")
+			return
+	for unit in shop.bench:
+		ids.append(int(unit.instance_id))
+	if ids.size() != 3:
+		_h_preview_error("Daily life 07B needs three distinct residents")
+		return
+	phase.set_phase(AUTOCHESS_DAY_PHASE.Phase.BATTLE_PREP)
+	if not await _stage_daily_7b(residents, ids, "spectator_sofa_03", ["spectator_sofa_01", "spectator_sofa_02"],
+			Vector3(73.47, 9.85, 69.47), Vector3(75.15, 8.83, 67.16), 56.0):
+		return
+	if not await _save_h_preview(DAILY_7B_CAPTURE_DIR, "01-l2-spectator-sofa-fixed.png", "Daily life 07B"):
+		return
+	phase.set_phase(AUTOCHESS_DAY_PHASE.Phase.POST_BATTLE_REST)
+	if not await _stage_daily_7b(residents, ids, "l2_suite_03_bed_01",
+			["l2_suite_03_bed_02", "l2_suite_03_sofa_01", "l2_suite_03_sofa_02"],
+			Vector3(56.36, 9.98, 64.08), Vector3(54.7, 8.45, 63.14), 70.0):
+		return
+	if not await _save_h_preview(DAILY_7B_CAPTURE_DIR, "02-l2-suite-bed-and-sofa.png", "Daily life 07B"):
+		return
+	if not await _stage_daily_7b(residents, ids, "spa_submerged_seat_03",
+			["spa_submerged_seat_02", "spa_submerged_seat_04", "spa_soak_03"],
+			Vector3(66.2, 2.72, 80.05), Vector3(66.25, 0.27, 77.34), 61.0):
+		return
+	var spa := await _daily_7b_pool_frame()
+	if spa == null:
+		_h_preview_error("Could not capture the B1 SPA")
+		return
+	if not await _stage_daily_7b(residents, ids, "round_pool_soak_03",
+			["round_pool_soak_01", "round_pool_soak_02"],
+			Vector3(78.83, 10.05, 64.65), Vector3(76.93, 8.43, 61.43), 59.0):
+		return
+	var pool := await _daily_7b_pool_frame()
+	if pool == null:
+		_h_preview_error("Could not capture the L2 round pool")
+		return
+	var crop := Rect2i(640, 0, 1280, 1440)
+	spa.convert(Image.FORMAT_RGBA8)
+	pool.convert(Image.FORMAT_RGBA8)
+	var photo := Image.create_empty(2560, 1440, false, Image.FORMAT_RGBA8)
+	photo.blit_rect(spa, crop, Vector2i.ZERO)
+	photo.blit_rect(pool, crop, Vector2i(1280, 0))
+	var path := DAILY_7B_CAPTURE_DIR.path_join("03-pools-soak.png")
+	if photo.save_png(path) != OK:
+		_h_preview_error("Could not write " + path)
+		return
+	print("Daily life 07B capture ", path, " ", photo.get_size())
+	get_tree().quit(0)
+
+
+func _stage_daily_7b(residents: AUTOCHESS_RESIDENTS, ids: Array[int], player_slot: String,
+		resident_slots: Array[String], camera_position: Vector3, target: Vector3, fov: float) -> bool:
+	_daily_interaction.interrupt()
+	for id in ids:
+		residents.release_daily_slot(id)
+	if not _daily_interaction.request_slot(player_slot, true):
+		_h_preview_error("Could not stage Master in " + player_slot)
+		return false
+	var visible: Array[int] = []
+	for i in resident_slots.size():
+		if not residents.assign_daily_slot(ids[i], resident_slots[i], true):
+			_h_preview_error("Could not stage resident in " + resident_slots[i])
+			return false
+		visible.append(ids[i])
+	_h_preview_camera(camera_position, target, fov)
+	return await _wait_for_daily_preview(residents, visible)
+
+
+func _daily_7b_pool_frame() -> Image:
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	return image if image != null and image.get_size() == Vector2i(2560, 1440) else null
+
+
+func _wait_for_daily_preview(residents: AUTOCHESS_RESIDENTS, ids: Array[int], wait_for_master := true) -> bool:
+	for frame in 480:
+		await get_tree().process_frame
+		var ready := ids.all(func(id): return (
+			residents.get_resident_state(id) == AUTOCHESS_RESIDENTS.ResidentState.DAILY_OCCUPY
+			and not residents.get_battle_actor(id).is_empty()
+		))
+		if ready and (not wait_for_master or _daily_interaction.state == DAILY_INTERACTION.State.OCCUPY):
+			for extra in 18:
+				await get_tree().process_frame
+			return true
+	_h_preview_error("Daily preview cast did not reach its slots")
+	return false
+
+
+func _run_h_preview(shop: AUTOCHESS_SHOP, controller: SUMMONING_SHOP) -> void:
+	var output := ProjectSettings.globalize_path(capture_dir) if not capture_dir.is_empty() else H_CAPTURE_DIR
+	capture_dir = ""
+	if not output.is_absolute_path():
+		output = ProjectSettings.globalize_path("res://").path_join(output)
+	if DirAccess.make_dir_recursive_absolute(output) != OK:
+		_h_preview_error("Could not create capture directory " + output)
+		return
+	var window := get_window()
+	if window.size != Vector2i(2560, 1440):
+		window.mode = Window.MODE_WINDOWED
+		window.borderless = true
+		window.size = Vector2i(2560, 1440)
+
+	_deploy_daily_preview(shop)
+	controller.sync_initial_offers()
+	if shop.bench.size() + shop.board.size() != 4:
+		_h_preview_error("Could not purchase four representative operators")
+		return
+	var shots := [
+		{"anchor": "l1_seaview_railing", "animation": "kk_fence_back_all", "file": "02-h-railing-live.png",
+			"camera": Vector3(71.75, 5.56, 78.47), "target": Vector3(73.34, 4.84, 77.10), "fov": 49.0},
+		{"anchor": "l2_terrace_sofa", "animation": "kk_isu_taimen_all", "file": "03-h-sofa-live.png",
+			"camera": Vector3(74.28, 9.78, 69.82), "target": Vector3(75.15, 8.87, 67.42), "fov": 48.0},
+		{"anchor": "l1_dining_table", "animation": "kk_tsukue_back_all", "file": "04-h-table-live.png",
+			"camera": Vector3(70.48, 5.71, 78.30), "target": Vector3(69.15, 4.83, 77.34), "fov": 60.0},
+	]
+	for i in 16:
+		await get_tree().process_frame
+	for i in shots.size():
+		var shot: Dictionary = shots[i]
+		if not _h_interaction.set_assignment_mode(true) or not _h_interaction.open_selector(shot.anchor) \
+			or not _h_interaction.select_animation(shot.animation):
+			_h_preview_error("Could not open preview anchor " + str(shot.anchor))
+			return
+		_h_interaction.preview_highlight(shot.anchor)
+		if i == 0:
+			_h_preview_camera(Vector3(71.75, 5.62, 78.47), Vector3(73.53, 4.94, 77.42), 49.0)
+			for j in 8:
+				await get_tree().process_frame
+			if not await _save_h_preview(output, "01-h-selector-master.png"):
+				return
+		var cast := _h_interaction.get_selected_slots()
+		var master_slot := int(_h_interaction.catalog.get_animation_profile(shot.animation).default_master_slot)
+		for option in _h_interaction.get_cast_options(shot.anchor):
+			if option.available and option.char_id == "shenhe":
+				cast[1 - master_slot] = option.instance_id
+				break
+		var result := _h_interaction.start_performance(shot.anchor, shot.animation, cast)
+		if not result.ok:
+			_h_preview_error("Could not play preview " + str(shot.anchor) + ": " + str(result.reason))
+			return
+		_h_preview_camera(shot.camera, shot.target, shot.fov)
+		for j in 24:
+			await get_tree().process_frame
+		var group := _h_interaction.get_performance_root(shot.anchor)
+		if group == null or not group.visible or player.visual.visible:
+			_h_preview_error("The preview cast or Master visibility is incorrect")
+			return
+		if not await _save_h_preview(output, shot.file):
+			return
+		_h_interaction.stop_performance(shot.anchor)
+		await get_tree().process_frame
+		if not player.visual.visible:
+			_h_preview_error("Master was not restored after playback")
+			return
+	get_tree().quit(0)
+
+
+func _h_preview_camera(location: Vector3, target: Vector3, fov: float) -> void:
+	review_camera.global_position = location
+	review_camera.look_at(target)
+	review_camera.fov = fov
+	review_camera.make_current()
+
+
+func _save_h_preview(output: String, filename: String, label := "H") -> bool:
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var path := output.path_join(filename)
+	if image == null or image.get_size() != Vector2i(2560, 1440) or image.save_png(path) != OK:
+		_h_preview_error("Could not write native 2560×1440 capture " + path)
+		return false
+	print(label, " capture ", path, " ", image.get_size())
+	return true
+
+
+func _h_preview_error(message: String) -> void:
+	push_error(message)
+	get_tree().quit(1)
+
+
 func _deploy_daily_preview(shop: AUTOCHESS_SHOP) -> void:
 	if not shop.start_new_run(140).ok:
 		return
@@ -144,7 +672,9 @@ func _deploy_daily_preview(shop: AUTOCHESS_SHOP) -> void:
 
 
 func _deploy_board_preview(shop: AUTOCHESS_SHOP, forward := false) -> void:
-	if not shop.start_new_run(140).ok or not shop.buy_exp().ok:
+	# This battle seed opens with a bow, cannon, shield and healer.
+	var preview_seed := 148 if forward else 140
+	if not shop.start_new_run(preview_seed).ok or not shop.buy_exp().ok:
 		return
 	var cells := [Vector2i(2, 1), Vector2i(4, 2), Vector2i(6, 2), Vector2i(7, 1)]
 	if forward:
@@ -850,7 +1380,9 @@ func _run_east_walkability_test() -> void:
 
 func _set_review_camera(index: int) -> void:
 	if "--shop-preview" in OS.get_cmdline_user_args():
-		var shop := get_node_or_null("Landscape/Structures/SummoningShop/ShopController")
+		var shop := get_node_or_null("Landscape/Structures/SummoningShop/ShopController") as SUMMONING_SHOP
+		if shop != null:
+			shop.set_preview_inspection(2)
 		if index == 0:
 			if player != null:
 				player.global_position = Vector3(75.5, 4.05, 69.0)
@@ -940,7 +1472,7 @@ func _set_review_camera(index: int) -> void:
 			review_camera.fov = 65.0
 		review_camera.make_current()
 		return
-	if "--board-preview" in OS.get_cmdline_user_args():
+	if "--board-preview" in OS.get_cmdline_user_args() or "--terminal-preview" in OS.get_cmdline_user_args():
 		var center: Vector3 = central_courtyard.grid_to_world(4, 3)
 		var toward_enemies: Vector3 = (central_courtyard.grid_to_world(4, 9) - central_courtyard.grid_to_world(4, 0)).normalized()
 		var across: Vector3 = (central_courtyard.grid_to_world(9, 3) - central_courtyard.grid_to_world(0, 3)).normalized()
@@ -992,6 +1524,10 @@ func _set_review_camera(index: int) -> void:
 
 
 func _capture() -> void:
+	if "--shop-preview" in OS.get_cmdline_user_args():
+		var shop := get_node_or_null("Landscape/Structures/SummoningShop/ShopController") as SUMMONING_SHOP
+		if shop != null and not shop.is_inspection_visible():
+			return
 	if _battle_director != null and _battle_director.preview and not _battle_director.is_capture_ready(capture_stage):
 		return
 	super._capture()
@@ -1003,7 +1539,7 @@ func _place_review_player() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	b1_spa.expire_water_contacts(animation_time)
+	b1_spa.update_water_motion(animation_time)
 	_update_offshore_return(delta)
 	_update_footprint_surface()
 	if not capture_dir.is_empty() and not capture_busy and _battle_director != null and _battle_director.preview:
@@ -1011,7 +1547,7 @@ func _process(delta: float) -> void:
 
 
 func _update_offshore_return(delta: float) -> void:
-	if player == null:
+	if player == null or player.is_h_performance_view_active():
 		return
 	var feet_y := player.global_position.y
 	if simulation.tide - feet_y <= OFFSHORE_RETURN_DEPTH:

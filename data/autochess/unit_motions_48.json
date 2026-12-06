@@ -1,0 +1,581 @@
+{
+  "schema": 1,
+  "motions": {
+    "noelle": {
+      "weapon_group": "greatsword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#F5C178"
+    },
+    "eula": {
+      "weapon_group": "greatsword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#A3E8FF"
+    },
+    "rosaria": {
+      "weapon_group": "polearm",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#DD9DFF"
+    },
+    "fischl": {
+      "weapon_group": "bow",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_04_down_00.tres",
+      "projectile_style": "arrow",
+      "vfx_tint": "#BD8CFF"
+    },
+    "mona": {
+      "weapon_group": "spellbook",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#857CFF"
+    },
+    "barbara": {
+      "weapon_group": "spellbook",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#73E0FF"
+    },
+    "shenhe": {
+      "weapon_group": "polearm",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#A2F2F6"
+    },
+    "hutao": {
+      "weapon_group": "polearm",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#FF806F"
+    },
+    "keqing": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#BF9EFF"
+    },
+    "ganyu": {
+      "weapon_group": "bow",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_04_down_00.tres",
+      "projectile_style": "arrow",
+      "vfx_tint": "#8ADFFF"
+    },
+    "ningguang": {
+      "weapon_group": "spellbook",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#FFD58A"
+    },
+    "xianyun": {
+      "weapon_group": "spellbook",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#8FE9CB"
+    },
+    "kirara": {
+      "weapon_group": "throwing",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_throwing_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_throwing_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_throwing_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_throwing_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_throwing_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#B6F489"
+    },
+    "raiden_shogun": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#B693FF"
+    },
+    "ayaka": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#A0E9FF"
+    },
+    "yoimiya": {
+      "weapon_group": "bow",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_04_down_00.tres",
+      "projectile_style": "arrow",
+      "vfx_tint": "#FFB375"
+    },
+    "yae_miko": {
+      "weapon_group": "spellbook",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#EE8EFF"
+    },
+    "kokomi": {
+      "weapon_group": "spellbook",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#FF9DDB"
+    },
+    "layla": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#93BFFF"
+    },
+    "nilou": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#7DECE4"
+    },
+    "lynette": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#93E6DD"
+    },
+    "navia": {
+      "weapon_group": "greatsword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_04_down_00.tres",
+      "projectile_style": "tracer",
+      "vfx_tint": "#FFD171"
+    },
+    "faruzan": {
+      "weapon_group": "bow",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_04_down_00.tres",
+      "projectile_style": "arrow",
+      "vfx_tint": "#91EAD4"
+    },
+    "furina": {
+      "weapon_group": "staff",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#8FC8FF"
+    },
+    "fu_xuan": {
+      "weapon_group": "sword_shield",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#F2A7EB"
+    },
+    "jingliu": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#8CD9FF"
+    },
+    "feixiao": {
+      "weapon_group": "polearm",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#97F6D2"
+    },
+    "yukong": {
+      "weapon_group": "bow",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_bow_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_bow_04_down_00.tres",
+      "projectile_style": "arrow",
+      "vfx_tint": "#8EEDD7"
+    },
+    "qingque": {
+      "weapon_group": "throwing",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_throwing_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_throwing_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_throwing_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_throwing_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_throwing_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#91E9AE"
+    },
+    "tingyun": {
+      "weapon_group": "staff",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#F1BF8E"
+    },
+    "stelle": {
+      "weapon_group": "greatsword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#FFBD79"
+    },
+    "himeko": {
+      "weapon_group": "greatsword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_greatsword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_greatsword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#FF8A7D"
+    },
+    "seele": {
+      "weapon_group": "hammer_scythe",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#C491FF"
+    },
+    "bronya": {
+      "weapon_group": "rifle",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_rifle_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_rifle_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_rifle_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_rifle_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_rifle_04_down_00.tres",
+      "projectile_style": "tracer",
+      "vfx_tint": "#BDD8FF"
+    },
+    "herta": {
+      "weapon_group": "hammer_scythe",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_hammer_scythe_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#C0ABFF"
+    },
+    "ruan_mei": {
+      "weapon_group": "staff",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#7DE4C2"
+    },
+    "firefly": {
+      "weapon_group": "dual_blades_2",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_2_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_2_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_2_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_2_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_2_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#A8F3C5"
+    },
+    "acheron": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#FF809F"
+    },
+    "silver_wolf": {
+      "weapon_group": "dual_blades_1",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_1_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_1_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_1_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_1_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_dual_blades_1_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#9EB8FF"
+    },
+    "kafka": {
+      "weapon_group": "pistol_1",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_pistol_1_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_pistol_1_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_pistol_1_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_pistol_1_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_pistol_1_04_down_00.tres",
+      "projectile_style": "tracer",
+      "vfx_tint": "#E994DA"
+    },
+    "black_swan": {
+      "weapon_group": "spellbook",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_spellbook_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_spellbook_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#C593F5"
+    },
+    "huahuo": {
+      "weapon_group": "staff",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_staff_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_staff_04_down_00.tres",
+      "projectile_style": "orb",
+      "vfx_tint": "#FF95B2"
+    },
+    "caesar": {
+      "weapon_group": "sword_shield",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_shield_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#F1D178"
+    },
+    "ellen": {
+      "weapon_group": "polearm",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_polearm_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_polearm_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#9DE3FF"
+    },
+    "miyabi": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#89C6FF"
+    },
+    "zhu_yuan": {
+      "weapon_group": "rifle",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_rifle_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_rifle_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_rifle_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_rifle_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_rifle_04_down_00.tres",
+      "projectile_style": "tracer",
+      "vfx_tint": "#FFA582"
+    },
+    "nicole": {
+      "weapon_group": "pistol_2",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_pistol_2_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_pistol_2_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_pistol_2_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_pistol_2_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_pistol_2_04_down_00.tres",
+      "projectile_style": "tracer",
+      "vfx_tint": "#FF91CD"
+    },
+    "yanagi": {
+      "weapon_group": "sword",
+      "basic_clips": [
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_00_attack_00.tres",
+        "res://assets/animations/koikatsu_battle/kk_battle_sword_01_attack_01.tres"
+      ],
+      "skill_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_02_attack_02.tres",
+      "guard_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_03_defense_00.tres",
+      "down_clip": "res://assets/animations/koikatsu_battle/kk_battle_sword_04_down_00.tres",
+      "projectile_style": "none",
+      "vfx_tint": "#E0A2FF"
+    }
+  }
+}

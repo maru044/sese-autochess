@@ -74,11 +74,17 @@ func enable_sand_foot_contact(controller: CharacterBody3D) -> void:
 
 
 func _foot_support_weights() -> Vector2:
+	# Daily poses can stop or replace locomotion playback without changing state.
+	if animation_player == null or not animation_player.is_playing() or animation_player.current_animation != state:
+		return Vector2.ZERO
 	if state == &"idle" or state == &"greet" or state == &"jump_land":
 		return Vector2.ONE
 	if state != &"walk" and state != &"run":
 		return Vector2.ZERO
-	var phase := animation_player.current_animation_position / animation_player.current_animation_length
+	var length := animation_player.current_animation_length
+	if length <= 0.0:
+		return Vector2.ZERO
+	var phase := animation_player.current_animation_position / length
 	var running := state == &"run"
 	var contacts := RUN_CONTACTS if running else WALK_CONTACTS
 	var durations := Vector2(0.18, 0.15) if running else Vector2(0.50, 0.45)

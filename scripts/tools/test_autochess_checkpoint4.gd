@@ -50,7 +50,7 @@ func _test_stats() -> void:
 		for i in actual.size():
 			matches = matches and is_equal_approx(float(actual[i]), float(row[i + 1]))
 		_check(matches, "base stats and cooldown for " + str(row[0]))
-	var growth := ENGINE.new(_catalog)
+	var growth := ENGINE.new(_catalog, false)
 	_check(growth.start_battle([_row("fu_xuan", 1, 4, 4, 3), _row("raiden_shogun", 2, 5, 4, 2)], [], 1), "start growth fixture")
 	var heavy := _piece(growth, 1)
 	var warrior := _piece(growth, 2)
@@ -69,7 +69,7 @@ func _test_stats() -> void:
 			var troops := [_row("ellen", 1, 0, 4)]
 			for i in tier:
 				troops.append(_row(spec[0], 2 + i, 1 + i, 4))
-			var engine := ENGINE.new(_catalog)
+			var engine := ENGINE.new(_catalog, false)
 			engine.start_battle(troops, [], 1)
 			var value: float = _piece(engine, 1)[spec[1]]
 			if spec[0] == "kirara":
@@ -78,7 +78,7 @@ func _test_stats() -> void:
 				_check(is_equal_approx(value, spec[2 if tier == 3 else 3]), "allied bonus from %s tier %d" % [spec[0], tier])
 			if spec[0] == "barbara":
 				_check(_piece(engine, 1).cd == 2, "support first cast floor two")
-	var rejected := ENGINE.new(_catalog)
+	var rejected := ENGINE.new(_catalog, false)
 	_check(not rejected.start_battle([_row("kirara", 1, 4, 5)], [], 7), "reject deployment on opposing half")
 	_check(not rejected.start_battle([_row("kirara", 1, 4, 4), _row("ellen", 2, 4, 4)], [], 7), "reject duplicate spawn cell")
 
@@ -87,7 +87,7 @@ func _test_waves() -> void:
 	var shop := SHOP.new(_catalog)
 	shop.start_new_run(42)
 	var before := shop.pool_counts.duplicate(true)
-	var engine := ENGINE.new(_catalog)
+	var engine := ENGINE.new(_catalog, false)
 	for day in range(1, 6):
 		var wave := engine.get_wave(day)
 		var two_stars := 0
@@ -108,11 +108,11 @@ func _test_waves() -> void:
 
 
 func _test_movement() -> void:
-	var diagonal := ENGINE.new(_catalog)
+	var diagonal := ENGINE.new(_catalog, false)
 	diagonal.start_battle([_row("kirara", 1, 4, 4)], [_row("kirara", -1, 5, 5)], 11)
 	var encounter := diagonal.step_tick()
 	_check(ENGINE.distance(Vector2i(4, 4), Vector2i(5, 5)) == 1 and encounter.moves.is_empty() and encounter.actions.size() == 2, "diagonal adjacency permits melee attacks at range one")
-	var move := ENGINE.new(_catalog)
+	var move := ENGINE.new(_catalog, false)
 	move.start_battle([_row("kirara", 1, 4, 2)], [_row("kirara", -1, 4, 5)], 21)
 	var close := move.step_tick()
 	_check(close.moves.size() >= 1 and _event(close.actions, "unit_id", 1).get("target_id") == -1, "unit walks into range and attacks in the same Tick")
@@ -128,8 +128,8 @@ func _test_movement() -> void:
 
 	var roster := [_row("lynette", 5, 4, 4), _row("ellen", 1, 2, 3), _row("ellen", 2, 6, 3)]
 	var enemy := [_row("kirara", -1, 4, 5), _row("fischl", -2, 4, 8)]
-	var first := ENGINE.new(_catalog)
-	var second := ENGINE.new(_catalog)
+	var first := ENGINE.new(_catalog, false)
+	var second := ENGINE.new(_catalog, false)
 	first.start_battle(roster, enemy, 16)
 	var reversed := roster.duplicate()
 	reversed.reverse()
@@ -144,7 +144,7 @@ func _test_movement() -> void:
 			occupied_cells[unit.cell] = true
 	_check(occupied_cells.size() == first_tick.player_alive + first_tick.enemy_alive, "movement reservations prevent overlap")
 
-	var corpse := ENGINE.new(_catalog)
+	var corpse := ENGINE.new(_catalog, false)
 	corpse.start_battle([_row("kirara", 1, 0, 4)], [_row("kirara", -1, 0, 5), _row("kirara", -2, 0, 7)], 5)
 	_piece(corpse, -1).alive = false
 	_piece(corpse, -1).hp = 0.0
@@ -179,7 +179,7 @@ func _test_skills_and_snapshot() -> void:
 	var guard := engine.step_tick()
 	_check(is_equal_approx(guard.shields[0].amount, 10.0) and _event(guard.damages, "source_id", 1).get("skill", false), "defender grants shield up to 35 percent then strikes")
 
-	engine = ENGINE.new(_catalog)
+	engine = ENGINE.new(_catalog, false)
 	engine.start_battle([_row("fischl", 1, 4, 1)], [_row("kirara", -1, 4, 5), _row("ellen", -2, 4, 7)], 9)
 	_piece(engine, 1).cd = 1
 	_piece(engine, -2).hp = 40.0
@@ -194,14 +194,14 @@ func _test_skills_and_snapshot() -> void:
 	var charge := engine.step_tick()
 	_check(is_equal_approx(_event(charge.damages, "source_id", 1).amount, 150.0 * 2.05 * 0.92), "striker cast is a single 2.05 attack hit")
 
-	engine = ENGINE.new(_catalog)
+	engine = ENGINE.new(_catalog, false)
 	engine.start_battle([_row("ellen", 1, 4, 4)], [_row("kirara", -1, 4, 5), _row("ellen", -2, 4, 6)], seed)
 	_piece(engine, 1).cd = 1
 	_piece(engine, -2).move = 0
 	var cleave := engine.step_tick()
 	_check(is_equal_approx(_event(cleave.damages, "target_id", -2).amount, 146.0 * 1.72 * 0.70 * 0.92), "warrior secondary target receives a 70 percent cleave")
 
-	engine = ENGINE.new(_catalog)
+	engine = ENGINE.new(_catalog, false)
 	engine.start_battle([_row("ningguang", 1, 4, 4)], [_row("kirara", -1, 4, 5), _row("ellen", -2, 5, 6), _row("ellen", -3, 8, 7)], 9)
 	_piece(engine, 1).cd = 1
 	for enemy in engine._units:
@@ -212,7 +212,7 @@ func _test_skills_and_snapshot() -> void:
 	_check(splash.size() == 2 and aoe.actions.filter(func(action: Dictionary) -> bool: return action.unit_id == 1).size() == 1, "caster covers 3 by 3 with one active cast")
 	_check(is_equal_approx(_event(splash, "target_id", -2).amount, 92.0 * 2.15 * 1.2 * 0.92), "caster uses AP before target mitigation")
 
-	engine = ENGINE.new(_catalog)
+	engine = ENGINE.new(_catalog, false)
 	engine.start_battle([_row("kirara", 1, 4, 4), _row("barbara", 2, 4, 3)], [_row("ellen", -1, 4, 5)], 22)
 	var wounded := _piece(engine, 1)
 	wounded.hp = 20.0
@@ -237,7 +237,7 @@ func _test_skills_and_snapshot() -> void:
 func _test_overdrive_and_end() -> void:
 	_check(not ENGINE.overdrive_at(9).active and is_equal_approx(ENGINE.overdrive_at(10).damage, 1.22) and is_equal_approx(ENGINE.overdrive_at(10).sustain, 0.78), "Overdrive starts at Tick 10")
 	_check(is_equal_approx(ENGINE.overdrive_at(15).damage, 2.32) and is_equal_approx(ENGINE.overdrive_at(15).sustain, 0.20), "linear damage growth and sustain floor")
-	var overtime := ENGINE.new(_catalog)
+	var overtime := ENGINE.new(_catalog, false)
 	overtime.start_battle([_row("kirara", 1, 4, 4), _row("barbara", 2, 4, 3)], [_row("ellen", -1, 4, 5)], 70)
 	overtime.tick = 9
 	var tank := _piece(overtime, 1)
@@ -251,7 +251,7 @@ func _test_overdrive_and_end() -> void:
 	_check(is_equal_approx(blow.amount + blow.absorbed, 146.0 * 1.72 * 0.88 * 1.22), "Tick 10 scales actual damage before shield absorption")
 
 	for variant in 3:
-		var engine := ENGINE.new(_catalog)
+		var engine := ENGINE.new(_catalog, false)
 		var enemies := [_row("kirara", -1, 4, 9)]
 		if variant == 0:
 			enemies.append(_row("kirara", -2, 5, 9))
@@ -361,7 +361,16 @@ func _test_director() -> void:
 		return
 	_check(director._fighters[ally_id].avatar == resident, "director reuses owned resident VRM")
 	_check(not board.is_plan_visible_for(ally_id) and shop.battle_roster_locked and not shop.sell_board_unit(4, 4).ok, "battle hides projections and freezes the roster")
+	_check(not day.can_advance_phase() and day.advance_phase(shop) == DAY.Phase.BATTLE, "live battle prevents manual phase advancement")
+	_check(director.pose_scheduling_enabled and director._pose_toggle.text.contains("开"), "battle starts with pose scheduling enabled and the HUD reflects it")
+	var toggle := InputEventKey.new()
+	toggle.pressed = true
+	toggle.physical_keycode = KEY_F4
+	director._unhandled_input(toggle)
+	_check(not director.pose_scheduling_enabled and director._pose_toggle.text.contains("关"), "F4 switches to original pose playback")
 	_test_variable_move_playback(director, ally_id, resident)
+	director._pose_toggle.pressed.emit()
+	_check(director.pose_scheduling_enabled and director._pose_toggle.text.contains("开"), "the battle HUD restores scheduled poses")
 	_check(director.next_tick(), "manual Next starts the Tick")
 	if director.state == DIRECTOR.State.MOVING:
 		director.advance_playback(director._move_duration)
@@ -371,6 +380,15 @@ func _test_director() -> void:
 	_check(director.is_capture_ready(0) and not director.is_capture_ready(1), "first preview cue lands during projectile flight")
 	director.advance_playback(DIRECTOR.IMPACT_TIME + 0.16 - flight)
 	_check(director._impacted and director._effects.get_child_count() > 0 and director.is_capture_ready(1), "impact publishes bars and enables the floating-number preview cue")
+	var effects_before := director._effects.get_child_count()
+	director._render_skill_events({
+		"summons": [{"kind": &"spawn", "id": 1000, "cell": Vector2i(3, 4), "side": &"player"}],
+		"buffs": [{"kind": &"aoe", "cell": Vector2i(4, 5), "radius": 1}, {"kind": &"tempo", "target_id": ally_id}],
+		"dots": [{"kind": &"dot", "target_id": ally_id}],
+	})
+	_check(director._effects.get_turret(1000) != null and director._effects.get_child_count() == effects_before + 5, "director instantiates turret, AOE, buff and DOT cues")
+	director._render_skill_events({"summons": [{"kind": &"expire", "id": 1000}]})
+	_check(director._effects.get_turret(1000) == null, "director releases expired turret")
 	director.advance_playback(DIRECTOR.ACTION_BEAT - DIRECTOR.IMPACT_TIME - 0.159)
 	_check(director.state in [DIRECTOR.State.AWAITING_NEXT_TICK, DIRECTOR.State.REPORT], "variable-duration Tick pauses by default")
 	if director.state == DIRECTOR.State.AWAITING_NEXT_TICK:
@@ -380,6 +398,7 @@ func _test_director() -> void:
 	var gold := shop.gold
 	director.resolve_remaining()
 	_check(director.state == DIRECTOR.State.REPORT and shop.gold == gold and shop.get_battle_outcome(1).is_empty(), "direct settlement shows report before accepting reward")
+	_check(day.can_advance_phase(), "battle report unlocks phase advancement")
 	director.enter_rest()
 	_check(day.get_phase() == DAY.Phase.POST_BATTLE_REST and not shop.get_battle_outcome(1).is_empty(), "report confirmation commits one day and enters rest")
 	_check(director.state == DIRECTOR.State.INACTIVE and director._fighters.is_empty() and board.is_plan_visible_for(ally_id) and not shop.battle_roster_locked, "rest clears battle objects and restores plan")
@@ -425,9 +444,8 @@ func _test_variable_move_playback(director: DIRECTOR, ally_id: int, avatar: MOTI
 	director.advance_playback(duration - short_time - 0.001 + dt)
 	_check(director.state == DIRECTOR.State.ACTING and director._fighters[-1].anchor.global_position == long_end and is_equal_approx(avatar.time, dt), "last arrival opens action beat and carries fractional frame time")
 	director.advance_playback(dt)
-	_check(avatar.motion_resource == DIRECTOR.BOW.resource_path and is_equal_approx(avatar.time, 2.0 * dt), "attack samples consecutive 120 Hz frames at authored speed")
-	director._motion(director._fighters[ally_id], DIRECTOR.DOWN)
-	director._fighters[ally_id].fall_elapsed = 0.0
+	_check(avatar.motion_resource == director._fighters[ally_id].basic_clips[0].resource_path and is_equal_approx(avatar.time, 2.0 * dt), "attack samples consecutive 120 Hz frames at authored speed")
+	director._start_fall(director._fighters[ally_id])
 	director._update_falls(dt)
 	_check(is_equal_approx(avatar.time, dt), "defeat clip stays at authored speed")
 	director._fighters[ally_id].fall_elapsed = -1.0
@@ -441,7 +459,7 @@ func _row(char_id: String, id: int, x: int, y: int, star := 1) -> Dictionary:
 
 
 func _duel(player: String, enemy: String, seed: int) -> ENGINE:
-	var engine := ENGINE.new(_catalog)
+	var engine := ENGINE.new(_catalog, false)
 	engine.start_battle([_row(player, 1, 4, 4)], [_row(enemy, -1, 4, 5)], seed)
 	return engine
 

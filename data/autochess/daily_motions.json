@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "clips": {
+    "sit_enter": {
+      "path": "res://assets/animations/daily_life/daily_sit_enter.tres",
+      "source": "A21",
+      "loop": false
+    },
+    "sit_idle": {
+      "path": "res://assets/animations/daily_life/daily_sit_idle.tres",
+      "source": "A22",
+      "loop": true
+    },
+    "sit_talk": {
+      "path": "res://assets/animations/daily_life/daily_sit_talk.tres",
+      "source": "A23",
+      "loop": true
+    },
+    "sit_exit": {
+      "path": "res://assets/animations/daily_life/daily_sit_exit.tres",
+      "source": "A24",
+      "loop": false
+    },
+    "sit_dine": {
+      "path": "res://assets/animations/daily_life/daily_sit_dine.tres",
+      "source": "A22 + A28",
+      "loop": true
+    },
+    "lie_sleep": {
+      "path": "res://assets/animations/daily_life/daily_lie_sleep.tres",
+      "source": "A32",
+      "loop": true
+    }
+  },
+  "seat_height_tiers": {
+    "low": {
+      "reference_seat_y": 0.39,
+      "nominal_height_offset_m": -0.11,
+      "pelvis_above_seat_m": 0.12
+    },
+    "regular": {
+      "reference_seat_y": 0.5,
+      "nominal_height_offset_m": 0.0,
+      "pelvis_above_seat_m": 0.12
+    },
+    "high": {
+      "reference_seat_y": 0.545,
+      "nominal_height_offset_m": 0.045,
+      "pelvis_above_seat_m": 0.12
+    },
+    "bar_stool": {
+      "reference_seat_y": 0.757,
+      "nominal_height_offset_m": 0.257,
+      "pelvis_above_seat_m": 0.12
+    },
+    "submerged": {
+      "reference_seat_y": 0.2,
+      "nominal_height_offset_m": -0.3,
+      "pelvis_above_seat_m": 0.115
+    }
+  },
+  "floor_contact_clearance_m": 0.004,
+  "calibration": "Height offsets use 0.50 m as the reference. At runtime the authored cushion height and each avatar's neutral foot geometry are used. The archival sit pose on Lumine has physical pelvis near 0.642 m and lowest foot or toe near 0.139 m before floor fitting.",
+  "sleep_contact_clearance_m": 0.105
+}

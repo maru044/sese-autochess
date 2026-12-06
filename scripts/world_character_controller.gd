@@ -10,6 +10,7 @@ const LOCOMOTION := preload("res://scripts/characters/lumine_locomotion.gd")
 const MAX_WADING_SLOWDOWN := 0.14
 const WADING_RESPONSE_SECONDS := 0.16
 const DEFAULT_CAMERA_PITCH := -0.16
+const CORPSE_DRAG_SPEED := 2.6
 
 @export var walking_speed := 1.6
 @export var running_speed := 4.2
@@ -32,6 +33,7 @@ const DEFAULT_CAMERA_PITCH := -0.16
 var respawn_transform := Transform3D.IDENTITY
 var automation_enabled := false
 var tactical_input_locked := false
+var daily_walk_target := Vector3.INF
 var test_move := Vector2.ZERO
 var test_running := false
 var test_jump := false
@@ -42,9 +44,13 @@ var landing_time := 0.0
 var greeting := false
 var water_surface: Callable
 var _wading_speed_scale := 1.0
+var corpse_dragging := false
+var _corpse_drag_blend := 0.0
+var _corpse_drag_hand := -1
 var _camera_target_pitch := DEFAULT_CAMERA_PITCH
 var _camera_yaw_remaining := 0.0
 var _camera_angular_velocity := Vector2.ZERO
+var _h_view: Dictionary = {}
 
 
 func _ready() -> void:
@@ -53,6 +59,7 @@ func _ready() -> void:
 	_camera_target_pitch = camera_pivot.rotation.x
 	spring_arm.add_excluded_object(get_rid())
 	actor.animation_player.animation_finished.connect(_on_animation_finished)
+	_corpse_drag_hand = actor.skeleton.find_bone("RightHand")
 
 
 func set_tactical_input_locked(locked: bool) -> void:
@@ -66,6 +73,68 @@ func set_tactical_input_locked(locked: bool) -> void:
 	_camera_angular_velocity = Vector2.ZERO
 	velocity.x = 0.0
 	velocity.z = 0.0
+
+
+func set_corpse_dragging(active: bool) -> void:
+	corpse_dragging = active
+	if not active:
+		_corpse_drag_blend = 0.0
+
+
+func corpse_drag_grip() -> Vector3:
+	if _corpse_drag_hand >= 0:
+		return actor.skeleton.to_global(actor.skeleton.get_bone_global_pose(_corpse_drag_hand).origin)
+	return visual.to_global(Vector3(-0.26, 0.65, -0.42))
+
+
+func get_h_performance_model_path() -> String:
+	if is_instance_valid(actor) and is_instance_valid(actor.character) and not actor.character.scene_file_path.is_empty():
+		return actor.character.scene_file_path
+	return LOCOMOTION.MODEL.resource_path
+
+
+func is_h_performance_view_active() -> bool:
+	return not _h_view.is_empty()
+
+
+func begin_h_performance_view(target: Vector3) -> void:
+	if _h_view.is_empty():
+		_h_view = {
+			"body": global_transform, "velocity": velocity, "visible": visual.visible,
+			"physics": is_physics_processing(), "pivot": camera_pivot.transform,
+			"arm_length": spring_arm.spring_length, "camera": get_viewport().get_camera_3d(),
+		}
+		set_physics_process(false)
+		visual.hide()
+		velocity = Vector3.ZERO
+		jump_requested = false
+		camera_pivot.rotation = Vector3(-0.25, 0.0, 0.0)
+		_camera_target_pitch = camera_pivot.rotation.x
+		_camera_yaw_remaining = 0.0
+		_camera_angular_velocity = Vector2.ZERO
+		spring_arm.spring_length = 3.2
+	camera_pivot.global_position = target
+	camera.make_current()
+
+
+func end_h_performance_view() -> void:
+	if _h_view.is_empty():
+		return
+	var previous := _h_view
+	_h_view = {}
+	global_transform = previous.body
+	velocity = previous.velocity
+	visual.visible = previous.visible
+	camera_pivot.transform = previous.pivot
+	spring_arm.spring_length = previous.arm_length
+	_camera_target_pitch = camera_pivot.rotation.x
+	_camera_yaw_remaining = 0.0
+	_camera_angular_velocity = Vector2.ZERO
+	dragging_camera = false
+	set_physics_process(previous.physics)
+	var previous_camera: Camera3D = previous.camera
+	if is_instance_valid(previous_camera) and previous_camera.is_inside_tree():
+		previous_camera.make_current()
 
 
 func _process(delta: float) -> void:
@@ -106,7 +175,7 @@ func _physics_process(delta: float) -> void:
 			test_jump = false
 	var was_grounded := is_on_floor()
 	var jumped := false
-	if jump_requested and was_grounded:
+	if jump_requested and was_grounded and not corpse_dragging:
 		velocity.y = jump_speed
 		jump_time = 0.0
 		landing_time = 0.0
@@ -123,8 +192,16 @@ func _physics_process(delta: float) -> void:
 	var direction := camera_pivot.global_basis * Vector3(movement.x, 0.0, movement.y)
 	direction.y = 0.0
 	direction = direction.normalized() * minf(movement.length(), 1.0)
+	if daily_walk_target.is_finite() and not tactical_input_locked:
+		var approach := (daily_walk_target - global_position).slide(Vector3.UP)
+		direction = approach.normalized() * clampf(approach.length() * 2.75, 0.20, 1.0)
+		running = false
 	_update_wading_speed(delta, was_grounded and not jumped)
-	var desired := direction * (running_speed if running else walking_speed) * _wading_speed_scale
+	_corpse_drag_blend = move_toward(_corpse_drag_blend, float(corpse_dragging), delta * 5.0)
+	var normal_speed := running_speed if running else walking_speed
+	var desired := direction * lerpf(normal_speed, CORPSE_DRAG_SPEED, _corpse_drag_blend) * _wading_speed_scale
+	if corpse_dragging:
+		running = false
 	var acceleration := 12.0 if was_grounded else 6.0
 	var previous_travel := Vector2(velocity.x, velocity.z)
 	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
@@ -209,6 +286,9 @@ func _reset_springs() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_h_performance_view_active():
+		handle_camera_input(event)
+		return
 	if tactical_input_locked:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -216,6 +296,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_SPACE: jump_requested = true
 			KEY_R: reset_to_respawn()
 			KEY_G: greeting = is_on_floor()
+	handle_camera_input(event)
+
+
+func handle_camera_input(event: InputEvent) -> void:
+	if tactical_input_locked:
+		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			dragging_camera = event.pressed

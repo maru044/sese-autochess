@@ -1,0 +1,3447 @@
+{
+  "schema": 1,
+  "slots": [
+    {
+      "slot_id": "lounge_sofa_01",
+      "furniture_id": "lounge_sofa",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        63.83,
+        4.527,
+        56.79
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        63.83,
+        4.0,
+        57.57
+      ],
+      "exit_pos": [
+        63.83,
+        4.0,
+        57.57
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_sofa"
+      ],
+      "routing_node": 1,
+      "surface_mesh": "Sofa_Atrium",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_sofa_02",
+      "furniture_id": "lounge_sofa",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        64.65,
+        4.527,
+        56.79
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        64.65,
+        4.0,
+        57.57
+      ],
+      "exit_pos": [
+        64.65,
+        4.0,
+        57.57
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_sofa"
+      ],
+      "routing_node": 1,
+      "surface_mesh": "Sofa_Atrium",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_sofa_03",
+      "furniture_id": "lounge_sofa",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        65.45,
+        4.527,
+        56.79
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        65.45,
+        4.0,
+        57.57
+      ],
+      "exit_pos": [
+        65.45,
+        4.0,
+        57.57
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_sofa"
+      ],
+      "routing_node": 1,
+      "surface_mesh": "Sofa_Atrium",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_sofa_04",
+      "furniture_id": "lounge_sofa",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        66.27,
+        4.527,
+        56.79
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        66.27,
+        4.0,
+        57.57
+      ],
+      "exit_pos": [
+        66.27,
+        4.0,
+        57.57
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_sofa"
+      ],
+      "routing_node": 2,
+      "surface_mesh": "Sofa_Atrium",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_sofa_05",
+      "furniture_id": "lounge_sofa",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        67.07,
+        4.519,
+        56.79
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        67.07,
+        4.0,
+        57.57
+      ],
+      "exit_pos": [
+        67.07,
+        4.0,
+        57.57
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_sofa"
+      ],
+      "routing_node": 2,
+      "surface_mesh": "Sofa_Atrium",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_sofa_06",
+      "furniture_id": "lounge_sofa",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        67.89,
+        4.527,
+        56.79
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        67.89,
+        4.0,
+        57.57
+      ],
+      "exit_pos": [
+        67.89,
+        4.0,
+        57.57
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_sofa"
+      ],
+      "routing_node": 2,
+      "surface_mesh": "Sofa_Atrium",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "chair_west_1_01",
+      "furniture_id": "chair_west_1",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        61.479,
+        4.509,
+        55.319
+      ],
+      "facing_yaw": 2.4699865,
+      "approach_pos": [
+        60.74,
+        4,
+        55.31
+      ],
+      "exit_pos": [
+        60.74,
+        4,
+        55.31
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_floor"
+      ],
+      "routing_node": 66,
+      "surface_mesh": "Chair_West_1",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "chair_west_2_01",
+      "furniture_id": "chair_west_2",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        62.628,
+        4.509,
+        54.048
+      ],
+      "facing_yaw": -0.67160616,
+      "approach_pos": [
+        63.34,
+        4,
+        54.64
+      ],
+      "exit_pos": [
+        63.34,
+        4,
+        54.64
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_floor"
+      ],
+      "routing_node": 4,
+      "surface_mesh": "Chair_West_2",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "chair_east_1_01",
+      "furniture_id": "chair_east_1",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        69.817,
+        4.509,
+        55.283
+      ],
+      "facing_yaw": -2.55637556,
+      "approach_pos": [
+        70.53,
+        4,
+        55.66
+      ],
+      "exit_pos": [
+        70.53,
+        4,
+        55.66
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 41,
+      "surface_mesh": "Chair_East_1",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "chair_east_2_01",
+      "furniture_id": "chair_east_2",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        69.53,
+        4.509,
+        53.645
+      ],
+      "facing_yaw": -0.0700256,
+      "approach_pos": [
+        70.17,
+        4,
+        53.67
+      ],
+      "exit_pos": [
+        70.17,
+        4,
+        53.67
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 64,
+      "surface_mesh": "Chair_East_2",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_bar_01",
+      "furniture_id": "lounge_bar",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "stand_bar",
+      "seat_pos": [
+        64.65,
+        4.0,
+        54.65
+      ],
+      "facing_yaw": 3.14159265,
+      "approach_pos": [
+        64.65,
+        4.0,
+        55.15
+      ],
+      "exit_pos": [
+        64.65,
+        4.0,
+        55.15
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_floor"
+      ],
+      "routing_node": 4,
+      "surface_mesh": "02_TeakDeck",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_bar_02",
+      "furniture_id": "lounge_bar",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "stand_bar",
+      "seat_pos": [
+        65.55,
+        4.0,
+        54.65
+      ],
+      "facing_yaw": 3.14159265,
+      "approach_pos": [
+        65.55,
+        4.0,
+        55.15
+      ],
+      "exit_pos": [
+        65.55,
+        4.0,
+        55.15
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_floor"
+      ],
+      "routing_node": 4,
+      "surface_mesh": "02_TeakDeck",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_bar_03",
+      "furniture_id": "lounge_bar",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "stand_bar",
+      "seat_pos": [
+        66.45,
+        4.0,
+        54.65
+      ],
+      "facing_yaw": 3.14159265,
+      "approach_pos": [
+        66.45,
+        4.0,
+        55.15
+      ],
+      "exit_pos": [
+        66.45,
+        4.0,
+        55.15
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_floor"
+      ],
+      "routing_node": 6,
+      "surface_mesh": "02_TeakDeck",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "lounge_bar_04",
+      "furniture_id": "lounge_bar",
+      "zone_id": "lounge",
+      "floor_id": "L1",
+      "activity_type": "stand_bar",
+      "seat_pos": [
+        67.35,
+        4.0,
+        54.65
+      ],
+      "facing_yaw": 3.14159265,
+      "approach_pos": [
+        67.35,
+        4.0,
+        55.15
+      ],
+      "exit_pos": [
+        67.35,
+        4.0,
+        55.15
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_lounge_floor"
+      ],
+      "routing_node": 6,
+      "surface_mesh": "02_TeakDeck",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_01",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        63.706,
+        4.503,
+        76.458
+      ],
+      "facing_yaw": -0.21816616,
+      "approach_pos": [
+        63.842357,
+        4.0,
+        75.842934
+      ],
+      "exit_pos": [
+        63.842357,
+        4.0,
+        75.842934
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 22,
+      "surface_mesh": "Dining_Chair_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_02",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        64.617,
+        4.503,
+        76.619
+      ],
+      "facing_yaw": -0.13089969,
+      "approach_pos": [
+        64.699232,
+        4.0,
+        75.99439
+      ],
+      "exit_pos": [
+        64.699232,
+        4.0,
+        75.99439
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table",
+        "l1_dining_chair"
+      ],
+      "routing_node": 22,
+      "surface_mesh": "Dining_Chair_Atrium_02_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_03",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        65.538,
+        4.503,
+        76.7
+      ],
+      "facing_yaw": -0.04363323,
+      "approach_pos": [
+        65.56548,
+        4.0,
+        76.0706
+      ],
+      "exit_pos": [
+        65.56548,
+        4.0,
+        76.0706
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 21,
+      "surface_mesh": "Dining_Chair_Atrium_03_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_04",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        66.462,
+        4.503,
+        76.7
+      ],
+      "facing_yaw": 0.04363323,
+      "approach_pos": [
+        66.43452,
+        4.0,
+        76.0706
+      ],
+      "exit_pos": [
+        66.43452,
+        4.0,
+        76.0706
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 21,
+      "surface_mesh": "Dining_Chair_Atrium_04_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_05",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        67.383,
+        4.503,
+        76.619
+      ],
+      "facing_yaw": 0.13089969,
+      "approach_pos": [
+        67.300768,
+        4.0,
+        75.99439
+      ],
+      "exit_pos": [
+        67.300768,
+        4.0,
+        75.99439
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 20,
+      "surface_mesh": "Dining_Chair_Atrium_05_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_06",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        68.294,
+        4.503,
+        76.458
+      ],
+      "facing_yaw": 0.21816616,
+      "approach_pos": [
+        68.157643,
+        4.0,
+        75.842934
+      ],
+      "exit_pos": [
+        68.157643,
+        4.0,
+        75.842934
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 20,
+      "surface_mesh": "Dining_Chair_Atrium_06_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_07",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        63.298,
+        4.503,
+        78.293
+      ],
+      "facing_yaw": 2.9234265,
+      "approach_pos": [
+        63.161643,
+        4.0,
+        78.908066
+      ],
+      "exit_pos": [
+        63.161643,
+        4.0,
+        78.908066
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 48,
+      "surface_mesh": "Dining_Chair_Ocean_01_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_08",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        64.371,
+        4.503,
+        78.483
+      ],
+      "facing_yaw": 3.01069296,
+      "approach_pos": [
+        64.288768,
+        4.0,
+        79.10761
+      ],
+      "exit_pos": [
+        64.288768,
+        4.0,
+        79.10761
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 48,
+      "surface_mesh": "Dining_Chair_Ocean_02_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_09",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        65.456,
+        4.503,
+        78.578
+      ],
+      "facing_yaw": 3.09795942,
+      "approach_pos": [
+        65.42852,
+        4.0,
+        79.2074
+      ],
+      "exit_pos": [
+        65.42852,
+        4.0,
+        79.2074
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 48,
+      "surface_mesh": "Dining_Chair_Ocean_03_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_10",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        66.545,
+        4.503,
+        78.578
+      ],
+      "facing_yaw": -3.09795942,
+      "approach_pos": [
+        66.57248,
+        4.0,
+        79.2074
+      ],
+      "exit_pos": [
+        66.57248,
+        4.0,
+        79.2074
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 48,
+      "surface_mesh": "Dining_Chair_Ocean_04_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_11",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        67.629,
+        4.503,
+        78.483
+      ],
+      "facing_yaw": -3.01069296,
+      "approach_pos": [
+        67.711232,
+        4.0,
+        79.10761
+      ],
+      "exit_pos": [
+        67.711232,
+        4.0,
+        79.10761
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 48,
+      "surface_mesh": "Dining_Chair_Ocean_05_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "dining_table_12",
+      "furniture_id": "dining_table",
+      "zone_id": "dining",
+      "floor_id": "L1",
+      "activity_type": "dine",
+      "seat_pos": [
+        68.702,
+        4.503,
+        78.293
+      ],
+      "facing_yaw": -2.9234265,
+      "approach_pos": [
+        68.838357,
+        4.0,
+        78.908066
+      ],
+      "exit_pos": [
+        68.838357,
+        4.0,
+        78.908066
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "11:00",
+        "12:00"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_dining_table"
+      ],
+      "routing_node": 48,
+      "surface_mesh": "Dining_Chair_Ocean_06_Game_Surface",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "west_garden_sofa_01",
+      "furniture_id": "west_garden_sofa",
+      "zone_id": "west_garden",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        56.68,
+        4.56,
+        62.55
+      ],
+      "facing_yaw": 1.32824484,
+      "approach_pos": [
+        57.437168,
+        4.0,
+        62.737341
+      ],
+      "exit_pos": [
+        57.437168,
+        4.0,
+        62.737341
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_west_garden_curved_sofa"
+      ],
+      "routing_node": 37,
+      "surface_mesh": "Curved_Viewing_Bench_Seat_Hand_Stitched_Linen",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "west_garden_sofa_02",
+      "furniture_id": "west_garden_sofa",
+      "zone_id": "west_garden",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        56.43,
+        4.56,
+        63.3
+      ],
+      "facing_yaw": 1.14748557,
+      "approach_pos": [
+        57.141152,
+        4.0,
+        63.620409
+      ],
+      "exit_pos": [
+        57.141152,
+        4.0,
+        63.620409
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_west_garden_curved_sofa"
+      ],
+      "routing_node": 37,
+      "surface_mesh": "Curved_Viewing_Bench_Seat_Hand_Stitched_Linen",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "west_garden_sofa_03",
+      "furniture_id": "west_garden_sofa",
+      "zone_id": "west_garden",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        55.98,
+        4.56,
+        64.02
+      ],
+      "facing_yaw": 0.96335173,
+      "approach_pos": [
+        56.620465,
+        4.0,
+        64.465201
+      ],
+      "exit_pos": [
+        56.620465,
+        4.0,
+        64.465201
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_west_garden_curved_sofa"
+      ],
+      "routing_node": 37,
+      "surface_mesh": "Curved_Viewing_Bench_Seat_Hand_Stitched_Linen",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "west_garden_rattan_01",
+      "furniture_id": "west_garden_rattan",
+      "zone_id": "west_garden",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        55.3447,
+        4.508,
+        68.9344
+      ],
+      "facing_yaw": 2.46158863,
+      "approach_pos": [
+        56.01,
+        4.0,
+        68.58
+      ],
+      "exit_pos": [
+        56.01,
+        4.0,
+        68.58
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_west_garden_rattan_chair"
+      ],
+      "routing_node": 40,
+      "surface_mesh": "Ocean_Rattan_Lounge_Chair_Linen_Seat",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "connector_sofa_01",
+      "furniture_id": "connector_sofa",
+      "zone_id": "connector",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        71.86,
+        4.496,
+        55.77
+      ],
+      "facing_yaw": 1.12508401,
+      "approach_pos": [
+        72.563797,
+        4.0,
+        56.106259
+      ],
+      "exit_pos": [
+        72.563797,
+        4.0,
+        56.106259
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_open_connector_sofa"
+      ],
+      "routing_node": 7,
+      "surface_mesh": "Bench_Linen_Seat",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "connector_sofa_02",
+      "furniture_id": "connector_sofa",
+      "zone_id": "connector",
+      "floor_id": "L1",
+      "activity_type": "sit",
+      "seat_pos": [
+        71.51,
+        4.496,
+        56.53
+      ],
+      "facing_yaw": 1.13838855,
+      "approach_pos": [
+        72.218208,
+        4.0,
+        56.856865
+      ],
+      "exit_pos": [
+        72.218208,
+        4.0,
+        56.856865
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_open_connector_sofa"
+      ],
+      "routing_node": 7,
+      "surface_mesh": "Bench_Linen_Seat",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "connector_railing_01",
+      "furniture_id": "connector_railing",
+      "zone_id": "connector",
+      "floor_id": "L1",
+      "activity_type": "stand_railing",
+      "seat_pos": [
+        74.717,
+        4.0,
+        56.528
+      ],
+      "facing_yaw": 2.3184911,
+      "approach_pos": [
+        74.453027,
+        4.0,
+        56.772782
+      ],
+      "exit_pos": [
+        74.453027,
+        4.0,
+        56.772782
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_open_connector_railing"
+      ],
+      "routing_node": 8,
+      "surface_mesh": "02_TeakDeck",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "connector_railing_02",
+      "furniture_id": "connector_railing",
+      "zone_id": "connector",
+      "floor_id": "L1",
+      "activity_type": "stand_railing",
+      "seat_pos": [
+        75.22,
+        4.0,
+        57.152
+      ],
+      "facing_yaw": 2.3184911,
+      "approach_pos": [
+        74.956027,
+        4.0,
+        57.396782
+      ],
+      "exit_pos": [
+        74.956027,
+        4.0,
+        57.396782
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_open_connector_railing"
+      ],
+      "routing_node": 8,
+      "surface_mesh": "02_TeakDeck",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "connector_railing_03",
+      "furniture_id": "connector_railing",
+      "zone_id": "connector",
+      "floor_id": "L1",
+      "activity_type": "stand_railing",
+      "seat_pos": [
+        75.823,
+        4.0,
+        57.685
+      ],
+      "facing_yaw": 2.3184911,
+      "approach_pos": [
+        75.559027,
+        4.0,
+        57.929782
+      ],
+      "exit_pos": [
+        75.559027,
+        4.0,
+        57.929782
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l1_open_connector_railing"
+      ],
+      "routing_node": 8,
+      "surface_mesh": "02_TeakDeck",
+      "standing_mesh": "02_TeakDeck"
+    },
+    {
+      "slot_id": "spectator_sofa_01",
+      "furniture_id": "spectator_sofa",
+      "zone_id": "spectator",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        75.23,
+        8.6344,
+        66.25
+      ],
+      "facing_yaw": -1.57079633,
+      "approach_pos": [
+        74.6,
+        8.25,
+        66.25
+      ],
+      "exit_pos": [
+        74.6,
+        8.25,
+        66.25
+      ],
+      "seat_height_tier": "low",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_terrace_sofa"
+      ],
+      "routing_node": 59,
+      "surface_mesh": "L2_East_Sofa_Cushion",
+      "standing_mesh": "L2_East_Grandstand_Wood",
+      "access_routes": [
+        [
+          [
+            74.089,
+            7.8,
+            69.228
+          ],
+          [
+            74.259,
+            8.03,
+            68.741
+          ],
+          [
+            74.465,
+            8.25,
+            67.957
+          ]
+        ],
+        [
+          [
+            74.546,
+            7.8,
+            64.878
+          ],
+          [
+            74.611,
+            8.03,
+            65.39
+          ],
+          [
+            74.64,
+            8.25,
+            65.79
+          ]
+        ]
+      ],
+      "sight_pos": [
+        75.23,
+        8.95,
+        66.25
+      ]
+    },
+    {
+      "slot_id": "spectator_sofa_02",
+      "furniture_id": "spectator_sofa",
+      "zone_id": "spectator",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        75.23,
+        8.6327,
+        67.06
+      ],
+      "facing_yaw": -1.57079633,
+      "approach_pos": [
+        74.6,
+        8.25,
+        67.06
+      ],
+      "exit_pos": [
+        74.6,
+        8.25,
+        67.06
+      ],
+      "seat_height_tier": "low",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_terrace_sofa"
+      ],
+      "routing_node": 59,
+      "surface_mesh": "L2_East_Sofa_Cushion",
+      "standing_mesh": "L2_East_Grandstand_Wood",
+      "access_routes": [
+        [
+          [
+            74.089,
+            7.8,
+            69.228
+          ],
+          [
+            74.259,
+            8.03,
+            68.741
+          ],
+          [
+            74.465,
+            8.25,
+            67.957
+          ]
+        ],
+        [
+          [
+            74.546,
+            7.8,
+            64.878
+          ],
+          [
+            74.611,
+            8.03,
+            65.39
+          ],
+          [
+            74.64,
+            8.25,
+            65.79
+          ]
+        ]
+      ],
+      "sight_pos": [
+        75.23,
+        8.95,
+        67.06
+      ]
+    },
+    {
+      "slot_id": "spectator_sofa_03",
+      "furniture_id": "spectator_sofa",
+      "zone_id": "spectator",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        75.05,
+        8.6422,
+        68.08
+      ],
+      "facing_yaw": -1.57079633,
+      "approach_pos": [
+        74.42,
+        8.25,
+        68.08
+      ],
+      "exit_pos": [
+        74.42,
+        8.25,
+        68.08
+      ],
+      "seat_height_tier": "low",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_terrace_sofa"
+      ],
+      "routing_node": 59,
+      "surface_mesh": "L2_East_Sofa_Cushion",
+      "standing_mesh": "L2_East_Grandstand_Wood",
+      "access_routes": [
+        [
+          [
+            74.089,
+            7.8,
+            69.228
+          ],
+          [
+            74.259,
+            8.03,
+            68.741
+          ],
+          [
+            74.465,
+            8.25,
+            67.957
+          ]
+        ],
+        [
+          [
+            74.546,
+            7.8,
+            64.878
+          ],
+          [
+            74.611,
+            8.03,
+            65.39
+          ],
+          [
+            74.64,
+            8.25,
+            65.79
+          ]
+        ]
+      ],
+      "sight_pos": [
+        75.05,
+        8.95,
+        68.08
+      ]
+    },
+    {
+      "slot_id": "l2_suite_01_bed_01",
+      "furniture_id": "l2_suite_01_bed",
+      "zone_id": "l2_suite_01",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        69.7881,
+        8.304,
+        54.7311
+      ],
+      "facing_yaw": -2.09968726,
+      "approach_pos": [
+        69.0024,
+        7.8,
+        54.272
+      ],
+      "exit_pos": [
+        69.0024,
+        7.8,
+        54.272
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_01_bed"
+      ],
+      "routing_node": 307,
+      "surface_mesh": "L2_Guest_01_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_01_bed_02",
+      "furniture_id": "l2_suite_01_bed",
+      "zone_id": "l2_suite_01",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        69.4441,
+        8.304,
+        55.3191
+      ],
+      "facing_yaw": -2.09968726,
+      "approach_pos": [
+        68.6584,
+        7.8,
+        54.86
+      ],
+      "exit_pos": [
+        68.6584,
+        7.8,
+        54.86
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_01_bed"
+      ],
+      "routing_node": 308,
+      "surface_mesh": "L2_Guest_01_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_01_sofa_01",
+      "furniture_id": "l2_suite_01_sofa",
+      "zone_id": "l2_suite_01",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        68.54,
+        8.2959,
+        52.92
+      ],
+      "facing_yaw": -0.38440608,
+      "approach_pos": [
+        68.285,
+        7.8,
+        53.5504
+      ],
+      "exit_pos": [
+        68.285,
+        7.8,
+        53.5504
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 309,
+      "surface_mesh": "L2_Guest_01_Cloud_Chaise",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_01_stool_01",
+      "furniture_id": "l2_suite_01_stool",
+      "zone_id": "l2_suite_01",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        67.299,
+        8.2515,
+        53.963
+      ],
+      "facing_yaw": -1.65593141,
+      "approach_pos": [
+        67.8667,
+        7.8,
+        54.0115
+      ],
+      "exit_pos": [
+        67.8667,
+        7.8,
+        54.0115
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_01_desk",
+        "l2_suite_01_stool"
+      ],
+      "routing_node": 310,
+      "surface_mesh": "L2_Guest_01_Window_Writing_Console",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_02_bed_01",
+      "furniture_id": "l2_suite_02_bed",
+      "zone_id": "l2_suite_02",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        63.852,
+        8.304,
+        54.2799
+      ],
+      "facing_yaw": -1.57608875,
+      "approach_pos": [
+        62.942,
+        7.8,
+        54.275
+      ],
+      "exit_pos": [
+        62.942,
+        7.8,
+        54.275
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_02_bed"
+      ],
+      "routing_node": 315,
+      "surface_mesh": "L2_Guest_02_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_02_bed_02",
+      "furniture_id": "l2_suite_02_bed",
+      "zone_id": "l2_suite_02",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        63.848,
+        8.304,
+        54.9599
+      ],
+      "facing_yaw": -1.57608875,
+      "approach_pos": [
+        63.0,
+        7.8,
+        55.0
+      ],
+      "exit_pos": [
+        63.0,
+        7.8,
+        55.0
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_02_bed"
+      ],
+      "routing_node": 317,
+      "surface_mesh": "L2_Guest_02_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_02_sofa_01",
+      "furniture_id": "l2_suite_02_sofa",
+      "zone_id": "l2_suite_02",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        61.81,
+        8.2868,
+        54.01
+      ],
+      "facing_yaw": 1.2142497,
+      "approach_pos": [
+        62.75,
+        7.8,
+        54.25
+      ],
+      "exit_pos": [
+        62.75,
+        7.8,
+        54.25
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 318,
+      "surface_mesh": "L2_Guest_02_Caned_Conversation_Sofa",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_02_sofa_02",
+      "furniture_id": "l2_suite_02_sofa",
+      "zone_id": "l2_suite_02",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        61.54,
+        8.2872,
+        54.75
+      ],
+      "facing_yaw": 1.2142497,
+      "approach_pos": [
+        62.1772,
+        7.8,
+        54.9873
+      ],
+      "exit_pos": [
+        62.1772,
+        7.8,
+        54.9873
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 319,
+      "surface_mesh": "L2_Guest_02_Caned_Conversation_Sofa",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_02_stool_01",
+      "furniture_id": "l2_suite_02_stool",
+      "zone_id": "l2_suite_02",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        64.391,
+        8.2515,
+        52.961
+      ],
+      "facing_yaw": -3.00210046,
+      "approach_pos": [
+        64.4702,
+        7.8,
+        53.5253
+      ],
+      "exit_pos": [
+        64.4702,
+        7.8,
+        53.5253
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 321,
+      "surface_mesh": "L2_Guest_02_Folded_Timber_Writing_Desk",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_03_bed_01",
+      "furniture_id": "l2_suite_03_bed",
+      "zone_id": "l2_suite_03",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        54.9378,
+        8.304,
+        62.6977
+      ],
+      "facing_yaw": -0.4416246,
+      "approach_pos": [
+        54.5488,
+        7.8,
+        63.5204
+      ],
+      "exit_pos": [
+        54.5488,
+        7.8,
+        63.5204
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_03_bed"
+      ],
+      "routing_node": 330,
+      "surface_mesh": "L2_Guest_03_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_03_bed_02",
+      "furniture_id": "l2_suite_03_bed",
+      "zone_id": "l2_suite_03",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        55.5518,
+        8.304,
+        62.9877
+      ],
+      "facing_yaw": -0.4416246,
+      "approach_pos": [
+        55.1628,
+        7.8,
+        63.8104
+      ],
+      "exit_pos": [
+        55.1628,
+        7.8,
+        63.8104
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_03_bed"
+      ],
+      "routing_node": 331,
+      "surface_mesh": "L2_Guest_03_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_03_sofa_01",
+      "furniture_id": "l2_suite_03_sofa",
+      "zone_id": "l2_suite_03",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        53.55,
+        8.2871,
+        64.08
+      ],
+      "facing_yaw": 1.30787585,
+      "approach_pos": [
+        54.5,
+        7.8,
+        64.625
+      ],
+      "exit_pos": [
+        54.5,
+        7.8,
+        64.625
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_03_sofa"
+      ],
+      "routing_node": 333,
+      "surface_mesh": "L2_Guest_03_Sage_Loveseat",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_03_sofa_02",
+      "furniture_id": "l2_suite_03_sofa",
+      "zone_id": "l2_suite_03",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        53.49,
+        8.2874,
+        64.76
+      ],
+      "facing_yaw": 1.30787585,
+      "approach_pos": [
+        54.1469,
+        7.8,
+        64.9368
+      ],
+      "exit_pos": [
+        54.1469,
+        7.8,
+        64.9368
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_03_sofa"
+      ],
+      "routing_node": 336,
+      "surface_mesh": "L2_Guest_03_Sage_Loveseat",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_03_stool_01",
+      "furniture_id": "l2_suite_03_stool",
+      "zone_id": "l2_suite_03",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        53.699,
+        8.2515,
+        65.302
+      ],
+      "facing_yaw": -0.02101793,
+      "approach_pos": [
+        54.125,
+        7.8,
+        64.75
+      ],
+      "exit_pos": [
+        54.125,
+        7.8,
+        64.75
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 337,
+      "surface_mesh": "L2_Guest_03_Oval_Dressing_Table",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_04_bed_01",
+      "furniture_id": "l2_suite_04_bed",
+      "zone_id": "l2_suite_04",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        54.3506,
+        8.304,
+        67.9839
+      ],
+      "facing_yaw": -0.02274596,
+      "approach_pos": [
+        54.33,
+        7.8,
+        68.8937
+      ],
+      "exit_pos": [
+        54.33,
+        7.8,
+        68.8937
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_04_bed"
+      ],
+      "routing_node": 342,
+      "surface_mesh": "L2_Guest_04_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_04_bed_02",
+      "furniture_id": "l2_suite_04_bed",
+      "zone_id": "l2_suite_04",
+      "floor_id": "L2",
+      "activity_type": "lie",
+      "seat_pos": [
+        55.0306,
+        8.304,
+        67.9999
+      ],
+      "facing_yaw": -0.02274596,
+      "approach_pos": [
+        55.01,
+        7.8,
+        68.9097
+      ],
+      "exit_pos": [
+        55.01,
+        7.8,
+        68.9097
+      ],
+      "seat_height_tier": "none",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_suite_04_bed"
+      ],
+      "routing_node": 344,
+      "surface_mesh": "L2_Guest_04_Duvet_and_Bolstered_Bed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "collision_surface_y": 8.402,
+      "sleep_foot_retract_m": 0.13
+    },
+    {
+      "slot_id": "l2_suite_04_sofa_01",
+      "furniture_id": "l2_suite_04_sofa",
+      "zone_id": "l2_suite_04",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        54.25,
+        8.2895,
+        69.82
+      ],
+      "facing_yaw": 2.40075097,
+      "approach_pos": [
+        54.75,
+        7.8,
+        69.125
+      ],
+      "exit_pos": [
+        54.75,
+        7.8,
+        69.125
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 345,
+      "surface_mesh": "L2_Guest_04_Shell_Daybed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_04_sofa_02",
+      "furniture_id": "l2_suite_04_sofa",
+      "zone_id": "l2_suite_04",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        54.76,
+        8.2877,
+        70.31
+      ],
+      "facing_yaw": 2.40075097,
+      "approach_pos": [
+        55.25,
+        7.8,
+        69.875
+      ],
+      "exit_pos": [
+        55.25,
+        7.8,
+        69.875
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 349,
+      "surface_mesh": "L2_Guest_04_Shell_Daybed",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "l2_suite_04_stool_01",
+      "furniture_id": "l2_suite_04_stool",
+      "zone_id": "l2_suite_04",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        53.27,
+        8.2515,
+        67.651
+      ],
+      "facing_yaw": -1.55378095,
+      "approach_pos": [
+        53.625,
+        7.8,
+        68.0
+      ],
+      "exit_pos": [
+        53.625,
+        7.8,
+        68.0
+      ],
+      "seat_height_tier": "regular",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 352,
+      "surface_mesh": "L2_Guest_04_Blush_Vanity",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "rainforest_sofa_01",
+      "furniture_id": "rainforest_sofa",
+      "zone_id": "rainforest",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        63.35,
+        8.337,
+        77.08
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        63.35,
+        7.8,
+        77.76
+      ],
+      "exit_pos": [
+        63.35,
+        7.8,
+        77.76
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_south_rainforest_sofa"
+      ],
+      "routing_node": 366,
+      "surface_mesh": "Rainforest_Nook_Outdoor_Linen",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "rainforest_sofa_02",
+      "furniture_id": "rainforest_sofa",
+      "zone_id": "rainforest",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        64.17,
+        8.337,
+        77.08
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        64.17,
+        7.8,
+        77.76
+      ],
+      "exit_pos": [
+        64.17,
+        7.8,
+        77.76
+      ],
+      "seat_height_tier": "high",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_south_rainforest_sofa"
+      ],
+      "routing_node": 368,
+      "surface_mesh": "Rainforest_Nook_Outdoor_Linen",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b"
+    },
+    {
+      "slot_id": "seabar_stool_01",
+      "furniture_id": "seabar_stool",
+      "zone_id": "seabar",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        79.45,
+        8.5574,
+        65.47
+      ],
+      "facing_yaw": 1.57079633,
+      "approach_pos": [
+        78.83,
+        7.8,
+        65.47
+      ],
+      "exit_pos": [
+        78.83,
+        7.8,
+        65.47
+      ],
+      "seat_height_tier": "bar_stool",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 369,
+      "surface_mesh": "L2_East_SeaBar_Cushion",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "foot_support_y": 8.02
+    },
+    {
+      "slot_id": "seabar_stool_02",
+      "furniture_id": "seabar_stool",
+      "zone_id": "seabar",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        79.42,
+        8.5574,
+        66.655
+      ],
+      "facing_yaw": 1.57079633,
+      "approach_pos": [
+        78.8,
+        7.8,
+        66.655
+      ],
+      "exit_pos": [
+        78.8,
+        7.8,
+        66.655
+      ],
+      "seat_height_tier": "bar_stool",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 370,
+      "surface_mesh": "L2_East_SeaBar_Cushion",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "foot_support_y": 8.02
+    },
+    {
+      "slot_id": "seabar_stool_03",
+      "furniture_id": "seabar_stool",
+      "zone_id": "seabar",
+      "floor_id": "L2",
+      "activity_type": "sit",
+      "seat_pos": [
+        79.19,
+        8.5571,
+        67.819
+      ],
+      "facing_yaw": 1.57079633,
+      "approach_pos": [
+        78.625,
+        7.8,
+        67.875
+      ],
+      "exit_pos": [
+        78.625,
+        7.8,
+        67.875
+      ],
+      "seat_height_tier": "bar_stool",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 371,
+      "surface_mesh": "L2_East_SeaBar_Cushion",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "foot_support_y": 8.02
+    },
+    {
+      "slot_id": "round_pool_soak_01",
+      "furniture_id": "round_pool",
+      "zone_id": "round_pool",
+      "floor_id": "L2",
+      "activity_type": "pool_soak",
+      "seat_pos": [
+        76.42,
+        8.07,
+        60.91
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        75.05,
+        7.8,
+        62.24
+      ],
+      "exit_pos": [
+        75.05,
+        7.8,
+        62.24
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_round_pool_shallow"
+      ],
+      "routing_node": 373,
+      "surface_mesh": "L2_East_Pool_Shell",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "support_floor_y": 7.85,
+      "water_surface_y": 8.19,
+      "entry_points": [
+        [
+          75.64,
+          8.252,
+          62.2
+        ],
+        [
+          76.08,
+          7.85,
+          61.95
+        ]
+      ]
+    },
+    {
+      "slot_id": "round_pool_soak_02",
+      "furniture_id": "round_pool",
+      "zone_id": "round_pool",
+      "floor_id": "L2",
+      "activity_type": "pool_soak",
+      "seat_pos": [
+        77.44,
+        8.07,
+        60.91
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        75.05,
+        7.8,
+        62.24
+      ],
+      "exit_pos": [
+        75.05,
+        7.8,
+        62.24
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_round_pool_shallow"
+      ],
+      "routing_node": 373,
+      "surface_mesh": "L2_East_Pool_Shell",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "support_floor_y": 7.85,
+      "water_surface_y": 8.19,
+      "entry_points": [
+        [
+          75.64,
+          8.252,
+          62.2
+        ],
+        [
+          76.08,
+          7.85,
+          61.95
+        ]
+      ]
+    },
+    {
+      "slot_id": "round_pool_soak_03",
+      "furniture_id": "round_pool",
+      "zone_id": "round_pool",
+      "floor_id": "L2",
+      "activity_type": "pool_soak",
+      "seat_pos": [
+        76.93,
+        8.07,
+        61.94
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        75.05,
+        7.8,
+        62.24
+      ],
+      "exit_pos": [
+        75.05,
+        7.8,
+        62.24
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "l2_round_pool_shallow"
+      ],
+      "routing_node": 373,
+      "surface_mesh": "L2_East_Pool_Shell",
+      "standing_mesh": "02_TeakDeck",
+      "batch": "07b",
+      "support_floor_y": 7.85,
+      "water_surface_y": 8.19,
+      "entry_points": [
+        [
+          75.64,
+          8.252,
+          62.2
+        ],
+        [
+          76.08,
+          7.85,
+          61.95
+        ]
+      ]
+    },
+    {
+      "slot_id": "spa_submerged_seat_01",
+      "furniture_id": "spa_submerged_seat",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_sit",
+      "seat_pos": [
+        64,
+        -0.195,
+        76.8
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ],
+        [
+          64,
+          -0.35,
+          77.35
+        ]
+      ],
+      "sight_pos": [
+        64,
+        0.56,
+        76.8
+      ]
+    },
+    {
+      "slot_id": "spa_submerged_seat_02",
+      "furniture_id": "spa_submerged_seat",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_sit",
+      "seat_pos": [
+        65,
+        -0.195,
+        76.95
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ],
+        [
+          65,
+          -0.35,
+          77.5
+        ]
+      ],
+      "sight_pos": [
+        65,
+        0.56,
+        76.95
+      ]
+    },
+    {
+      "slot_id": "spa_submerged_seat_03",
+      "furniture_id": "spa_submerged_seat",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_sit",
+      "seat_pos": [
+        66,
+        -0.195,
+        77
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ],
+        [
+          66,
+          -0.35,
+          77.55
+        ]
+      ],
+      "sight_pos": [
+        66,
+        0.56,
+        77
+      ]
+    },
+    {
+      "slot_id": "spa_submerged_seat_04",
+      "furniture_id": "spa_submerged_seat",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_sit",
+      "seat_pos": [
+        67,
+        -0.195,
+        77
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ],
+        [
+          67,
+          -0.35,
+          77.55
+        ]
+      ],
+      "sight_pos": [
+        67,
+        0.56,
+        77
+      ]
+    },
+    {
+      "slot_id": "spa_submerged_seat_05",
+      "furniture_id": "spa_submerged_seat",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_sit",
+      "seat_pos": [
+        68,
+        -0.195,
+        76.85
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ],
+        [
+          68,
+          -0.35,
+          77.39999999999999
+        ]
+      ],
+      "sight_pos": [
+        68,
+        0.56,
+        76.85
+      ]
+    },
+    {
+      "slot_id": "spa_submerged_seat_06",
+      "furniture_id": "spa_submerged_seat",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_sit",
+      "seat_pos": [
+        69,
+        -0.195,
+        76.65
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ],
+        [
+          69,
+          -0.35,
+          77.2
+        ]
+      ],
+      "sight_pos": [
+        69,
+        0.56,
+        76.65
+      ]
+    },
+    {
+      "slot_id": "spa_soak_01",
+      "furniture_id": "spa_basin",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_soak",
+      "seat_pos": [
+        64,
+        -0.15,
+        78.22
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ]
+      ],
+      "sight_pos": [
+        64,
+        0.56,
+        78.22
+      ]
+    },
+    {
+      "slot_id": "spa_soak_02",
+      "furniture_id": "spa_basin",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_soak",
+      "seat_pos": [
+        65.3,
+        -0.15,
+        78.22
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ]
+      ],
+      "sight_pos": [
+        65.3,
+        0.56,
+        78.22
+      ]
+    },
+    {
+      "slot_id": "spa_soak_03",
+      "furniture_id": "spa_basin",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_soak",
+      "seat_pos": [
+        66.6,
+        -0.15,
+        78.22
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ]
+      ],
+      "sight_pos": [
+        66.6,
+        0.56,
+        78.22
+      ]
+    },
+    {
+      "slot_id": "spa_soak_04",
+      "furniture_id": "spa_basin",
+      "zone_id": "spa",
+      "floor_id": "B1",
+      "activity_type": "pool_soak",
+      "seat_pos": [
+        67.9,
+        -0.15,
+        78.22
+      ],
+      "facing_yaw": 0.0,
+      "approach_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "exit_pos": [
+        62.75,
+        0.5,
+        74.25
+      ],
+      "seat_height_tier": "submerged",
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "13:00",
+        "14:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [
+        "b1_spa_deep_edge",
+        "b1_spa_shallow_water"
+      ],
+      "routing_node": 391,
+      "surface_mesh": "B1_Spa_Basin_And_Submerged_Seat",
+      "standing_mesh": "02_TeakDeck_B1_Spa",
+      "batch": "07b",
+      "support_floor_y": -0.35,
+      "water_surface_y": 0.012,
+      "entry_points": [
+        [
+          62.95,
+          0.3595,
+          75.02
+        ],
+        [
+          62.88,
+          0.1937,
+          75.55
+        ],
+        [
+          62.96,
+          0.0605,
+          76.1
+        ],
+        [
+          63.29,
+          -0.1857,
+          76.65
+        ],
+        [
+          63.55,
+          -0.3418,
+          77.37
+        ]
+      ],
+      "sight_pos": [
+        67.9,
+        0.56,
+        78.22
+      ]
+    }
+  ],
+  "routing_07b": {
+    "points": {
+      "300": [76.0, 7.8, 71.5],
+      "301": [76.125, 7.8, 65.125],
+      "302": [73.625, 7.8, 61.25],
+      "303": [72.0, 7.8, 59.25],
+      "304": [68.75, 7.8, 57.5],
+      "305": [68.375, 7.8, 57.375],
+      "306": [68.375, 7.8, 55.25],
+      "307": [69.0, 7.8, 54.25],
+      "308": [68.625, 7.8, 54.875],
+      "309": [68.25, 7.8, 53.5],
+      "310": [67.875, 7.8, 54.0],
+      "311": [68.25, 7.8, 57.25],
+      "312": [63.625, 7.8, 57.125],
+      "313": [63.5, 7.8, 56.75],
+      "314": [63.0, 7.8, 55.375],
+      "315": [63.0, 7.8, 54.25],
+      "316": [70.0, 7.8, 58.125],
+      "317": [63.0, 7.8, 55.0],
+      "318": [62.75, 7.8, 54.25],
+      "319": [62.125, 7.8, 55.0],
+      "320": [63.0, 7.8, 53.625],
+      "321": [64.5, 7.8, 53.5],
+      "322": [66.5, 7.8, 57.875],
+      "323": [65.0, 7.8, 57.875],
+      "324": [63.5, 7.8, 58.25],
+      "325": [61.5, 7.8, 59.25],
+      "326": [59.75, 7.8, 60.5],
+      "327": [56.875, 7.8, 63.5],
+      "328": [55.75, 7.8, 64.0],
+      "329": [55.25, 7.8, 63.875],
+      "330": [54.5, 7.8, 63.5],
+      "331": [55.125, 7.8, 63.75],
+      "332": [54.625, 7.8, 64.625],
+      "333": [54.5, 7.8, 64.625],
+      "334": [56.875, 7.8, 63.625],
+      "335": [54.375, 7.8, 64.75],
+      "336": [54.125, 7.8, 64.875],
+      "337": [54.125, 7.8, 64.75],
+      "338": [56.875, 7.8, 64.375],
+      "339": [56.75, 7.8, 68.375],
+      "340": [56.125, 7.8, 68.5],
+      "341": [55.5, 7.8, 68.875],
+      "342": [54.375, 7.8, 68.875],
+      "343": [57.25, 7.8, 63.875],
+      "344": [55.0, 7.8, 68.875],
+      "345": [54.75, 7.8, 69.125],
+      "346": [58.75, 7.8, 61.75],
+      "347": [58.375, 7.8, 63.0],
+      "348": [56.625, 7.8, 68.5],
+      "349": [55.25, 7.8, 69.875],
+      "350": [53.75, 7.8, 68.875],
+      "351": [53.625, 7.8, 68.5],
+      "352": [53.625, 7.8, 68.0],
+      "353": [58.25, 7.8, 63.625],
+      "354": [58.0, 7.8, 64.625],
+      "355": [57.875, 7.8, 65.5],
+      "356": [57.875, 7.8, 67.375],
+      "357": [58.0, 7.8, 69.0],
+      "358": [58.375, 7.8, 70.25],
+      "359": [59.25, 7.8, 71.5],
+      "360": [63.5, 7.8, 75.375],
+      "361": [64.75, 7.8, 75.375],
+      "362": [65.625, 7.8, 75.875],
+      "363": [65.75, 7.8, 76.25],
+      "364": [65.625, 7.8, 76.75],
+      "365": [65.0, 7.8, 77.875],
+      "366": [63.375, 7.8, 77.75],
+      "367": [64.375, 7.8, 77.875],
+      "368": [64.125, 7.8, 77.75],
+      "369": [78.875, 7.8, 65.5],
+      "370": [78.75, 7.8, 66.625],
+      "371": [78.625, 7.8, 67.875],
+      "372": [76.125, 7.8, 64.625],
+      "373": [75.0, 7.8, 62.25],
+      "374": [56.0, 4, 68.5],
+      "375": [58.125, 4, 70.625],
+      "376": [58.0686, 4.0, 70.9518],
+      "377": [58.1232, 3.92, 71.054],
+      "378": [58.4463, 3.6231, 71.533],
+      "379": [58.6575, 3.2617, 71.8249],
+      "380": [58.8963, 3.0357, 72.132],
+      "381": [59.1279, 2.6737, 72.4097],
+      "382": [59.3904, 2.3682, 72.6966],
+      "383": [59.6646, 2.0627, 72.9724],
+      "384": [59.95, 1.8337, 73.2365],
+      "385": [60.2461, 1.5282, 73.4886],
+      "386": [60.532, 1.1661, 73.7102],
+      "387": [60.8474, 0.8606, 73.9379],
+      "388": [61.0998, 0.6224, 74.1085],
+      "389": [61.2448, 0.4898, 74.1954],
+      "390": [61.25, 0.5, 74.25],
+      "391": [62.75, 0.5, 74.25]
+    },
+    "paths": [
+      [52, 300, 301, 302, 303, 304, 305, 306, 307],
+      [52, 300, 301, 302, 303, 304, 305, 306, 308],
+      [52, 300, 301, 302, 303, 304, 305, 309],
+      [52, 300, 301, 302, 303, 304, 305, 310],
+      [52, 300, 301, 302, 303, 304, 311, 312, 313, 314, 315],
+      [52, 300, 301, 302, 303, 316, 312, 313, 314, 317],
+      [52, 300, 301, 302, 303, 304, 311, 312, 313, 314, 318],
+      [52, 300, 301, 302, 303, 316, 312, 319],
+      [52, 300, 301, 302, 303, 304, 311, 312, 313, 314, 320, 321],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 327, 328, 329, 330],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 327, 328, 329, 331],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 327, 332, 333],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 334, 335, 336],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 327, 335, 337],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 338, 339, 340, 341, 342],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 343, 339, 340, 341, 344],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 338, 339, 340, 341, 345],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 346, 347, 348, 349],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 338, 339, 340, 341, 350, 351, 352],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 346, 347, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366],
+      [52, 300, 301, 302, 303, 316, 322, 323, 324, 325, 326, 346, 347, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 367, 368],
+      [52, 300, 369],
+      [52, 300, 370],
+      [52, 300, 371],
+      [52, 300, 372, 373],
+      [52, 300, 372, 373],
+      [52, 300, 372, 373],
+      [40, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391]
+    ]
+  }
+}
