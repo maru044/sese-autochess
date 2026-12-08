@@ -10,6 +10,7 @@ const HOME := preload("res://scripts/autochess/autochess_home_residents.gd")
 const DAY := preload("res://scripts/autochess/autochess_day_phase.gd")
 const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
 const BOARD := preload("res://scripts/autochess/autochess_board_3d_view.gd")
+const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const MENU := preload("res://scripts/island/island_escape_menu.gd")
 
 var _passed := 0
@@ -50,6 +51,7 @@ func _run() -> void:
 	await _exercise_player(world, slots, pawn, daily, camera)
 	daily.interrupt()
 	pawn.set_physics_process(false)
+	_check_master_pool_motion(slots, pawn, daily)
 	await _exercise_home(world, slots)
 	world.queue_free()
 	await process_frame
@@ -111,6 +113,9 @@ func _check_surfaces(world: Node3D, slots: SLOTS, pawn: PLAYER_SCRIPT) -> void:
 		if kind == "pool_soak":
 			support.y = row.support_floor_y
 		_check(_near_surface(cached[name], support, 0.033), "mesh support " + row.slot_id)
+		if kind == "lie":
+			_check(_near_surface(cached[name], SLOTS.TRANSITION.bed_edge(row), 0.033), "mattress supports the bedside sitting point " + row.slot_id)
+			_check_bed_stages(row)
 		_check(slots.routing.points.has(str(int(row.routing_node))), "routing join for " + row.slot_id)
 		var token := slots.reserve(row.slot_id, 302)
 		_check(token != 0 and slots.occupy(302, token), "claim " + row.slot_id)
@@ -122,6 +127,26 @@ func _check_surfaces(world: Node3D, slots: SLOTS, pawn: PLAYER_SCRIPT) -> void:
 			token = slots.reserve(row.slot_id, 302)
 		slots.release(302, token)
 	_check(counts == {"lie": 8, "sit": 16, "pool_soak": 7, "pool_sit": 6}, "new batch distribution")
+
+func _check_bed_stages(row: Dictionary) -> void:
+	var observed: Array[StringName] = []
+	var position := SLOTS.TRANSITION.occupied_position(row)
+	var flow := SLOTS.TRANSITION.enter(row, position, row.facing_yaw)
+	var stays_on_bedside := true
+	for entering in [true, false]:
+		if not entering:
+			flow = SLOTS.TRANSITION.leave(row, position, row.facing_yaw)
+		for i in 120:
+			if flow.stage == null:
+				break
+			var clip: StringName = flow.stage.motion
+			if clip != &"idle" and (observed.is_empty() or observed[-1] != clip):
+				observed.append(clip)
+			flow.step(1.0 / 60.0)
+			stays_on_bedside = stays_on_bedside and flow.position.is_equal_approx(position)
+	_check(observed == [&"sit_enter", &"lie_sleep", &"sit_idle", &"sit_exit"] and stays_on_bedside,
+		"bedside sitting, reclining, sitting up and standing sequence " + row.slot_id)
+
 
 func _near_surface(faces: PackedVector3Array, point: Vector3, tolerance: float) -> bool:
 	var from := point + Vector3.UP * tolerance
@@ -184,6 +209,69 @@ func _exercise_player(world: Node3D, slots: SLOTS, pawn: PLAYER_SCRIPT, daily: D
 				and pawn.global_position.distance_to(selected.exit_pos) < 0.16
 				and pawn.is_physics_processing(), "actual input exits to dry wood " + picked)
 		daily.interrupt()
+
+func _check_master_pool_motion(slots: SLOTS, pawn: PLAYER_SCRIPT, daily: DAILY) -> void:
+	var pools := 0
+	for row: Dictionary in slots.slots.values():
+		if not row.has("pose_steps"):
+			continue
+		pools += 1
+		pawn.visual.global_rotation.y = row.facing_yaw
+		var claimed := daily.request_slot(row.slot_id, true)
+		_check(claimed, "Master claims pool slot " + row.slot_id)
+		if not claimed:
+			continue
+		_check_master_pool_leg(pawn, daily, &"sit_enter")
+		_check(daily.state == DAILY.State.OCCUPY and pawn.visual.global_position.is_equal_approx(row.pose_steps[-1]),
+			"Master sits at the end of the walking path " + row.slot_id)
+		daily.try_exit()
+		_check_master_pool_leg(pawn, daily, &"sit_exit")
+		_check(not daily.has_activity() and slots.claim_slot(SLOTS.PLAYER_ID).is_empty()
+			and pawn.global_position.distance_to(row.exit_pos) < 0.025, "Master returns to dry ground " + row.slot_id)
+		daily.interrupt()
+	_check(pools == 13, "Master forward-motion checks cover all 13 pool paths")
+
+
+func _check_master_pool_leg(pawn: PLAYER_SCRIPT, daily: DAILY, stationary_motion: StringName) -> void:
+	var flow := daily._transition
+	var forward_steps := 0
+	var clip_steps := 0
+	var stationary_frames := 0
+	var aligned := true
+	var separated := true
+	var forward_playback := true
+	for i in 480:
+		if flow == null or flow.stage == null:
+			break
+		var before := flow.stage.motion
+		var position_before := pawn.visual.global_position
+		var distance_before := flow.walk_distance
+		var sampler := daily._sampler
+		var path_before := "" if sampler == null else sampler.motion_resource
+		var time_before := 0.0 if sampler == null else sampler.time
+		daily.step_logic(1.0 / 60.0)
+		var travel := (pawn.visual.global_position - position_before).slide(Vector3.UP)
+		var stride := flow.walk_distance - distance_before
+		aligned = aligned and stride >= 0.0
+		if travel.length_squared() > 0.00000001:
+			var forward := pawn.visual.global_basis.z.normalized()
+			aligned = aligned and forward.dot(travel.normalized()) > 0.5 and stride > 0.0
+			separated = separated and (stationary_frames == 0 if stationary_motion == &"sit_enter" else stationary_frames > 0)
+			forward_steps += 1
+		if flow.stage == null:
+			continue
+		if before == stationary_motion and flow.stage.motion == stationary_motion:
+			separated = separated and pawn.visual.global_position.is_equal_approx(position_before)
+			stationary_frames += 1
+		if stride > 0.0 and before == &"walk" and flow.stage.motion == &"walk" and path_before == MOTION.DAILY_WALK:
+			var clip_delta := fposmod(sampler.time - time_before, sampler.duration)
+			forward_playback = forward_playback and sampler.motion_resource == MOTION.DAILY_WALK and clip_delta > 0.0
+			forward_playback = forward_playback and absf(clip_delta - stride / SLOTS.TRANSITION.WALK_SPEED) < 0.0001
+			clip_steps += 1
+	_check(aligned and forward_steps > 0, "Master " + String(stationary_motion) + " keeps facing aligned on water steps")
+	_check(separated and stationary_frames > 0, "Master " + String(stationary_motion) + " stays at a fixed point")
+	_check(forward_playback and clip_steps > 0, "Master " + String(stationary_motion) + " samples A05 forward at travel cadence")
+
 
 func _exercise_home(world: Node3D, slots: SLOTS) -> void:
 	var court := world.get_node("Landscape/Structures/CentralCourtyard") as COURT_SCRIPT

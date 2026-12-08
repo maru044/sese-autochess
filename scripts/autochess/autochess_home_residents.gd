@@ -8,7 +8,9 @@ const DAY_PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
 const BOARD_VIEW := preload("res://scripts/autochess/autochess_board_3d_view.gd")
 const COURTYARD := preload("res://scripts/l1_central_courtyard.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
+const WEAPON := preload("res://scripts/autochess/autochess_weapon_attachment.gd")
 const DAILY := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
+const TRANSITION := DAILY.TRANSITION
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const IDLE := preload("res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres")
 const WALK := preload("res://assets/animations/koikatsu_battle/locomotion/shared_world_A05.tres")
@@ -21,9 +23,7 @@ const CACHE_LIMIT := 28
 const ENEMY_VISITOR_BASE := 2_000_000_000
 const ENEMY_ENTRANCE_NODES := [7, 8, 6, 2, 4, 5, 3, 1, 9]
 const PARKED_LIMIT := 2
-const WALK_SPEED := 1.65
-const DAILY_ENTER_TIME := 0.82
-const DAILY_EXIT_TIME := 0.48
+const WALK_SPEED := TRANSITION.WALK_SPEED
 const DAILY_RESERVATION_GRACE := 5.0
 const DAILY_GRAPH := {
 	31: Vector3(60.1, 4.0, 58.32), 32: Vector3(58.25, 4.0, 58.6),
@@ -104,7 +104,7 @@ class Resident:
 	var daily_token := 0
 	var daily_time := 0.0
 	var daily_duration := 0.0
-	var daily_start_yaw := 0.0
+	var daily_transition: TRANSITION
 	var daily_motion := ""
 	var daily_previous := ""
 	var lunch_finished := false
@@ -117,6 +117,8 @@ class Actor:
 	var anchor: Node3D
 	var avatar: MOTION
 	var label: Label3D
+	var weapon: WEAPON
+	var weapon_group: StringName
 
 
 @export var headless_logic_only := false
@@ -177,6 +179,35 @@ func get_enemy_visitors() -> Array[Dictionary]:
 	return visitors
 
 
+func adopt_postbattle_enemy_visitor(row: Dictionary, position: Vector3, yaw: float, avatar: MOTION = null) -> void:
+	if _phase.get_phase() != DAY_PHASE.Phase.POST_BATTLE_REST:
+		return
+	var enemy_id := int(row.enemy_id)
+	var id := enemy_visitor_id(enemy_id)
+	if _enemy_visitors.has(id):
+		return
+	var config := _shop.get_unit_config(row.char_id)
+	var resident := Resident.new()
+	resident.char_id = row.char_id
+	resident.star = int(row.get("star", 1))
+	resident.position = position
+	resident.yaw = yaw
+	resident.graph_anchor = _spa_route_node(position)
+	resident.cell = NO_CELL
+	resident.rest_spa_finished = true
+	resident.idle_remaining = _rng.randf_range(0.4, 1.4)
+	_enemy_visitors[id] = {
+		"instance_id": id, "enemy_id": enemy_id, "char_id": resident.char_id,
+		"display_name": config.display_name, "vrm_path": row.vrm_path,
+		"star": resident.star, "deployed": false, "enemy_guest": true,
+	}
+	_residents[id] = resident
+	if is_instance_valid(avatar):
+		var actor := _create_actor(resident.char_id, null, avatar)
+		if actor != null:
+			_activate_actor(id, resident, actor)
+
+
 func _sync_enemy_visitors() -> void:
 	var phase := _phase.get_phase()
 	if phase < DAY_PHASE.Phase.ENEMY_ARRIVAL or phase > DAY_PHASE.Phase.BATTLE:
@@ -217,6 +248,7 @@ func _clear_enemy_visitors() -> void:
 		if actor != null:
 			_active.erase(id)
 			_actors.erase(actor)
+			_hide_weapon(actor)
 			_detach_meshes(actor.anchor)
 			actor.anchor.queue_free()
 		_board_view.set_unit_arrived_on_board(int(_enemy_visitors[id].enemy_id), false)
@@ -272,6 +304,8 @@ func set_h_performance_borrowed(instance_id: int, borrowed: bool) -> void:
 		_h_performance_borrowed.erase(instance_id)
 	var actor: Actor = _active.get(instance_id)
 	if actor != null:
+		if borrowed:
+			_hide_weapon(actor)
 		var hidden := borrowed or bool(_spa_recovery_borrowed.get(instance_id, false))
 		actor.anchor.visible = not hidden
 		actor.anchor.process_mode = Node.PROCESS_MODE_DISABLED if hidden else Node.PROCESS_MODE_INHERIT
@@ -295,6 +329,8 @@ func set_spa_recovery_borrowed(id: int, borrowed: bool, hide_resident := true) -
 		_spa_recovery_borrowed.erase(id)
 	var actor: Actor = _active.get(id)
 	if actor != null:
+		if borrowed:
+			_hide_weapon(actor)
 		var hidden := is_h_performance_borrowed(id) or bool(_spa_recovery_borrowed.get(id, false))
 		actor.anchor.visible = not hidden
 		actor.anchor.process_mode = Node.PROCESS_MODE_DISABLED if hidden else Node.PROCESS_MODE_INHERIT
@@ -303,7 +339,8 @@ func set_spa_recovery_borrowed(id: int, borrowed: bool, hide_resident := true) -
 	return true
 
 
-func stage_spa_recovery_resident(id: int, point: Vector3, yaw: float, walk_time: float, walking: bool, grip := Vector3.INF) -> void:
+func stage_spa_recovery_resident(id: int, point: Vector3, yaw: float, walk_time: float, walking: bool,
+		grip := Vector3.INF, pose_delta := 1.0 / 30.0) -> void:
 	var resident: Resident = _residents.get(id)
 	if resident == null or not _spa_recovery_borrowed.has(id):
 		return
@@ -315,12 +352,16 @@ func stage_spa_recovery_resident(id: int, point: Vector3, yaw: float, walk_time:
 	actor.anchor.global_position = point
 	actor.anchor.global_rotation.y = yaw
 	actor.label.hide()
+	if pose_delta <= 0.0:
+		return
 	var path: String = WALK.resource_path if walking else IDLE.resource_path
 	if actor.avatar.motion_resource != path:
-		actor.avatar.set_motion(path, false)
+		actor.avatar.begin_pose_blend()
+		actor.avatar.set_motion(path, false, false)
 	actor.avatar.sample_time(fposmod(walk_time, actor.avatar.duration))
 	if grip.is_finite():
 		actor.avatar.fit_drag_hand(grip)
+	actor.avatar.apply_pose_blend(pose_delta)
 
 
 func seat_spa_recovery_resident(id: int, slot_id: String) -> bool:
@@ -333,9 +374,11 @@ func seat_spa_recovery_resident(id: int, slot_id: String) -> bool:
 		return false
 	_spa_recovery_seated[id] = true
 	resident.state = ResidentState.DAILY_OCCUPY
-	resident.position = DAILY.pose_position(row, row.approach_pos, 1.0)
+	resident.position = TRANSITION.occupied_position(row)
+	resident.daily_transition = null
 	resident.yaw = row.facing_yaw
-	resident.daily_duration = INF
+	resident.daily_time = 0.0
+	resident.daily_duration = _rng.randf_range(24.0, 40.0)
 	resident.daily_motion = "sit_talk" if id % 3 == 0 else "sit_idle"
 	_update_actor_pose(id, resident, 0.0)
 	return true
@@ -381,7 +424,7 @@ func get_battle_actor(instance_id: int) -> Dictionary:
 	var actor: Actor = _active.get(instance_id)
 	if actor == null:
 		return {}
-	return {"anchor": actor.anchor, "avatar": actor.avatar}
+	return {"anchor": actor.anchor, "avatar": actor.avatar, "weapon": actor.weapon}
 
 
 func has_battle_actor_failed(instance_id: int) -> bool:
@@ -566,8 +609,7 @@ func _step_resident(id: int, resident: Resident, delta: float) -> void:
 		var travel_time := direction.length() / WALK_SPEED
 		var spent := minf(travel_time, remaining)
 		if travel_time > 0.00001:
-			var angle := atan2(direction.x, direction.z)
-			resident.yaw = lerp_angle(resident.yaw, angle, 1.0 - exp(-9.0 * spent))
+			resident.yaw = MOTION.travel_yaw(resident.yaw, direction, spent, 9.0)
 			resident.position = resident.position.lerp(target, spent / travel_time)
 			resident.walk_elapsed += spent
 		remaining -= spent
@@ -672,7 +714,8 @@ func _walk_route_seconds(from: Vector3, route: Array[Vector3]) -> float:
 
 
 func _daily_reservation_seconds(from: Vector3, route: Array[Vector3], row: Dictionary) -> float:
-	return _walk_route_seconds(from, route) + DAILY.pose_duration(row, DAILY_ENTER_TIME) + DAILY_RESERVATION_GRACE
+	var enter := TRANSITION.enter(row, row.approach_pos, float(row.facing_yaw))
+	return _walk_route_seconds(from, route) + enter.remaining_seconds() + DAILY_RESERVATION_GRACE
 
 
 func _daily_transaction(operation: StringName, result: Dictionary) -> void:
@@ -845,40 +888,39 @@ func _is_morning_public_slot(row: Dictionary) -> bool:
 func _enter_daily(resident: Resident) -> void:
 	resident.state = ResidentState.DAILY_ENTER
 	resident.daily_time = 0.0
-	resident.daily_start_yaw = resident.yaw
+	resident.daily_transition = TRANSITION.enter(_daily.slots[resident.daily_id], resident.position, resident.yaw)
 
 
 func _step_daily(id: int, resident: Resident, delta: float) -> void:
 	var row: Dictionary = _daily.slots[resident.daily_id]
 	resident.daily_time += delta
-	var enter_seconds := DAILY.pose_duration(row, DAILY_ENTER_TIME)
-	var exit_seconds := DAILY.pose_duration(row, DAILY_EXIT_TIME)
-	match resident.state:
-		ResidentState.DAILY_ENTER:
-			var amount := DAILY.pose_amount(row, resident.daily_time, enter_seconds)
-			resident.position = DAILY.pose_position(row, row.approach_pos, amount)
-			resident.yaw = lerp_angle(resident.daily_start_yaw, float(row.facing_yaw), smoothstep(0.0, 0.38, resident.daily_time))
-			if resident.daily_time >= enter_seconds and _daily.occupy(id, resident.daily_token):
-				resident.state = ResidentState.DAILY_OCCUPY
-				resident.daily_time = 0.0
-				resident.daily_duration = _rng.randf_range(42.0, 55.0) if row.activity_type == "dine" else _rng.randf_range(24.0, 40.0)
-				resident.daily_motion = "sit_idle" if id % 3 != 0 else "sit_talk"
-				if row.activity_type == "dine":
-					resident.daily_motion = "sit_dine"
-				elif row.activity_type == "lie":
-					resident.daily_motion = "lie_sleep"
-		ResidentState.DAILY_OCCUPY:
-			if resident.daily_time >= resident.daily_duration:
-				if row.activity_type == "dine" and _daily.phase == "12:00":
-					resident.lunch_finished = true
-				elif row.zone_id == "spa" and _daily.phase == "15:00+":
-					resident.rest_spa_finished = true
-				_exit_daily(id, resident)
-		ResidentState.DAILY_EXIT:
-			var amount := 1.0 - DAILY.pose_amount(row, resident.daily_time, exit_seconds)
-			resident.position = DAILY.pose_position(row, row.exit_pos, amount)
-			if resident.daily_time >= exit_seconds:
-				_interrupt_daily(id, resident)
+	if resident.daily_transition != null:
+		var transition := resident.daily_transition
+		var remaining := transition.step(delta)
+		resident.position = transition.position
+		resident.yaw = transition.yaw
+		if transition.stage != null:
+			return
+		if resident.state == ResidentState.DAILY_EXIT or not _daily.occupy(id, resident.daily_token):
+			_interrupt_daily(id, resident)
+			return
+		resident.daily_transition = null
+		resident.state = ResidentState.DAILY_OCCUPY
+		resident.daily_time = remaining + (TRANSITION.BED_TIME if row.activity_type == "lie" else 0.0)
+		resident.daily_duration = _rng.randf_range(42.0, 55.0) if row.activity_type == "dine" else _rng.randf_range(24.0, 40.0)
+		match row.activity_type:
+			"dine": resident.daily_motion = "sit_dine"
+			"lie": resident.daily_motion = "lie_sleep"
+			"stand_railing", "stand_bar": resident.daily_motion = "idle"
+			_: resident.daily_motion = "sit_idle" if id % 3 != 0 else "sit_talk"
+		return
+	if resident.daily_time < resident.daily_duration:
+		return
+	if row.activity_type == "dine" and _daily.phase == "12:00":
+		resident.lunch_finished = true
+	elif row.zone_id == "spa" and _daily.phase == "15:00+":
+		resident.rest_spa_finished = true
+	_exit_daily(id, resident)
 
 
 func _exit_daily(id: int, resident: Resident) -> void:
@@ -888,6 +930,7 @@ func _exit_daily(id: int, resident: Resident) -> void:
 		_interrupt_daily(id, resident)
 		return
 	_daily.begin_exit(id, resident.daily_token)
+	resident.daily_transition = TRANSITION.leave(_daily.slots[resident.daily_id], resident.position, resident.yaw, resident.daily_transition)
 	resident.state = ResidentState.DAILY_EXIT
 	resident.daily_time = 0.0
 
@@ -899,12 +942,14 @@ func _daily_vacated(id: int, token: int) -> void:
 
 
 func _interrupt_daily(id: int, resident: Resident) -> void:
+	_spa_recovery_seated.erase(id)
 	if resident.daily_token == 0:
 		return
 	if resident.state != ResidentState.DAILY_WALK:
 		resident.position = _daily.slots[resident.daily_id].exit_pos
 	_daily.release(id, resident.daily_token)
 	resident.daily_token = 0
+	resident.daily_transition = null
 	resident.daily_id = ""
 	resident.route.clear()
 	_start_idle(resident)
@@ -915,6 +960,8 @@ func _process(delta: float) -> void:
 	if headless_logic_only or _shop == null:
 		return
 	step_logic(delta)
+	if _phase.is_board_live_phase():
+		WEAPON.update_pulse()
 	_poll_actor_load()
 	_idle_sample_elapsed += delta
 	var pose_step := 0.0
@@ -927,13 +974,20 @@ func _process(delta: float) -> void:
 		var resident: Resident = _residents[id]
 		if _battle_owns_board_actors and resident.cell != NO_CELL:
 			continue
-		_update_actor_pose(id, resident, pose_step, MOTION.pose_in_view(camera, resident.position))
+		_update_actor_pose(id, resident, pose_step, MOTION.pose_in_view(camera, resident.position), delta)
 
 
-func _update_actor_pose(id: int, resident: Resident, idle_delta: float, sample_pose := true) -> void:
+func _update_actor_pose(id: int, resident: Resident, idle_delta: float, sample_pose := true, delta := 0.0) -> void:
 	var actor: Actor = _active.get(id)
 	if actor == null or is_h_performance_borrowed(id) or is_spa_recovery_borrowed(id):
 		return
+	if resident.state == ResidentState.ON_BOARD_READY and _phase.is_board_live_phase():
+		if actor.weapon == null:
+			actor.weapon = WEAPON.new()
+		var palette := WEAPON.ENEMY_THEME if _enemy_visitors.has(id) else WEAPON.ALLY_THEME
+		actor.weapon.equip(actor.avatar, actor.weapon_group, palette, resident.star)
+	else:
+		_hide_weapon(actor)
 	if _battle_owns_board_actors and resident.cell != NO_CELL:
 		actor.label.hide()
 		return
@@ -954,60 +1008,20 @@ func _update_actor_pose(id: int, resident: Resident, idle_delta: float, sample_p
 		return
 	if resident.state >= ResidentState.DAILY_ENTER:
 		var row: Dictionary = _daily.slots[resident.daily_id]
-		if not (row.activity_type in ["stand_railing", "stand_bar"]):
-			_sample_daily_pose(actor.avatar, resident)
-			return
+		var stagger := fmod(resident.position.x * 0.6, 1.25) if resident.daily_motion == "sit_dine" else 0.0
+		actor.avatar.sample_daily_activity(_daily, row, resident.daily_transition, StringName(resident.daily_motion),
+			resident.daily_time + stagger, delta)
+		return
 	var walking := resident.state in [ResidentState.HOME_WALK, ResidentState.MARCH_TO_BOARD, ResidentState.DAILY_WALK]
 	var motion_path: String = WALK.resource_path if walking else IDLE.resource_path
 	if actor.avatar.motion_resource != motion_path:
-		actor.avatar.set_motion(motion_path, false)
+		actor.avatar.begin_pose_blend()
+		actor.avatar.set_motion(motion_path, false, false)
 	if walking:
-		var pose := fmod(resident.walk_elapsed, actor.avatar.duration)
-		if not is_equal_approx(actor.avatar.time, pose):
-			actor.avatar.sample_time(pose)
-	elif idle_delta > 0.0:
-		actor.avatar.sample_time(fmod(actor.avatar.time + idle_delta, actor.avatar.duration))
-
-
-func _sample_daily_pose(avatar: MOTION, resident: Resident) -> void:
-	var row: Dictionary = _daily.slots[resident.daily_id]
-	var motion_id := resident.daily_motion
-	var amount := 1.0
-	if resident.state == ResidentState.DAILY_ENTER:
-		motion_id = "sit_enter"
-		amount = DAILY.pose_amount(row, resident.daily_time, DAILY.pose_duration(row, DAILY_ENTER_TIME))
-	elif resident.state == ResidentState.DAILY_EXIT:
-		motion_id = "sit_exit"
-		amount = 1.0 - DAILY.pose_amount(row, resident.daily_time, DAILY.pose_duration(row, DAILY_EXIT_TIME))
-	if row.activity_type == "lie":
-		motion_id = "lie_sleep"
-	var path := _daily.motion_for(motion_id)
-	if motion_id == "lie_sleep":
-		avatar.sample_daily_sleep(path, resident.daily_time, row.seat_pos, _daily.motions.sleep_contact_clearance_m,
-			amount, row.sleep_foot_retract_m)
-		return
-	var wading: bool = row.has("pose_steps") and amount < 0.8
-	if wading:
-		path = WALK.resource_path
-	if avatar.motion_resource != path:
-		avatar.set_motion(path, false)
-	var stagger := fmod(float(resident.position.x) * 0.6, 1.25) if motion_id == "sit_dine" else 0.0
-	var time := fmod(resident.daily_time + stagger, avatar.duration)
-	if row.has("pose_steps") and not wading and resident.state != ResidentState.DAILY_OCCUPY:
-		var transition := smoothstep(0.8, 1.0, amount)
-		time = avatar.duration * (transition if resident.state == ResidentState.DAILY_ENTER else 1.0 - transition)
-	elif not wading and motion_id in ["sit_enter", "sit_exit"]:
-		var length := DAILY.pose_duration(row, DAILY_ENTER_TIME if resident.state == ResidentState.DAILY_ENTER else DAILY_EXIT_TIME)
-		time = clampf(resident.daily_time / length, 0.0, 1.0) * avatar.duration
-	avatar.sample_time(time)
-	if wading:
-		return
-	if row.has("pose_steps"):
-		amount = smoothstep(0.8, 1.0, amount)
-	var tier: Dictionary = _daily.motions.seat_height_tiers[row.seat_height_tier]
-	var foot_y: float = row.get("foot_support_y", row.get("support_floor_y", row.approach_pos.y))
-	avatar.fit_daily_seat(row.seat_pos, foot_y, tier.pelvis_above_seat_m,
-		float(_daily.motions.floor_contact_clearance_m), amount)
+		actor.avatar.sample_time(fposmod(resident.walk_elapsed, actor.avatar.duration))
+	else:
+		actor.avatar.sample_time(fposmod(actor.avatar.time + idle_delta, actor.avatar.duration))
+	actor.avatar.apply_pose_blend(delta)
 
 
 func _poll_actor_load() -> void:
@@ -1020,7 +1034,8 @@ func _poll_actor_load() -> void:
 		var id := _loading_id
 		_loading_path = ""
 		_loading_id = 0
-		if _residents.has(id) and not is_h_performance_borrowed(id) and not _spa_recovery_borrowed.get(id, false):
+		if (_residents.has(id) and not _active.has(id) and not is_h_performance_borrowed(id)
+				and not _spa_recovery_borrowed.get(id, false)):
 			var resident: Resident = _residents[id]
 			if path != String(_shop.get_unit_config(resident.char_id).vrm_path):
 				return
@@ -1070,10 +1085,17 @@ func _activate_actor(id: int, resident: Resident, actor: Actor) -> void:
 	_publish_arrival(id, resident)
 
 
+func _hide_weapon(actor: Actor) -> void:
+	if actor.weapon != null:
+		actor.weapon.dispose()
+		actor.weapon = null
+
+
 func _release_actor(id: int) -> void:
 	var actor: Actor = _active.get(id)
 	if actor == null:
 		return
+	_hide_weapon(actor)
 	actor.anchor.hide()
 	actor.anchor.process_mode = Node.PROCESS_MODE_DISABLED
 	actor.instance_id = 0
@@ -1108,8 +1130,8 @@ func _touch(actor: Actor) -> void:
 	_actors.append(actor)
 
 
-func _create_actor(char_id: String, model: PackedScene) -> Actor:
-	if model == null:
+func _create_actor(char_id: String, model: PackedScene, existing_avatar: MOTION = null) -> Actor:
+	if model == null and not is_instance_valid(existing_avatar):
 		return null
 	if _actors.size() >= CACHE_LIMIT:
 		var victim: Actor
@@ -1127,21 +1149,25 @@ func _create_actor(char_id: String, model: PackedScene) -> Actor:
 	anchor.name = "Resident_" + char_id
 	anchor.hide()
 	add_child(anchor, true)
-	var avatar := MOTION.new()
-	avatar.preview_model = model
-	avatar.motion_resource = IDLE.resource_path
-	avatar.preview_pose_only = true
-	avatar.horizontal_motion_enabled = false
-	anchor.add_child(avatar)
-	if not avatar.ready_for_review:
-		_detach_meshes(anchor)
-		anchor.queue_free()
-		return null
-	avatar.position.y = float(_shop.get_unit_config(char_id).sole_offset)
-	MTOON.apply(avatar.character, char_id, true)
-	for mesh: MeshInstance3D in avatar.character.find_children("*", "MeshInstance3D", true, false):
-		for layer in [16, 17, 18]:
-			mesh.set_layer_mask_value(layer, true)
+	var avatar := existing_avatar
+	if is_instance_valid(avatar):
+		avatar.reparent(anchor, false)
+	else:
+		avatar = MOTION.new()
+		avatar.preview_model = model
+		avatar.motion_resource = IDLE.resource_path
+		avatar.preview_pose_only = true
+		avatar.horizontal_motion_enabled = false
+		anchor.add_child(avatar)
+		if not avatar.ready_for_review:
+			_detach_meshes(anchor)
+			anchor.queue_free()
+			return null
+		avatar.position.y = float(_shop.get_unit_config(char_id).sole_offset)
+		MTOON.apply(avatar.character, char_id, true)
+		for mesh: MeshInstance3D in avatar.character.find_children("*", "MeshInstance3D", true, false):
+			for layer in [16, 17, 18]:
+				mesh.set_layer_mask_value(layer, true)
 
 	var label := Label3D.new()
 	label.name = "StarRank"
@@ -1159,6 +1185,7 @@ func _create_actor(char_id: String, model: PackedScene) -> Actor:
 	actor.anchor = anchor
 	actor.avatar = avatar
 	actor.label = label
+	actor.weapon_group = StringName(_shop.get_unit_motion(char_id).get("weapon_group", ""))
 	_actors.append(actor)
 	return actor
 
@@ -1171,6 +1198,7 @@ func _exit_tree() -> void:
 		ResourceLoader.load_threaded_get(_loading_path)
 		_loading_path = ""
 	for actor in _actors:
+		_hide_weapon(actor)
 		if is_instance_valid(actor.anchor):
 			_detach_meshes(actor.anchor)
 

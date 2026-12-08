@@ -1,5 +1,11 @@
 extends Node3D
 const HUMANOID_RIG := preload("res://scripts/characters/humanoid_rig.gd")
+const EXPRESSIONS := preload("res://scripts/characters/vrm_expression_driver.gd")
+const DAILY := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
+const TRANSITION := DAILY.TRANSITION
+const DAILY_WALK := "res://assets/animations/koikatsu_battle/locomotion/shared_world_A05.tres"
+const DAILY_IDLE := "res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres"
+const POSE_BLEND_TIME := 0.18
 ## Immutable shared clip; per-instance rest calibration and physics state only.
 signal initialized
 @export_file("*.vrm") var model_resource := ""
@@ -46,6 +52,11 @@ var pelvis := -1
 var body_root := -1
 var root_displacement := Vector3.ZERO
 var _model_origin := Vector3.ZERO
+var _blend_rotations: Array[Quaternion] = []
+var _blend_positions := PackedVector3Array()
+var _blend_origin := Vector3.ZERO
+var _blend_elapsed := 0.0
+var _blend_duration := 0.0
 var _daily_standing_rotations := PackedVector4Array()
 var _daily_standing_positions := PackedVector3Array()
 var _skeleton_in_actor := Transform3D.IDENTITY
@@ -59,6 +70,9 @@ var seated_skirt_half_extents := Vector2.ZERO
 var seated_skirt_bone_clearance := 0.056
 var seated_skirt_support_transform := Transform3D.IDENTITY
 var _seated_skirt_bones: Array[int] = []
+var expression_driver: EXPRESSIONS
+var expressions_enabled := true
+var _expression_seed := 0.0
 
 func _is_spring_radius_valid(spring: Resource) -> bool:
 	if not ("hit_radius_scale" in spring and "hit_radius" in spring):
@@ -143,6 +157,9 @@ func _ready() -> void:
 	_current_rotations.resize(rest_local.size())
 	_model_origin = character.position
 	_skeleton_in_actor = global_transform.affine_inverse() * skeleton.global_transform
+	expression_driver = EXPRESSIONS.new()
+	expression_driver.bind(character)
+	_expression_seed = fmod(float(absi(get_instance_id())) * 0.6180339, 4.5)
 	if existing_character != null:
 		ready_for_review = true
 		set_process(false)
@@ -243,6 +260,8 @@ func sample_time(value: float) -> void:
 	if not _seated_skirt_bones.is_empty():
 		_support_seated_skirt()
 	skeleton.force_update_all_bone_transforms()
+	if expressions_enabled and expression_driver != null and expression_driver.is_bound():
+		expression_driver.sample_for_motion(motion_resource, time, _expression_seed)
 
 func _support_seated_skirt() -> void:
 	var to_seat := seated_skirt_support_transform.affine_inverse() * skeleton.global_transform
@@ -259,6 +278,66 @@ func _support_seated_skirt() -> void:
 		var index := _seated_skirt_bones[i]
 		var parent := skeleton.get_bone_global_pose(parents[index])
 		skeleton.set_bone_pose_position(index, parent.affine_inverse() * targets[i])
+
+static func travel_yaw(previous_yaw: float, travel: Vector3, delta: float, response: float) -> float:
+	if Vector2(travel.x, travel.z).length_squared() <= 0.00000001:
+		return previous_yaw
+	var heading := atan2(travel.x, travel.z)
+	var lag := angle_difference(heading, previous_yaw) * exp(-response * delta)
+	return heading + clampf(lag, -PI / 4.0, PI / 4.0)
+
+
+func begin_pose_blend(seconds := POSE_BLEND_TIME) -> void:
+	_blend_duration = seconds
+	_blend_elapsed = 0.0
+	_blend_origin = character.position
+	_blend_rotations.resize(skeleton.get_bone_count())
+	_blend_positions.resize(skeleton.get_bone_count())
+	for i in skeleton.get_bone_count():
+		_blend_rotations[i] = skeleton.get_bone_pose_rotation(i)
+		_blend_positions[i] = skeleton.get_bone_pose_position(i)
+
+
+func apply_pose_blend(delta: float) -> void:
+	if _blend_elapsed >= _blend_duration:
+		return
+	_blend_elapsed = minf(_blend_duration, _blend_elapsed + delta)
+	var weight := smoothstep(0.0, _blend_duration, _blend_elapsed)
+	for i in _blend_rotations.size():
+		skeleton.set_bone_pose_rotation(i, _blend_rotations[i].slerp(skeleton.get_bone_pose_rotation(i), weight))
+		skeleton.set_bone_pose_position(i, _blend_positions[i].lerp(skeleton.get_bone_pose_position(i), weight))
+	character.position = _blend_origin.lerp(character.position, weight)
+	skeleton.force_update_all_bone_transforms()
+
+
+func sample_daily_activity(slots: DAILY, row: Dictionary, transition: TRANSITION, occupation: StringName,
+		idle_time: float, delta: float) -> void:
+	var moving := transition != null and transition.stage != null
+	var clip := transition.stage.motion if moving else occupation
+	var elapsed := transition.elapsed if moving else idle_time
+	var path := DAILY_IDLE if clip == &"idle" else (DAILY_WALK if clip == &"walk" else slots.motion_for(clip))
+	if motion_resource != path:
+		var bed_recline: bool = moving and row.activity_type == "lie" and clip in [&"lie_sleep", &"sit_idle"]
+		begin_pose_blend(TRANSITION.BED_TIME if bed_recline else POSE_BLEND_TIME)
+		set_motion(path, false, false)
+	if clip == &"lie_sleep":
+		sample_daily_sleep(path, elapsed, row.seat_pos, slots.motions.sleep_contact_clearance_m, 1.0, row.sleep_foot_retract_m)
+	else:
+		var clip_time := fposmod(elapsed, duration)
+		if clip == &"walk":
+			clip_time = fposmod(transition.walk_distance / TRANSITION.WALK_SPEED, duration)
+		elif clip in [&"sit_enter", &"sit_exit"]:
+			clip_time = clampf(elapsed / transition.stage.seconds, 0.0, 1.0) * duration
+		sample_time(clip_time)
+		if clip not in [&"walk", &"idle"]:
+			var in_bed: bool = row.activity_type == "lie"
+			var seat: Vector3 = TRANSITION.bed_edge(row) if in_bed else row.seat_pos
+			var tier: Dictionary = slots.motions.seat_height_tiers["regular" if in_bed else row.seat_height_tier]
+			var support: float = row.get("foot_support_y", row.get("support_floor_y", row.approach_pos.y))
+			fit_daily_seat(seat, support, tier.pelvis_above_seat_m, slots.motions.floor_contact_clearance_m,
+				transition.fit_amount() if moving else 1.0)
+	apply_pose_blend(delta)
+
 
 func fit_daily_seat(seat: Vector3, ground_y: float, pelvis_clearance: float, sole_clearance: float, amount: float) -> void:
 	if amount <= 0.0:
@@ -279,7 +358,7 @@ func fit_daily_seat(seat: Vector3, ground_y: float, pelvis_clearance: float, sol
 
 func sample_daily_sleep(path: String, clip_time: float, center: Vector3, clearance: float,
 		amount: float, foot_retract: float) -> void:
-	if _daily_standing_rotations.is_empty():
+	if amount < 1.0 and _daily_standing_rotations.is_empty():
 		set_motion("res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres", false, false)
 		sample_time(0.0)
 		for i in skeleton.get_bone_count():
@@ -365,13 +444,21 @@ func _place_seated_foot(side: String, offset: Vector3, down: Vector3, knee_direc
 
 
 func _aim_bone_at(index: int, current_end: Vector3, target_end: Vector3) -> void:
-	var pose := skeleton.get_bone_global_pose(index)
+	_aim_bone(skeleton, index, current_end, target_end)
+
+
+static func _aim_bone(rig: Skeleton3D, index: int, current_end: Vector3, target_end: Vector3) -> void:
+	var pose := rig.get_bone_global_pose(index)
 	var turn := Quaternion((current_end - pose.origin).normalized(), (target_end - pose.origin).normalized())
-	_set_skeleton_rotation(index, turn * pose.basis.get_rotation_quaternion())
+	_set_bone_rotation(rig, index, turn * pose.basis.get_rotation_quaternion())
 
 func _set_skeleton_rotation(index: int, turn: Quaternion) -> void:
-	var parent := skeleton.get_bone_global_pose(parents[index])
-	skeleton.set_bone_pose_rotation(index, (parent.basis.get_rotation_quaternion().inverse() * turn).normalized())
+	_set_bone_rotation(skeleton, index, turn)
+
+
+static func _set_bone_rotation(rig: Skeleton3D, index: int, turn: Quaternion) -> void:
+	var parent := rig.get_bone_global_pose(rig.get_bone_parent(index))
+	rig.set_bone_pose_rotation(index, (parent.basis.get_rotation_quaternion().inverse() * turn).normalized())
 
 func _lift_wrists(distance_m: float) -> void:
 	# A furniture clip can lift its wrist contact without sliding the feet or stretching the arm.
@@ -400,28 +487,39 @@ func _lift_wrists(distance_m: float) -> void:
 
 ## Fit a contact palm without translating the group or stretching the arm.
 func fit_drag_hand(point: Vector3) -> void:
-	var toward := (point - _daily_bone_world("RightHand")).slide(Vector3.UP).normalized()
-	fit_palm_to_surface("Right", point, toward, 0.0)
+	fit_drag_grip(skeleton, semantic_bones, point)
+
+
+static func fit_drag_grip(rig: Skeleton3D, bones: Dictionary, point: Vector3) -> void:
+	var index: int = bones.get("RightHand", -1)
+	if index < 0:
+		return
+	var toward := (point - rig.to_global(rig.get_bone_global_pose(index).origin)).slide(Vector3.UP).normalized()
+	_fit_palm(rig, bones, "Right", point, toward, 0.0)
 
 
 func fit_palm_to_surface(side: String, point: Vector3, inward: Vector3, depth: float) -> void:
-	var upper: int = semantic_bones.get(side + "UpperArm", -1)
-	var lower: int = semantic_bones.get(side + "LowerArm", -1)
-	var hand: int = semantic_bones.get(side + "Hand", -1)
+	_fit_palm(skeleton, semantic_bones, side, point, inward, depth)
+
+
+static func _fit_palm(rig: Skeleton3D, bones: Dictionary, side: String, point: Vector3, inward: Vector3, depth: float) -> void:
+	var upper: int = bones.get(side + "UpperArm", -1)
+	var lower: int = bones.get(side + "LowerArm", -1)
+	var hand: int = bones.get(side + "Hand", -1)
 	if mini(upper, mini(lower, hand)) < 0:
 		return
-	var shoulder := skeleton.get_bone_global_pose(upper).origin
-	var elbow := skeleton.get_bone_global_pose(lower).origin
-	var hand_pose := skeleton.get_bone_global_pose(hand)
+	var shoulder := rig.get_bone_global_pose(upper).origin
+	var elbow := rig.get_bone_global_pose(lower).origin
+	var hand_pose := rig.get_bone_global_pose(hand)
 	var wrist := hand_pose.origin
 	var palm := wrist
-	var knuckle: int = semantic_bones.get(side + "MiddleProximal", -1)
+	var knuckle: int = bones.get(side + "MiddleProximal", -1)
 	if knuckle >= 0:
-		palm = wrist.lerp(skeleton.get_bone_global_pose(knuckle).origin, 0.63)
-	var world_palm := skeleton.to_global(palm)
+		palm = wrist.lerp(rig.get_bone_global_pose(knuckle).origin, 0.63)
+	var world_palm := rig.to_global(palm)
 	var shift := inward * (depth - (world_palm - point).dot(inward))
 	shift.y += point.y - world_palm.y
-	var target := skeleton.to_local(world_palm + shift.limit_length(0.37)) - (palm - wrist)
+	var target := rig.to_local(world_palm + shift.limit_length(0.37)) - (palm - wrist)
 	var upper_length := shoulder.distance_to(elbow)
 	var lower_length := wrist.distance_to(elbow)
 	var reach := target - shoulder
@@ -436,9 +534,9 @@ func fit_palm_to_surface(side: String, point: Vector3, inward: Vector3, depth: f
 		bend = Vector3.RIGHT.slide(direction).normalized()
 	var extension := (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
 	var height := sqrt(maxf(0.0, upper_length * upper_length - extension * extension))
-	_aim_bone_at(upper, elbow, shoulder + direction * extension + bend * height)
-	_aim_bone_at(lower, skeleton.get_bone_global_pose(hand).origin, shoulder + direction * distance)
-	_set_skeleton_rotation(hand, hand_pose.basis.get_rotation_quaternion())
+	_aim_bone(rig, upper, elbow, shoulder + direction * extension + bend * height)
+	_aim_bone(rig, lower, rig.get_bone_global_pose(hand).origin, shoulder + direction * distance)
+	_set_bone_rotation(rig, hand, hand_pose.basis.get_rotation_quaternion())
 
 
 func seek(value: float) -> void:

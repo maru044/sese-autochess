@@ -500,7 +500,7 @@ func finish_effects(units: Array, script: Dictionary, killers: Dictionary) -> vo
 			target.cell = next
 			occupied[next] = true
 		if original != target.cell:
-			script.buffs.append({"kind": &"knockback", "target_id": target.id, "from": original, "cell": target.cell})
+			script.buffs.append({"kind": &"knockback", "source_id": push.source.id, "target_id": target.id, "from": original, "cell": target.cell})
 	var acting_ids := {}
 	for action in script.actions:
 		acting_ids[action.unit_id] = true
@@ -626,7 +626,8 @@ func _tempo(source: Dictionary, allies: Array, p: Dictionary, script: Dictionary
 			_status(source, ally, values, int(p.get("duration", 1)), script, &"tempo", immediate)
 		if not immediate and (p.has("cd_reduction") or p.get("cd_reset", false)):
 			_pending.append({"kind": &"cd", "target": ally, "reduction": int(p.get("cd_reduction", 0)), "reset": bool(p.get("cd_reset", false))})
-			script.buffs.append({"kind": &"cd", "source_id": source.id, "target_id": ally.id, "next_tick": _tick + 1})
+			script.buffs.append({"kind": &"cd", "source_id": source.id, "target_id": ally.id, "next_tick": _tick + 1,
+				"reset": bool(p.get("cd_reset", false))})
 
 
 func _apply_offensive_debuff(source: Dictionary, target: Dictionary, p: Dictionary, script: Dictionary) -> void:

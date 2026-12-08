@@ -142,6 +142,7 @@ func _attach_autochess() -> void:
 	_battle_director.preview = battle
 	add_child(_battle_director)
 	_battle_director.bind(shop, day_phase, residents, board_view, central_courtyard)
+	_battle_director.set_top_right_hud(controller.get_top_right_hud())
 	if daily_slots != null and b1_pool_water != null:
 		_spa_recovery = SPA_RECOVERY.new()
 		_spa_recovery.name = "IslandPostbattleSpaRecovery"
@@ -336,9 +337,12 @@ func _run_spa_drag_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE,
 			_h_preview_error("Could not load the allied haul actor")
 			return
 		await get_tree().process_frame
-	player.set_physics_process(false)
-	player.global_position = Vector3(57.9, 4.0, 62.5)
+	player.global_position = Vector3(57.9, 4.02, 62.5)
+	player.velocity = Vector3.ZERO
+	player.camera_pivot.rotation.y = PI
 	player.visual.rotation.y = 0.0
+	player.automation_enabled = true
+	player.test_move = Vector2.ZERO
 	residents.update_battle_position(survivor_id, Vector3(57.05, 4.0, 64.4))
 	var roster := {
 		"fallen_allies": [_spa_preview_operator(shop, fallen_id, fallen.char_id, Vector3(57.96, 4.0, 61.57))],
@@ -363,13 +367,11 @@ func _run_spa_drag_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE,
 	if not _spa_recovery.press_interact() or _spa_recovery.master_body != fallen_id:
 		_h_preview_error("Master could not take hold of the preview ragdoll")
 		return
-	player.actor.set_state(&"walk")
+	player.test_move = Vector2(0.0, -0.32)
 	for i in 300:
 		await get_tree().physics_frame
-		if i < 80:
-			player.global_position.z += 0.013
-		else:
-			player.actor.set_state(&"idle")
+		if i >= 80:
+			player.test_move = Vector2.ZERO
 		if i >= 48 and _spa_recovery.haulers.values().all(
 				func(hauler): return hauler.state == SPA_RECOVERY.HaulState.DRAG_TO_SPA):
 			break
@@ -380,7 +382,7 @@ func _run_spa_drag_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE,
 	if not await _save_h_preview(SPA_CAPTURE_DIR, "01-postbattle-drag-corridor.png", "SPA"):
 		return
 	_spa_recovery.release_master()
-	player.actor.set_state(&"idle")
+	player.test_move = Vector2.ZERO
 	player.visual.hide()
 	_h_preview_camera(Vector3(62.35, 2.55, 79.6), Vector3(63.55, 0.23, 76.65), 60.0)
 	var wait_until := Time.get_ticks_msec() + 110000

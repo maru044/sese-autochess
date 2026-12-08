@@ -12,6 +12,9 @@ const HOME := preload("res://scripts/autochess/autochess_home_residents.gd")
 const BOARD := preload("res://scripts/autochess/autochess_board_3d_view.gd")
 const COURTYARD := preload("res://scripts/l1_central_courtyard.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
+const WEAPON := preload("res://scripts/autochess/autochess_weapon_attachment.gd")
+const STATS := preload("res://scripts/autochess/autochess_battle_stats.gd")
+const STATS_PANEL := preload("res://scripts/autochess/autochess_battle_stats_panel.gd")
 const IDLE := preload("res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres")
 const WALK := preload("res://assets/animations/koikatsu_battle/locomotion/shared_world_A05.tres")
 const MELEE := preload("res://assets/animations/koikatsu_battle/kk_battle_dual_blades_1_00_attack_00.tres")
@@ -45,6 +48,7 @@ class Fighter:
 	var allied := true
 	var anchor: Node3D
 	var avatar: MOTION
+	var weapon: WEAPON
 	var status: Node3D
 	var hp: MeshInstance3D
 	var shield: MeshInstance3D
@@ -111,6 +115,8 @@ var _saved_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _changed_mouse_mode := false
 var _effects: BATTLE_VFX
 var _motion_cache: Dictionary = {}
+var _stats: STATS
+var _stats_panel: STATS_PANEL
 var _hud: PanelContainer
 var _summary: Label
 var _next: Button
@@ -134,6 +140,11 @@ func bind(shop: SHOP, day_phase: DAY, home: HOME, board_view: BOARD, courtyard: 
 	_phase.battle_exit_guard = _can_exit_battle
 	if _phase.get_phase() == DAY.Phase.BATTLE:
 		_start_battle()
+
+
+func set_top_right_hud(control: Control) -> void:
+	if _stats_panel != null:
+		_stats_panel.set_top_avoid_control(control)
 
 
 func next_tick() -> bool:
@@ -177,8 +188,9 @@ func _pose_toggle_text() -> String:
 func resolve_remaining() -> void:
 	if state == State.INACTIVE or state == State.REPORT:
 		return
+	_stats.ingest_tick(_tick_script)
 	while not _engine.finished:
-		_engine.step_tick()
+		_stats.ingest_tick(_engine.step_tick())
 	_tick_script = _engine.get_battle_status()
 	_effects.clear()
 	_apply_results(_tick_script, true)
@@ -243,6 +255,8 @@ func _start_battle() -> void:
 	for unit in _shop.board:
 		_board.set_unit_arrived_on_board(int(unit.instance_id), true)
 	_initial = _engine.get_units()
+	_stats.reset(_initial, _engine._catalog)
+	_stats_panel.begin(_stats)
 	_tick_script = _engine.get_battle_status()
 	_effects = BATTLE_VFX.new()
 	add_child(_effects)
@@ -262,6 +276,7 @@ func _start_battle() -> void:
 func _process(delta: float) -> void:
 	if state == State.INACTIVE:
 		return
+	WEAPON.update_pulse()
 	if pose_scheduling_enabled:
 		_pose_clock += delta
 		_pose_frame_group = 1 - _pose_frame_group
@@ -331,7 +346,8 @@ func _add_fighter(unit: Dictionary, resident: Dictionary) -> void:
 	var fighter := Fighter.new()
 	fighter.id = int(unit.id)
 	fighter.allied = unit.side == &"player"
-	_load_fighter_motions(fighter, _shop.get_unit_motion(unit.char_id), _shop.get_unit_skill(unit.char_id))
+	var profile := _shop.get_unit_motion(unit.char_id)
+	_load_fighter_motions(fighter, profile, _shop.get_unit_skill(unit.char_id))
 	if resident.is_empty():
 		fighter.anchor = Node3D.new()
 		add_child(fighter.anchor)
@@ -339,6 +355,11 @@ func _add_fighter(unit: Dictionary, resident: Dictionary) -> void:
 		fighter.anchor = resident.anchor
 		fighter.avatar = resident.avatar
 	if fighter.avatar != null:
+		fighter.weapon = resident.get("weapon")
+		if fighter.weapon == null:
+			fighter.weapon = WEAPON.new()
+		var palette := WEAPON.ALLY_THEME if fighter.allied else WEAPON.ENEMY_THEME
+		fighter.weapon.equip(fighter.avatar, StringName(profile.get("weapon_group", "")), palette, int(unit.star))
 		fighter.status_height = clampf(fighter.avatar.target_height * 1.90 + 0.34, 1.8, 2.3)
 		fighter.idle_time = fighter.avatar.time
 	fighter.pose_group = _fighters.size() % 2
@@ -443,20 +464,18 @@ func _play_moves(elapsed: float, delta: float) -> void:
 			playback.segment += 1
 		var from := playback.points[playback.segment - 1]
 		var to := playback.points[playback.segment]
-		var direction := to - from
-		var yaw := atan2(direction.x, direction.z)
-		var travel_delta := minf(delta, maxf(0.0, playback.duration - elapsed + delta))
-		fighter.anchor.global_rotation.y = lerp_angle(fighter.anchor.global_rotation.y, yaw, 1.0 - exp(-9.0 * travel_delta))
+		var segment_start := playback.distances[playback.segment - 1]
+		var segment_length := playback.distances[playback.segment] - segment_start
+		var target := from.lerp(to, clampf((distance - segment_start) / segment_length, 0.0, 1.0))
+		var travel := target - fighter.anchor.global_position
+		fighter.anchor.global_rotation.y = MOTION.travel_yaw(fighter.anchor.global_rotation.y, travel, delta, 9.0)
+		_position(fighter, target)
 		if elapsed >= playback.duration:
 			playback.arrived = true
-			_position(fighter, playback.points[-1])
 			if playback.phase_step:
 				_effects.dash_ribbon(playback.last_trail, playback.points[-1], fighter.vfx_tint)
 			_motion(fighter, IDLE)
 			continue
-		var segment_start := playback.distances[playback.segment - 1]
-		var segment_length := playback.distances[playback.segment] - segment_start
-		_position(fighter, from.lerp(to, (distance - segment_start) / segment_length))
 		if fighter.avatar != null:
 			_sample_pose(fighter, fmod(elapsed, fighter.avatar.duration))
 		if playback.phase_step and trace:
@@ -641,6 +660,8 @@ func _finish_tick() -> void:
 
 
 func _apply_results(result: Dictionary, snap: bool) -> void:
+	if _stats.ingest_tick(result):
+		_stats_panel.refresh()
 	for unit in result.units:
 		var fighter: Fighter = _fighters.get(unit.id)
 		if fighter == null:
@@ -856,10 +877,13 @@ func _show_report() -> void:
 	]
 	_report_text.text += "\n阵营羁绊 +%dG  |  次日免费刷新 +%d" % [_tick_script.faction_gold, _tick_script.faction_free_refreshes]
 	_report.show()
+	_stats_panel.show_report(_tick_script)
 
 
 func _cleanup() -> void:
 	for fighter: Fighter in _fighters.values():
+		if fighter.weapon != null:
+			fighter.weapon.dispose()
 		fighter.status.hide()
 		fighter.status.queue_free()
 		if fighter.avatar == null:
@@ -869,6 +893,8 @@ func _cleanup() -> void:
 	_initial.clear()
 	_tick_script.clear()
 	_motion_cache.clear()
+	_stats.reset([])
+	_stats_panel.clear()
 	_engine.clear_battle()
 	if _effects != null:
 		_effects.clear()
@@ -898,6 +924,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_N: next_tick()
 		KEY_M: _toggle_auto()
 		KEY_K: resolve_remaining()
+		KEY_V: _stats_panel.toggle_collapsed()
 		KEY_F4: set_pose_scheduling(not pose_scheduling_enabled)
 		KEY_ENTER, KEY_KP_ENTER:
 			if state != State.REPORT:
@@ -974,6 +1001,10 @@ func _build_hud() -> void:
 	body.add_child(_report_text)
 	_button(body, "进入战后休息 15:00+ [Enter]", enter_rest)
 	_report.hide()
+	_stats = STATS.new()
+	_stats_panel = STATS_PANEL.new()
+	screen.add_child(_stats_panel)
+	_stats_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _panel(parent: Control) -> PanelContainer:

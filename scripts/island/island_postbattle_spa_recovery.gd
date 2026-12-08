@@ -19,6 +19,7 @@ const POOL_RECOVERY := Vector3(64.1, -0.16, 77.8)
 const VILLA_BOUNDS := Rect2(52.0, 52.0, 28.5, 30.5)
 const DRAG_RANGE := 3.2
 const DRAG_SPEED := 1.15
+const GRASP_TIME := 0.42
 const ENEMY_SEAT_LIMIT := 4
 const ENEMY_SLOT_OWNER_OFFSET := -1000
 const RESIDUAL_TIMEOUT := 95.0
@@ -33,6 +34,7 @@ enum HaulState { SEEK_CORPSE, DRAG_TO_SPA, DROP_IN_POOL }
 class Body:
 	var model: CORPSE
 	var name := ""
+	var star := 1
 	var hauler := 0
 	var wet_time := 0.0
 	var age := 0.0
@@ -43,6 +45,7 @@ class Body:
 
 class Hauler:
 	var id := 0
+	var enemy: Dictionary = {}
 	var position := Vector3.ZERO
 	var yaw := 0.0
 	var state := HaulState.SEEK_CORPSE
@@ -54,6 +57,12 @@ class Hauler:
 	var stall_time := 0.0
 	var last_progress := Vector3.INF
 	var stride := 0.0
+	var idle_time := 0.0
+	var seat_time := 0.0
+	var seat_duration := 0.0
+	var seat_exit: SLOTS.TRANSITION
+	var grasp_offset := Vector3.ZERO
+	var grasp_time := 0.0
 	var lift := 0.65
 	var anchor: Node3D
 	var avatar: MOTION
@@ -77,6 +86,8 @@ var _player: PLAYER
 var _pool: MeshInstance3D
 var _master_anchor: Node3D
 var _master_limb := ""
+var _master_grasp_offset := Vector3.ZERO
+var _master_grasp_time := 0.0
 var _hint: Label
 var _hover: Dictionary = {}
 var _effects: Node3D
@@ -85,6 +96,7 @@ var _entry_path := PackedVector3Array()
 var _seat_ids: Array[String] = []
 var _running := false
 var _pose_clock := 0.0
+var _seat_rng := RandomNumberGenerator.new()
 var _external_input_lock := false
 var _shop_interact: Callable
 
@@ -98,6 +110,7 @@ func bind(shop: SHOP, phase: PHASE, home: HOME, slots: SLOTS, player: PLAYER = n
 	_player = player
 	_pool = pool
 	_shop_interact = shop_interact
+	_seat_rng.seed = 32981
 	for id: int in SPA_ROUTE_NODES:
 		_corridor.append(_home.spa_route_point(id))
 	_entry_path = slots.slots.spa_submerged_seat_01.pose_steps.slice(1, -1)
@@ -152,6 +165,7 @@ func _begin(roster: Dictionary) -> void:
 		for row: Dictionary in roster[group]:
 			var id := int(row.get("instance_id", row.get("enemy_id", 0)))
 			var body := Body.new()
+			body.star = int(row.get("star", 1))
 			body.name = String(_shop.get_unit_config(row.char_id).get("display_name", row.char_id))
 			body.model = CORPSE.new()
 			body.model.name = "Ragdoll_%d" % id
@@ -198,6 +212,10 @@ func _add_ally_hauler(id: int) -> void:
 func _add_enemy(row: Dictionary, point: Vector3) -> Hauler:
 	var id := int(row.enemy_id)
 	var hauler := _create_hauler(id, point)
+	hauler.enemy = {
+		"enemy_id": id, "char_id": row.char_id, "vrm_path": row.vrm_path,
+		"star": int(row.get("star", 1)),
+	}
 	hauler.yaw = float(row.get("yaw", 0.0))
 	if not headless_logic_only:
 		var model := load(String(row.vrm_path)) as PackedScene
@@ -250,17 +268,20 @@ func step_logic(delta: float) -> void:
 	if not _running or delta <= 0.0 or not is_finite(delta):
 		return
 	if master_body != 0 and is_instance_valid(_player):
-		_master_anchor.global_position = _player.corpse_drag_grip()
+		_master_grasp_time += delta
+		_master_anchor.global_position = _player.corpse_drag_grip() + _master_grasp_offset * _grasp_weight(_master_grasp_time)
 	_pose_clock += delta
-	var sample_pose := _pose_clock >= 1.0 / 30.0
-	if sample_pose:
-		_pose_clock = fmod(_pose_clock, 1.0 / 30.0)
+	var pose_delta := 0.0
+	if _pose_clock >= 1.0 / 30.0:
+		var remainder := fmod(_pose_clock, 1.0 / 30.0)
+		pose_delta = _pose_clock - remainder
+		_pose_clock = remainder
 	for id: int in bodies.keys():
 		_step_body(id, bodies[id], delta)
 	for id: int in haulers.keys():
 		var hauler: Hauler = haulers.get(id)
 		if hauler != null:
-			_step_hauler(hauler, delta, sample_pose)
+			_step_hauler(hauler, delta, pose_delta)
 	_seat_recovered()
 	_home.spa_recovery_has_priority = not bodies.is_empty() or not _pending_allies.is_empty()
 	_update_hint()
@@ -325,15 +346,14 @@ func _inside_water(point: Vector3) -> bool:
 	return headless_logic_only and Rect2(63.2, 76.55, 6.5, 2.2).has_point(Vector2(point.x, point.z))
 
 
-func _step_hauler(hauler: Hauler, delta: float, sample_pose: bool) -> void:
+func _step_hauler(hauler: Hauler, delta: float, pose_delta: float) -> void:
 	if hauler.id > 0 and not _home.get_resident_position(hauler.id).is_finite():
 		_drop_body(hauler.carrying)
 		hauler.anchor.queue_free()
 		haulers.erase(hauler.id)
 		return
 	if hauler.seat_token > 0:
-		if sample_pose:
-			_sample_enemy_seat(hauler, delta)
+		_step_enemy_seat(hauler, delta, pose_delta)
 		return
 	if hauler.carrying == 0 and not hauler.retired:
 		_claim_nearest(hauler)
@@ -342,24 +362,21 @@ func _step_hauler(hauler: Hauler, delta: float, sample_pose: bool) -> void:
 	if not haulers.has(hauler.id):
 		return
 	var body: Body = bodies.get(hauler.carrying)
-	var walking := hauler.route_index < hauler.route.size()
 	var hauling := body != null and hauler.state == HaulState.DRAG_TO_SPA
-	if walking:
-		var previous := hauler.position
-		_walk(hauler, delta, DRAG_SPEED if hauling else HOME.WALK_SPEED)
-		var motion := (hauler.position - previous).slide(Vector3.UP)
-		if motion.length_squared() > 0.000001:
-			var direction := -motion if hauling else motion
-			hauler.yaw = lerp_angle(hauler.yaw, atan2(direction.x, direction.z), minf(1.0, 9.0 * delta))
-		hauler.stride += delta * (-0.75 if hauling else 1.0)
+	var walking := _walk(hauler, delta, DRAG_SPEED if hauling else HOME.WALK_SPEED)
+	if not walking:
+		hauler.idle_time += delta
 	var grip := hauler.anchor.get_node("CorpseDragAnchor") as Node3D
-	var on_stairs := hauler.position.y > 0.8 and hauler.position.y < 3.96 and hauler.position.z > 70.7
-	hauler.lift = move_toward(hauler.lift, 0.8 if on_stairs else 0.65, delta * 0.55)
+	hauler.lift = move_toward(hauler.lift, PLAYER.corpse_grip_height(hauler.position), delta * 0.55)
 	hauler.anchor.global_position = hauler.position
 	hauler.anchor.global_rotation.y = hauler.yaw
-	grip.position = Vector3(-0.24, hauler.lift, 0.30)
-	if sample_pose:
-		_sample_hauler(hauler, walking, grip.global_position if hauling else Vector3.INF)
+	var offset := PLAYER.CORPSE_GRIP_OFFSET
+	offset.y = hauler.lift
+	grip.position = offset
+	if hauling:
+		hauler.grasp_time += delta
+		grip.global_position += hauler.grasp_offset * _grasp_weight(hauler.grasp_time)
+	_sample_hauler(hauler, walking, grip.global_position if hauling else Vector3.INF, pose_delta)
 	if body == null:
 		if hauler.retired and hauler.route_index >= hauler.route.size():
 			if hauler.id > 0:
@@ -375,7 +392,10 @@ func _step_hauler(hauler: Hauler, delta: float, sample_pose: bool) -> void:
 		HaulState.SEEK_CORPSE:
 			if hauler.route_index >= hauler.route.size():
 				var ankle := body.model.bone_world_position("LeftFoot")
-				if ankle.distance_to(grip.global_position) < 1.75:
+				if ankle.distance_to(hauler.position + Vector3.UP * 0.42) < 1.55:
+					hauler.grasp_offset = ankle - grip.global_position
+					hauler.grasp_time = 0.0
+					grip.global_position = ankle
 					hauler.state = HaulState.DRAG_TO_SPA
 					body.model.start_drag("LeftFoot", grip)
 					var route := _route_out_of_pool(hauler.position, _corridor[-1])
@@ -457,27 +477,48 @@ func _set_route(hauler: Hauler, route: PackedVector3Array, speed: float) -> void
 	hauler.deadline = length / speed + 10.0
 
 
-func _walk(hauler: Hauler, delta: float, speed: float) -> void:
-	var remaining := delta * speed
-	while remaining > 0.0 and hauler.route_index < hauler.route.size():
+func _walk(hauler: Hauler, delta: float, speed: float) -> bool:
+	while hauler.route_index < hauler.route.size():
 		var target := hauler.route[hauler.route_index]
-		var distance := hauler.position.distance_to(target)
-		hauler.position = hauler.position.move_toward(target, remaining)
-		remaining -= distance
-		if remaining >= 0.0:
+		var direction := target - hauler.position
+		if direction.length_squared() <= 0.00000001:
 			hauler.route_index += 1
+			continue
+		var heading := atan2(direction.x, direction.z)
+		var turn := angle_difference(hauler.yaw, heading)
+		if absf(turn) > PLAYER.CORPSE_TURN_THRESHOLD:
+			hauler.yaw = rotate_toward(hauler.yaw, heading, PLAYER.CORPSE_TURN_SPEED * delta)
+			return false
+		var start := hauler.position
+		hauler.position = start.move_toward(target, delta * speed)
+		if hauler.position.is_equal_approx(target):
+			hauler.route_index += 1
+		var travel := (hauler.position - start).slide(Vector3.UP)
+		if travel.length_squared() <= 0.00000001:
+			return false
+		hauler.yaw = heading
+		hauler.stride += travel.length() / HOME.WALK_SPEED
+		return true
+	return false
 
 
-func _sample_hauler(hauler: Hauler, walking: bool, grip: Vector3) -> void:
+func _grasp_weight(seconds: float) -> float:
+	return 1.0 - smoothstep(0.0, GRASP_TIME, seconds)
+
+
+func _sample_hauler(hauler: Hauler, walking: bool, grip: Vector3, pose_delta: float) -> void:
+	var clock := hauler.stride if walking else hauler.idle_time
 	if hauler.id > 0:
-		_home.stage_spa_recovery_resident(hauler.id, hauler.position, hauler.yaw, hauler.stride, walking, grip)
-	elif hauler.avatar != null:
+		_home.stage_spa_recovery_resident(hauler.id, hauler.position, hauler.yaw, clock, walking, grip, pose_delta)
+	elif hauler.avatar != null and pose_delta > 0.0:
 		var path: String = HOME.WALK.resource_path if walking else HOME.IDLE.resource_path
 		if hauler.avatar.motion_resource != path:
-			hauler.avatar.set_motion(path, false)
-		hauler.avatar.sample_time(fposmod(hauler.stride, hauler.avatar.duration))
+			hauler.avatar.begin_pose_blend()
+			hauler.avatar.set_motion(path, false, false)
+		hauler.avatar.sample_time(fposmod(clock, hauler.avatar.duration))
 		if grip.is_finite():
 			hauler.avatar.fit_drag_hand(grip)
+		hauler.avatar.apply_pose_blend(pose_delta)
 
 
 func _begin_transfer(id: int, body: Body) -> void:
@@ -511,7 +552,10 @@ func _drop_body(id: int) -> void:
 func _revive(id: int, body: Body, hips: Vector3) -> void:
 	_drop_body(id)
 	_ripple(hips, Color("#64e9ff"))
-	var row := {"enemy_id": id, "char_id": body.model.current_character_id, "vrm_path": body.model.vrm_path}
+	var row := {
+		"enemy_id": id, "char_id": body.model.current_character_id,
+		"vrm_path": body.model.vrm_path, "star": body.star,
+	}
 	body.model.dispose()
 	bodies.erase(id)
 	if _hover.get("id", 0) == id:
@@ -572,26 +616,47 @@ func _seat_enemy(hauler: Hauler) -> bool:
 	if token == 0 or not _slots.occupy(owner, token):
 		return false
 	hauler.seat_token = token
+	hauler.seat_time = 0.0
+	hauler.seat_duration = _seat_rng.randf_range(24.0, 40.0)
 	var row: Dictionary = _slots.slots[seat]
-	hauler.position = SLOTS.pose_position(row, row.approach_pos, 1.0)
+	hauler.position = SLOTS.TRANSITION.occupied_position(row)
+	hauler.yaw = float(row.facing_yaw)
 	hauler.anchor.global_position = hauler.position
-	hauler.anchor.global_rotation.y = row.facing_yaw
-	_sample_enemy_seat(hauler, 0.0)
+	hauler.anchor.global_rotation.y = hauler.yaw
+	_sample_enemy_seat(hauler, row, 0.0)
 	return true
 
 
-func _sample_enemy_seat(hauler: Hauler, delta: float) -> void:
-	if hauler.avatar == null:
+func _step_enemy_seat(hauler: Hauler, delta: float, pose_delta: float) -> void:
+	var owner := ENEMY_SLOT_OWNER_OFFSET + hauler.id
+	if not _slots.has_claim(owner, hauler.seat_token):
+		_remove_enemy(hauler)
 		return
-	var row: Dictionary = _slots.slots[_slots.claim_slot(ENEMY_SLOT_OWNER_OFFSET + hauler.id)]
-	var path := _slots.motion_for("sit_talk")
-	if hauler.avatar.motion_resource != path:
-		hauler.avatar.set_motion(path, false)
-	hauler.stride += delta
-	hauler.avatar.sample_time(fposmod(hauler.stride, hauler.avatar.duration))
-	var tier: Dictionary = _slots.motions.seat_height_tiers[row.seat_height_tier]
-	hauler.avatar.fit_daily_seat(row.seat_pos, row.support_floor_y, tier.pelvis_above_seat_m,
-		float(_slots.motions.floor_contact_clearance_m), 1.0)
+	var row: Dictionary = _slots.slots[_slots.claim_slot(owner)]
+	if hauler.seat_exit == null:
+		hauler.seat_time += delta
+		if hauler.seat_time >= hauler.seat_duration:
+			_slots.begin_exit(owner, hauler.seat_token)
+			hauler.seat_exit = SLOTS.TRANSITION.leave(row, hauler.position, hauler.yaw)
+	else:
+		hauler.seat_exit.step(delta)
+		hauler.position = hauler.seat_exit.position
+		hauler.yaw = hauler.seat_exit.yaw
+		hauler.anchor.global_position = hauler.position
+		hauler.anchor.global_rotation.y = hauler.yaw
+		if hauler.seat_exit.stage == null:
+			_slots.release(owner, hauler.seat_token)
+			hauler.seat_token = 0
+			_home.adopt_postbattle_enemy_visitor(hauler.enemy, hauler.position, hauler.yaw, hauler.avatar)
+			_remove_enemy(hauler)
+			return
+	if pose_delta > 0.0:
+		_sample_enemy_seat(hauler, row, pose_delta)
+
+
+func _sample_enemy_seat(hauler: Hauler, row: Dictionary, pose_delta: float) -> void:
+	if is_instance_valid(hauler.avatar):
+		hauler.avatar.sample_daily_activity(_slots, row, hauler.seat_exit, &"sit_talk", hauler.seat_time, pose_delta)
 
 
 func _on_slot_vacated(id: int, token: int) -> void:
@@ -653,6 +718,8 @@ func press_interact() -> bool:
 	_hover.clear()
 	if is_instance_valid(_player):
 		_player.set_corpse_dragging(true)
+		_master_grasp_offset = point - _player.corpse_drag_grip()
+		_master_grasp_time = 0.0
 	_update_hint()
 	return true
 

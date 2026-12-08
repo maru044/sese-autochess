@@ -11,6 +11,10 @@ const MAX_WADING_SLOWDOWN := 0.14
 const WADING_RESPONSE_SECONDS := 0.16
 const DEFAULT_CAMERA_PITCH := -0.16
 const CORPSE_DRAG_SPEED := 2.6
+const CORPSE_TURN_SPEED := 9.0
+const CORPSE_TURN_THRESHOLD := 0.34
+const CORPSE_GRIP_OFFSET := Vector3(-0.24, 0.65, -0.34)
+const SHARED_MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 
 @export var walking_speed := 1.6
 @export var running_speed := 4.2
@@ -46,7 +50,8 @@ var water_surface: Callable
 var _wading_speed_scale := 1.0
 var corpse_dragging := false
 var _corpse_drag_blend := 0.0
-var _corpse_drag_hand := -1
+var _corpse_drag_bones: Dictionary = {}
+var _corpse_grip_height := CORPSE_GRIP_OFFSET.y
 var _camera_target_pitch := DEFAULT_CAMERA_PITCH
 var _camera_yaw_remaining := 0.0
 var _camera_angular_velocity := Vector2.ZERO
@@ -59,7 +64,9 @@ func _ready() -> void:
 	_camera_target_pitch = camera_pivot.rotation.x
 	spring_arm.add_excluded_object(get_rid())
 	actor.animation_player.animation_finished.connect(_on_animation_finished)
-	_corpse_drag_hand = actor.skeleton.find_bone("RightHand")
+	for bone in ["RightUpperArm", "RightLowerArm", "RightHand", "RightMiddleProximal"]:
+		_corpse_drag_bones[bone] = actor.skeleton.find_bone(bone)
+	actor.animation_player.mixer_applied.connect(_fit_corpse_drag_hand)
 
 
 func set_tactical_input_locked(locked: bool) -> void:
@@ -79,12 +86,24 @@ func set_corpse_dragging(active: bool) -> void:
 	corpse_dragging = active
 	if not active:
 		_corpse_drag_blend = 0.0
+		_corpse_grip_height = CORPSE_GRIP_OFFSET.y
+
+
+static func corpse_grip_height(point: Vector3) -> float:
+	var on_b1_stairs := point.y > 0.8 and point.y < 3.96 and point.z > 70.7
+	return 0.80 if on_b1_stairs else CORPSE_GRIP_OFFSET.y
 
 
 func corpse_drag_grip() -> Vector3:
-	if _corpse_drag_hand >= 0:
-		return actor.skeleton.to_global(actor.skeleton.get_bone_global_pose(_corpse_drag_hand).origin)
-	return visual.to_global(Vector3(-0.26, 0.65, -0.42))
+	var offset := CORPSE_GRIP_OFFSET
+	offset.y = _corpse_grip_height
+	return visual.to_global(offset)
+
+
+func _fit_corpse_drag_hand() -> void:
+	if corpse_dragging:
+		actor.skeleton.force_update_all_bone_transforms()
+		SHARED_MOTION.fit_drag_grip(actor.skeleton, _corpse_drag_bones, corpse_drag_grip())
 
 
 func get_h_performance_model_path() -> String:
@@ -200,22 +219,33 @@ func _physics_process(delta: float) -> void:
 	_corpse_drag_blend = move_toward(_corpse_drag_blend, float(corpse_dragging), delta * 5.0)
 	var normal_speed := running_speed if running else walking_speed
 	var desired := direction * lerpf(normal_speed, CORPSE_DRAG_SPEED, _corpse_drag_blend) * _wading_speed_scale
-	if corpse_dragging:
-		running = false
 	var acceleration := 12.0 if was_grounded else 6.0
 	var previous_travel := Vector2(velocity.x, velocity.z)
+	if corpse_dragging:
+		running = false
+		if direction.length_squared() > 0.001:
+			var target_yaw := atan2(direction.x, direction.z)
+			if absf(angle_difference(visual.rotation.y, target_yaw)) > CORPSE_TURN_THRESHOLD:
+				desired = Vector3.ZERO
+				if previous_travel.length() <= acceleration * delta:
+					visual.rotation.y = rotate_toward(visual.rotation.y, target_yaw, CORPSE_TURN_SPEED * delta)
 	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
 	if direction.length_squared() > 0.001:
-		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), minf(delta * 12.0, 1.0))
 		greeting = false
 	var impact_speed := -velocity.y
+	var start := global_position
 	SURFACE_MOTION.move(self, delta, surface_step_height)
+	var travel := (global_position - start).slide(Vector3.UP)
+	if travel.length_squared() > 0.00000001:
+		visual.rotation.y = atan2(travel.x, travel.z) if corpse_dragging else SHARED_MOTION.travel_yaw(visual.rotation.y, travel, delta, 12.0)
+	if corpse_dragging:
+		_corpse_grip_height = move_toward(_corpse_grip_height, corpse_grip_height(global_position), delta * 0.55)
 	if not was_grounded and is_on_floor():
 		landing_time = 0.22
 		if impact_speed > 2.0:
 			landed.emit(impact_speed)
-	var speed := Vector2(velocity.x, velocity.z).length()
+	var speed := travel.length() / delta
 	var brake_speed := running_speed * 0.65
 	if (was_grounded and is_on_floor() and direction.is_zero_approx() and speed < brake_speed
 			and previous_travel.length_squared() >= brake_speed * brake_speed):
@@ -231,7 +261,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		actor.set_state(&"idle")
 	if actor.state in [&"walk", &"run"]:
-		actor.animation_player.speed_scale = clampf(speed / (running_speed if actor.state == &"run" else walking_speed), 0.6, 1.35)
+		var reference := running_speed if actor.state == &"run" else walking_speed
+		var ratio := speed / reference
+		actor.animation_player.speed_scale = ratio if corpse_dragging else clampf(ratio, 0.35, 1.35)
 	else:
 		actor.animation_player.speed_scale = 1.0
 	if global_position.y < -25.0:

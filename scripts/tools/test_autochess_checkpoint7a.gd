@@ -263,7 +263,10 @@ func _check_integration() -> void:
 	var bench := 5
 	home.release_daily_slot(bench)
 	_check(home.assign_daily_slot(bench, "spectator_sofa_01", true), "bench can reserve lookout at prep")
-	home.step_logic(0.9)
+	for i in 60:
+		if home.get_resident_state(bench) == HOME.ResidentState.DAILY_OCCUPY:
+			break
+		home.step_logic(0.05)
 	phase.set_phase(PHASE.Phase.BATTLE)
 	_check(home.get_resident_state(bench) == HOME.ResidentState.DAILY_OCCUPY
 		and home.get_daily_slot(bench) == "spectator_sofa_01", "bench keeps seat during battle")
@@ -282,20 +285,19 @@ func _check_integration() -> void:
 	player.camera.look_at(target.seat_pos)
 	player.camera.make_current()
 	_key(KEY_Q)
-	daily.step_logic(1.5)
-	daily.step_logic(0.9)
+	_wait_for_daily_state(daily, DAILY.State.OCCUPY)
 	_check(daily.state == DAILY.State.OCCUPY and slots.get_status(slots.claim_slot(SLOTS.PLAYER_ID)) == SLOTS.Status.OCCUPIED,
 		"Q enters and occupies through the shared router")
 	var pose_index: int = daily._pose_index
 	_key(KEY_Q)
 	_check(daily._pose_index != pose_index, "Q cycles pose while seated")
 	_key(KEY_W)
-	daily.step_logic(0.5)
+	_wait_for_daily_state(daily, DAILY.State.IDLE)
 	_check(not daily.has_activity() and slots.claim_slot(SLOTS.PLAYER_ID).is_empty(), "WASD exits cleanly")
 	_check(daily.request_slot("lounge_sofa_03", true), "stage seat for Escape")
-	daily.step_logic(0.9)
+	_wait_for_daily_state(daily, DAILY.State.OCCUPY)
 	_key(KEY_ESCAPE)
-	daily.step_logic(0.5)
+	_wait_for_daily_state(daily, DAILY.State.IDLE)
 	_check(not daily.has_activity() and not menu.is_open(), "Escape leaves seat before quit confirmation")
 	home.release_daily_slot(6)
 	_check(home.assign_daily_slot(6, "lounge_sofa_01", true), "reserve sofa before H")
@@ -304,6 +306,8 @@ func _check_integration() -> void:
 	_check(slots.claim_slot(6).is_empty() and not slots.available("lounge_sofa_02", 6), "H preempts current users and blocks free slots")
 	interaction.stop_performance("l1_lounge_sofa")
 	_check(slots.available("lounge_sofa_02", 6), "normal activity returns after H ends")
+	slots.clear_claims()
+	_check_resident_pool_motion(home, slots, bench)
 	phase.advance_phase(shop)
 	_check(slots._claims.is_empty(), "new day clears all prior claims")
 	var orphan_baseline := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
@@ -325,6 +329,61 @@ func _check_integration() -> void:
 			"dawn leaves no reservations or new orphans on day " + str(day))
 	host.queue_free()
 	await process_frame
+
+
+
+func _wait_for_daily_state(daily: DAILY, target: DAILY.State) -> void:
+	for i in 200:
+		if daily.state == target:
+			return
+		daily.step_logic(0.05)
+
+
+func _check_resident_pool_motion(home: HOME, slots: SLOTS, id: int) -> void:
+	var resident: HOME.Resident = home._residents[id]
+	var pool_count := 0
+	for row: Dictionary in slots.slots.values():
+		if not row.has("pose_steps"):
+			continue
+		pool_count += 1
+		home.release_daily_slot(id)
+		if not _check(home.assign_daily_slot(id, row.slot_id, true), "NPC claims pool slot " + row.slot_id):
+			continue
+		_check_resident_pool_leg(home, id, resident, &"sit_enter")
+		_check(resident.state == HOME.ResidentState.DAILY_OCCUPY, "NPC sits after reaching " + row.slot_id)
+		home._exit_daily(id, resident)
+		_check_resident_pool_leg(home, id, resident, &"sit_exit")
+		_check(resident.position.is_equal_approx(row.exit_pos) and slots.claim_slot(id).is_empty(),
+			"NPC walks back to dry ground from " + row.slot_id)
+	_check(pool_count == 13, "NPC forward-motion checks cover all 13 pool paths")
+
+
+func _check_resident_pool_leg(home: HOME, id: int, resident: HOME.Resident, stationary_motion: StringName) -> void:
+	var flow := resident.daily_transition
+	var forward_steps := 0
+	var stationary_frames := 0
+	var aligned := true
+	var separated := true
+	for i in 480:
+		if flow == null or flow.stage == null:
+			break
+		var before := flow.stage.motion
+		var position_before := resident.position
+		var distance_before := flow.walk_distance
+		home._step_daily(id, resident, 1.0 / 60.0)
+		var travel := (resident.position - position_before).slide(Vector3.UP)
+		var stride := flow.walk_distance - distance_before
+		aligned = aligned and stride >= 0.0
+		if travel.length_squared() > 0.00000001:
+			var forward := Vector3(sin(resident.yaw), 0.0, cos(resident.yaw))
+			aligned = aligned and forward.dot(travel.normalized()) > 0.5 and stride > 0.0
+			separated = separated and (stationary_frames == 0 if stationary_motion == &"sit_enter" else stationary_frames > 0)
+			forward_steps += 1
+		if flow.stage != null and before == stationary_motion and flow.stage.motion == stationary_motion:
+			separated = separated and resident.position.is_equal_approx(position_before)
+			stationary_frames += 1
+	_check(aligned and forward_steps > 0, "NPC " + String(stationary_motion) + " uses forward travel and positive A05 steps")
+	_check(separated and stationary_frames > 0, "NPC " + String(stationary_motion) + " happens at a fixed point")
 
 
 func _key(code: Key) -> void:

@@ -180,7 +180,10 @@ func _build_post_battle_roster() -> Dictionary:
 		if allied and unit.alive:
 			roster.surviving_allies.append(unit.id)
 			continue
-		var row := {"char_id": unit.char_id, "cell": unit.cell, "vrm_path": _catalog.get_unit(unit.char_id).vrm_path}
+		var row := {
+			"char_id": unit.char_id, "cell": unit.cell, "star": unit.star,
+			"vrm_path": _catalog.get_unit(unit.char_id).vrm_path,
+		}
 		row["instance_id" if allied else "enemy_id"] = unit.id
 		var group := "fallen_allies" if allied else ("surviving_enemies" if unit.alive else "fallen_enemies")
 		roster[group].append(row)
@@ -691,7 +694,8 @@ func _resolve(units: Array[Dictionary], script: Dictionary, hits: Array[Dictiona
 		var raw := float(grant.raw) * sustain * _sustain_bonus(grant.source)
 		var amount := maxf(0.0, minf(unit.max_hp * SHIELD_CAP - unit.shield, raw))
 		unit.shield += amount
-		script.shields.append({"source_id": grant.source_id, "target_id": unit.id, "amount": amount})
+		script.shields.append({"source_id": grant.source_id, "target_id": unit.id, "amount": amount,
+			"overshield": maxf(0.0, raw - amount)})
 	var reactions: Array[Dictionary] = []
 	for hit in hits:
 		_resolve_hit(hit, script, killers, heals, reactions)
@@ -704,7 +708,7 @@ func _resolve(units: Array[Dictionary], script: Dictionary, hits: Array[Dictiona
 		if p.has("recovery_below") and not unit.recovered and unit.hp / unit.max_hp < p.recovery_below:
 			unit.recovered = true
 			_heal(unit, unit, unit.max_hp * p.recovery, script)
-	var deaths := _mark_deaths(units, script)
+	var deaths := _mark_deaths(units, script, killers)
 	while not deaths.is_empty():
 		for source in deaths:
 			var fraction := float(source.bonuses.get("ally_death_splash_hp_fraction", 0.0))
@@ -713,7 +717,7 @@ func _resolve(units: Array[Dictionary], script: Dictionary, hits: Array[Dictiona
 			for target in units:
 				if target.alive and target.side != source.side and distance(source.cell, target.cell) <= 1:
 					_resolve_hit({"source_id": source.id, "source": source, "target": target, "raw": source.max_hp * fraction, "skill": true, "kind": &"death_splash"}, script, killers, [], [])
-		deaths = _mark_deaths(units, script)
+		deaths = _mark_deaths(units, script, killers)
 	if _first_death_tick == 0 and not script.deaths.is_empty():
 		_first_death_tick = tick
 		# Opposing deaths in the same synchronous Tick contest first kill.
@@ -732,9 +736,11 @@ func _sustain_bonus(source: Dictionary) -> float:
 
 
 func _heal(source: Dictionary, unit: Dictionary, raw: float, script: Dictionary) -> void:
-	var amount := minf(unit.max_hp - unit.hp, raw * float(script.overdrive.sustain) * _sustain_bonus(source))
+	var effective_raw := raw * float(script.overdrive.sustain) * _sustain_bonus(source)
+	var amount := minf(unit.max_hp - unit.hp, effective_raw)
 	unit.hp += amount
-	script.heals.append({"source_id": source.id, "target_id": unit.id, "amount": amount})
+	script.heals.append({"source_id": source.id, "target_id": unit.id, "amount": amount,
+		"overheal": maxf(0.0, effective_raw - amount)})
 
 
 func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heals: Array[Dictionary], reactions: Array[Dictionary]) -> void:
@@ -746,7 +752,8 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 	var raw := float(hit.raw)
 	var options: Dictionary = hit.get("options", {})
 	if dodged or decoy:
-		_damage_packet(hit, unit, 0.0, script, killers, false, dodged)
+		var avoided := _mitigated_hit(hit, _scaled_hit(hit, float(script.overdrive.damage), unit.shield > 0.0))
+		_damage_packet(hit, unit, 0.0, script, killers, false, 0.0, dodged, decoy, avoided)
 		return
 	if kind == &"execute" or kind == &"hp_cost":
 		var amount := maxf(0.0, float(unit.hp)) if kind == &"execute" else clampf(float(unit.hp) - 1.0, 0.0, raw)
@@ -754,6 +761,7 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 		return
 	var scaled := _scaled_hit(hit, float(script.overdrive.damage), unit.shield > 0.0)
 	var incoming := _mitigated_hit(hit, scaled)
+	var mitigated := maxf(0.0, scaled - incoming)
 	var share := _skills.sharing_for(unit)
 	if not share.is_empty():
 		var transferred: float = incoming * share.fraction
@@ -763,7 +771,7 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 	var before_hp := maxf(0.0, float(unit.hp))
 	var before_shield := float(unit.shield)
 	var retaliate := _skills.mod_value(unit, "retaliate")
-	var actual := _damage_packet(hit, unit, incoming, script, killers, false)
+	var actual := _damage_packet(hit, unit, incoming, script, killers, false, mitigated)
 	var direct := kind in [&"basic", &"skill", &"follow_up"]
 	if kind in [&"dot", &"detonate"]:
 		script.dots.append({"kind": kind, "source_id": source.id, "target_id": unit.id, "side": unit.side,
@@ -804,7 +812,8 @@ func _mitigated_hit(hit: Dictionary, scaled: float) -> float:
 	return scaled * (1.0 - reduction) * (1.0 + _skills.mod_value(unit, "vulnerability"))
 
 
-func _damage_packet(hit: Dictionary, unit: Dictionary, incoming: float, script: Dictionary, killers: Dictionary, bypass: bool, dodged := false) -> float:
+func _damage_packet(hit: Dictionary, unit: Dictionary, incoming: float, script: Dictionary, killers: Dictionary,
+		bypass: bool, mitigated := 0.0, dodged := false, decoy := false, avoided := 0.0) -> float:
 	var absorbed := 0.0 if bypass else minf(unit.shield, incoming)
 	var damage := incoming - absorbed
 	unit.shield -= absorbed
@@ -816,18 +825,20 @@ func _damage_packet(hit: Dictionary, unit: Dictionary, incoming: float, script: 
 		killers[unit.id] = hit.source_id
 	script.damages.append({"source_id": hit.source_id, "target_id": unit.id, "amount": damage,
 		"absorbed": absorbed, "dodged": dodged, "skill": hit.skill, "kind": hit.kind,
+		"mitigated": mitigated, "avoided": avoided, "decoy": decoy,
 		"overkill": maxf(0.0, damage - maxf(0.0, before))})
 	return damage
 
 
-func _mark_deaths(units: Array[Dictionary], script: Dictionary) -> Array[Dictionary]:
+func _mark_deaths(units: Array[Dictionary], script: Dictionary, killers: Dictionary) -> Array[Dictionary]:
 	var deaths: Array[Dictionary] = []
 	for unit in units:
 		if unit.alive and unit.hp <= 0.0:
 			unit.hp = 0.0
 			unit.alive = false
 			deaths.append(unit)
-			script.deaths.append({"unit_id": unit.id, "cell": unit.cell, "side": unit.side})
+			script.deaths.append({"unit_id": unit.id, "cell": unit.cell, "side": unit.side,
+				"killer_id": int(killers.get(unit.id, 0))})
 	return deaths
 
 

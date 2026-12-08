@@ -105,6 +105,7 @@ var _inspection_suppressed := false
 var _inspection_preview_slot := -1
 var _prompt_kind: StringName = &""
 var _day_phase: DAY_PHASE
+var _top_right_hud: PanelContainer
 var _phase_button: Button
 var _hud_stats: Label
 var _hud_bench: HFlowContainer
@@ -724,9 +725,10 @@ func _build_prompt() -> void:
 	persistent.layer = 11
 	add_child(persistent)
 	var hud := PanelContainer.new()
+	_top_right_hud = hud
 	persistent.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	hud.offset_left = -340
+	hud.offset_left = -364
 	hud.offset_right = -24
 	hud.offset_top = 24
 	hud.offset_bottom = 24
@@ -754,6 +756,10 @@ func _build_prompt() -> void:
 	body.add_child(_phase_button)
 	_build_income_notice(persistent)
 	_refresh_phase_control()
+
+
+func get_top_right_hud() -> PanelContainer:
+	return _top_right_hud
 
 
 func _build_income_notice(layer: CanvasLayer) -> void:

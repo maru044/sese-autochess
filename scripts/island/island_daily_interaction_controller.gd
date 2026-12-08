@@ -4,9 +4,7 @@ extends Node3D
 const SLOTS := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
 const PLAYER := preload("res://scripts/world_character_controller.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
-const ENTER_TIME := 0.82
-const EXIT_TIME := 0.40
-const WALK_PATH := "res://assets/animations/koikatsu_battle/locomotion/shared_world_A05.tres"
+const TRANSITION := SLOTS.TRANSITION
 const RANGE_M := 2.6
 const ANGLE_COS := 0.819152
 
@@ -22,12 +20,9 @@ var _token := 0
 var _elapsed := 0.0
 var _approach_route: Array[Vector3] = []
 var _approach_index := 0
-var _entry_amount := 0.0
-var _exit_start_amount := 1.0
-var _motion := ""
+var _transition: TRANSITION
 var _pose_index := 0
 var _visual_rest := Vector3.ZERO
-var _visual_start_yaw := 0.0
 var _was_physics := false
 var _logic_only := false
 var _flash: MeshInstance3D
@@ -154,7 +149,7 @@ func try_exit() -> bool:
 		interrupt()
 	elif state != State.EXIT:
 		state = State.EXIT
-		_exit_start_amount = _entry_amount
+		_transition = TRANSITION.leave(_slot, _player.visual.global_position, _player.visual.global_rotation.y, _transition)
 		_elapsed = 0.0
 		_slots.begin_exit(SLOTS.PLAYER_ID, _token)
 	return true
@@ -169,6 +164,11 @@ func interrupt() -> void:
 		_player.velocity = Vector3.ZERO
 		if is_instance_valid(_sampler):
 			_sampler.restore_existing_model()
+			# World locomotion animates the center control, not the pelvis.
+			var skeleton := _player.actor.skeleton
+			var hips := skeleton.find_bone("Hips")
+			if hips >= 0:
+				skeleton.set_bone_pose_rotation(hips, skeleton.get_bone_rest(hips).basis.get_rotation_quaternion())
 		_player.actor.state = &""
 		_player.actor.set_state(&"idle")
 		_player.set_physics_process(_was_physics)
@@ -176,6 +176,7 @@ func interrupt() -> void:
 		_player.daily_walk_target = Vector3.INF
 	_slots.release(SLOTS.PLAYER_ID, _token)
 	_slot = {}
+	_transition = null
 	_approach_route.clear()
 	_token = 0
 	state = State.IDLE
@@ -193,11 +194,12 @@ func _begin_pose() -> void:
 	_was_physics = _player.is_physics_processing()
 	_player.set_physics_process(false)
 	_visual_rest = _player.visual.position
-	_visual_start_yaw = _player.visual.global_rotation.y
 	_player.actor.animation_player.stop(true)
+	if is_instance_valid(_sampler):
+		_sampler.begin_pose_blend()
 	_pose_index = 2 if _slot.activity_type == "dine" else 0
 	state = State.ENTER
-	_entry_amount = 0.0
+	_transition = TRANSITION.enter(_slot, _player.visual.global_position, _player.visual.global_rotation.y)
 	_elapsed = 0.0
 
 
@@ -224,72 +226,38 @@ func step_logic(delta: float) -> void:
 		elif _elapsed > 9.0:
 			interrupt()
 		return
-	var enter_time := SLOTS.pose_duration(_slot, ENTER_TIME)
-	var exit_time := SLOTS.pose_duration(_slot, EXIT_TIME)
-	var amount := 1.0
-	if state == State.ENTER:
-		amount = SLOTS.pose_amount(_slot, _elapsed, enter_time)
-		_player.visual.global_rotation.y = lerp_angle(_visual_start_yaw, float(_slot.facing_yaw), smoothstep(0.0, 0.38, _elapsed))
-		if _elapsed >= enter_time and _slots.occupy(SLOTS.PLAYER_ID, _token):
+	if _transition != null:
+		var remaining := _transition.step(delta)
+		_player.visual.global_position = _transition.position
+		_player.visual.global_rotation.y = _transition.yaw
+		if _transition.stage == null:
+			if state == State.EXIT:
+				interrupt()
+				return
+			if not _slots.occupy(SLOTS.PLAYER_ID, _token):
+				interrupt()
+				return
 			state = State.OCCUPY
-			_elapsed = 0.0
-	elif state == State.EXIT:
-		amount = _exit_start_amount * (1.0 - SLOTS.pose_amount(_slot, _elapsed, exit_time))
-		if _elapsed >= exit_time:
-			interrupt()
-			return
-	var entry: Vector3 = _slot.exit_pos if state == State.EXIT else _slot.approach_pos
-	_entry_amount = amount
-	_player.visual.global_position = SLOTS.pose_position(_slot, entry, amount)
-	if _slot.activity_type in ["stand_railing", "stand_bar"]:
-		_player.actor.animation_player.play(&"idle")
-	elif not _logic_only:
-		_sample_pose(amount)
+			_transition = null
+			_elapsed = remaining + (TRANSITION.BED_TIME if _slot.activity_type == "lie" else 0.0)
+	if not _logic_only:
+		_sample_pose(delta)
 
 
-func _sample_pose(amount: float) -> void:
-	var id: String = POSES[_pose_index]
-	if state == State.ENTER:
-		id = "sit_enter"
-	elif state == State.EXIT:
-		id = "sit_exit"
+func _sample_pose(delta: float) -> void:
+	var occupation := StringName(POSES[_pose_index])
 	if _slot.activity_type == "lie":
-		id = "lie_sleep"
-	var path := _slots.motion_for(id)
-	var wading := _slot.has("pose_steps") and amount < 0.8
-	if wading:
-		path = WALK_PATH
+		occupation = &"lie_sleep"
+	elif _slot.activity_type in ["stand_railing", "stand_bar"]:
+		occupation = &"idle"
 	if not is_instance_valid(_sampler):
 		_sampler = MOTION.new()
 		_sampler.existing_character = _player.actor.character
-		_sampler.motion_resource = path
+		_sampler.motion_resource = MOTION.DAILY_IDLE
 		_sampler.horizontal_motion_enabled = false
 		_player.visual.add_child(_sampler)
-		_motion = path
-	if id == "lie_sleep":
-		_sampler.sample_daily_sleep(path, _elapsed, _slot.seat_pos, _slots.motions.sleep_contact_clearance_m,
-			amount, _slot.sleep_foot_retract_m)
-		_motion = path
-		return
-	if path != _motion:
-		_sampler.set_motion(path, false, false)
-		_motion = path
-	var time := fmod(_elapsed, _sampler.duration)
-	if _slot.has("pose_steps") and not wading and state != State.OCCUPY:
-		var transition := smoothstep(0.8, 1.0, amount)
-		time = _sampler.duration * (transition if state == State.ENTER else 1.0 - transition)
-	elif not wading and id in ["sit_enter", "sit_exit"]:
-		var seconds := SLOTS.pose_duration(_slot, ENTER_TIME if state == State.ENTER else EXIT_TIME)
-		time = _sampler.duration * clampf(_elapsed / seconds, 0.0, 1.0)
-	_sampler.sample_time(time)
-	if wading:
-		return
-	if _slot.has("pose_steps"):
-		amount = smoothstep(0.8, 1.0, amount)
-	var tier: Dictionary = _slots.motions.seat_height_tiers[_slot.seat_height_tier]
-	var foot_y: float = _slot.get("foot_support_y", _slot.get("support_floor_y", _slot.approach_pos.y))
-	_sampler.fit_daily_seat(_slot.seat_pos, foot_y, tier.pelvis_above_seat_m,
-		float(_slots.motions.floor_contact_clearance_m), amount)
+		_sampler.begin_pose_blend()
+	_sampler.sample_daily_activity(_slots, _slot, _transition, occupation, _elapsed, delta)
 
 
 func _pulse(point: Vector3, tint: Color) -> void:

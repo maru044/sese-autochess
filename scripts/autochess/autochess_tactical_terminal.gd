@@ -666,14 +666,11 @@ func _render_tooltip() -> void:
 	_tooltip_title.text = "%s  %s" % [data.name, data.stars]
 	_tooltip_title.add_theme_color_override("font_color", CATALOG.RARITY_COLORS[data.cost - 1])
 	var heading := "敌方 · 只读侦察" if data.enemy else "买入 %dG  |  出售 +%dG" % [data.cost, data.refund]
-	_tooltip_body.text = heading + ("\n%s\nHP %.0f  ·  护盾 %.0f  ·  攻击 %.1f\n法强 %.0f%%  ·  射程 %d  ·  移速 %d\n首发 / 循环 CD %d / %d\n%s\n%s" % [
+	_tooltip_body.text = heading + ("\n%s\nHP %.0f  ·  护盾 %.0f  ·  攻击 %.1f\n法强 %.0f%%  ·  射程 %d  ·  移速 %d\n闪避 %.0f%%  ·  减伤 %.0f%%\n首发 / 循环 CD %d / %d\n%s\n%s" % [
 		data.synergies, stats.max_hp, stats.shield, stats.atk, stats.ap * 100.0,
-		stats.range, stats.move, stats.cd, stats.loop_cd, data.skill_name, data.description,
+		stats.range, stats.move, stats.dodge * 100.0, stats.reduction * 100.0,
+		stats.cd, stats.loop_cd, data.skill_name, data.description,
 	])
-	if data.enemy:
-		_tooltip_body.text += "\n闪避 %.0f%%  ·  减伤 %.0f%%" % [stats.dodge * 100.0, stats.reduction * 100.0]
-	elif _hover_cell != NO_CELL:
-		_tooltip_body.text += "\n" + _deployment_status(row)
 	if data.has("sell_recommendation"):
 		_tooltip_body.text += "\n" + data.sell_recommendation
 	_tooltip.show()

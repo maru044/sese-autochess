@@ -3,6 +3,7 @@ extends RefCounted
 
 signal vacate_requested(owner_id: int, token: int)
 
+const TRANSITION := preload("res://scripts/autochess/autochess_daily_transition.gd")
 const SLOT_PATH := "res://data/autochess/daily_furniture_slots.json"
 const MOTION_PATH := "res://data/autochess/daily_motions.json"
 const PLAYER_ID := -1
@@ -44,11 +45,7 @@ func load_data() -> bool:
 			steps.append(Vector3(xyz[0], xyz[1], xyz[2]))
 		if steps.size() > 1:
 			steps.append(Vector3(row.seat_pos.x, row.support_floor_y, row.seat_pos.z))
-			var distances := PackedFloat32Array([0.0])
-			for step in range(1, steps.size()):
-				distances.append(distances[-1] + steps[step - 1].distance_to(steps[step]))
 			row.pose_steps = steps
-			row.pose_distances = distances
 		slots[id] = row
 	motions = motion_data
 	return not slots.is_empty()
@@ -171,31 +168,3 @@ static func access_route(row: Dictionary, from: Vector3) -> Array[Vector3]:
 					result.append(Vector3(xyz[0], xyz[1], xyz[2]))
 	result.append(row.approach_pos)
 	return result
-
-
-static func pose_position(row: Dictionary, dry_point: Vector3, amount: float) -> Vector3:
-	var end := Vector3(row.seat_pos.x, row.get("support_floor_y", row.approach_pos.y), row.seat_pos.z)
-	if row.activity_type == "lie":
-		end.y = row.seat_pos.y
-	if not row.has("pose_steps"):
-		return dry_point.lerp(end, amount)
-	var distances: PackedFloat32Array = row.pose_distances
-	var steps: PackedVector3Array = row.pose_steps
-	var travelled := distances[-1] * amount
-	for i in range(1, distances.size()):
-		if distances[i] >= travelled:
-			var fraction := inverse_lerp(distances[i - 1], distances[i], travelled)
-			return steps[i - 1].lerp(steps[i], fraction)
-	return end
-
-
-static func pose_duration(row: Dictionary, default_seconds: float) -> float:
-	if row.has("pose_distances"):
-		return row.pose_distances[-1] / 1.65 + 0.62
-	return default_seconds
-
-
-static func pose_amount(row: Dictionary, elapsed: float, seconds: float) -> float:
-	if row.has("pose_steps"):
-		return clampf(elapsed / seconds, 0.0, 1.0)
-	return smoothstep(0.0, seconds, elapsed)

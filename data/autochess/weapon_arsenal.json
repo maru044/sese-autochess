@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "themes": {
+    "abyss_violet": {
+      "Mat_Silicone": {
+        "color": "#33124D",
+        "roughness": 0.23,
+        "clearcoat": 0.96,
+        "clearcoat_roughness": 0.14
+      },
+      "Mat_RoseGold": {
+        "color": "#754770",
+        "metallic": 0.95,
+        "roughness": 0.28
+      },
+      "Mat_AccentCore": {
+        "color": "#F01AA8",
+        "roughness": 0.24,
+        "emission_energy": 1.8
+      },
+      "Mat_Ribbon": {
+        "color": "#5C0D47",
+        "roughness": 0.5,
+        "clearcoat": 0.13
+      }
+    },
+    "frost_blue": {
+      "Mat_Silicone": {
+        "color": "#CCEBF9",
+        "roughness": 0.23,
+        "clearcoat": 0.92,
+        "clearcoat_roughness": 0.16
+      },
+      "Mat_RoseGold": {
+        "color": "#D6E6F7",
+        "metallic": 0.96,
+        "roughness": 0.27
+      },
+      "Mat_AccentCore": {
+        "color": "#148FFA",
+        "roughness": 0.23,
+        "emission_energy": 1.5
+      },
+      "Mat_Ribbon": {
+        "color": "#529EEB",
+        "roughness": 0.5,
+        "clearcoat": 0.12
+      }
+    }
+  },
+  "star_tiers": {
+    "1": {
+      "emission_multiplier": 1,
+      "metal_roughness_multiplier": 1,
+      "pulse": 0
+    },
+    "2": {
+      "emission_multiplier": 1.2,
+      "metal_roughness_multiplier": 0.78,
+      "pulse": 0
+    },
+    "3": {
+      "emission_multiplier": 1.45,
+      "metal_roughness_multiplier": 0.63,
+      "pulse": 0.055
+    }
+  },
+  "weapon_groups": {
+    "sword": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_sword.glb",
+        "bone": "RightHand",
+        "position": [0, 0.054, 0.023],
+        "rotation_deg": [0, 0, -82],
+        "scale": 1
+      }
+    ],
+    "greatsword": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_greatsword.glb",
+        "bone": "RightHand",
+        "position": [0.02, 0.053, 0.026],
+        "rotation_deg": [0, 0, -85],
+        "scale": 0.87
+      }
+    ],
+    "staff": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_staff.glb",
+        "bone": "RightHand",
+        "position": [0, 0.049, 0.022],
+        "rotation_deg": [0, 0, -75],
+        "scale": 0.85
+      }
+    ],
+    "bow": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_bow.glb",
+        "bone": "LeftHand",
+        "position": [-0.003, 0.05, 0.023],
+        "rotation_deg": [82.59, 0, 88.64],
+        "scale": 0.9
+      }
+    ],
+    "spellbook": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_spellbook.glb",
+        "bone": "LeftHand",
+        "position": [0, 0.082, 0.037],
+        "rotation_deg": [0, 180, 0],
+        "scale": 0.75
+      }
+    ],
+    "polearm": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_polearm.glb",
+        "bone": "RightHand",
+        "position": [0, 0.053, 0.022],
+        "rotation_deg": [0, 0, -82],
+        "scale": 0.83
+      }
+    ],
+    "dual_blades_1": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_dual_blades.glb",
+        "bone": "RightHand",
+        "position": [0, 0.053, 0.021],
+        "rotation_deg": [0, 0, -82],
+        "scale": 0.93
+      },
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_dual_blades.glb",
+        "bone": "LeftHand",
+        "position": [0, 0.053, 0.021],
+        "rotation_deg": [0, 0, 82],
+        "scale": 0.93
+      }
+    ],
+    "dual_blades_2": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_dual_blades.glb",
+        "bone": "RightHand",
+        "position": [0, 0.054, 0.021],
+        "rotation_deg": [0, 0, -86],
+        "scale": 0.91
+      },
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_dual_blades.glb",
+        "bone": "LeftHand",
+        "position": [0, 0.054, 0.021],
+        "rotation_deg": [0, 0, 86],
+        "scale": 0.91
+      }
+    ],
+    "sword_shield": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_sword.glb",
+        "bone": "RightHand",
+        "position": [0, 0.05, 0.021],
+        "rotation_deg": [0, 0, -82],
+        "scale": 0.88
+      },
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_shield.glb",
+        "bone": "LeftHand",
+        "position": [0, 0.05, 0.032],
+        "rotation_deg": [59.83, 0, 86.55],
+        "scale": 0.82
+      }
+    ],
+    "hammer_scythe": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_hammer_scythe.glb",
+        "bone": "RightHand",
+        "position": [0.004, 0.054, 0.025],
+        "rotation_deg": [0, 0, -78],
+        "scale": 0.86
+      }
+    ],
+    "pistol_1": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_pistol.glb",
+        "bone": "RightHand",
+        "position": [-0.005, 0.053, 0.021],
+        "rotation_deg": [78, 138.81, 47.73],
+        "scale": 0.93
+      }
+    ],
+    "pistol_2": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_pistol.glb",
+        "bone": "RightHand",
+        "position": [-0.004, 0.053, 0.021],
+        "rotation_deg": [80.91, -180, 84.36],
+        "scale": 0.93
+      }
+    ],
+    "rifle": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_rifle.glb",
+        "bone": "RightHand",
+        "position": [-0.002, 0.059, 0.024],
+        "rotation_deg": [82.36, 153.44, 55.7],
+        "scale": 0.92
+      }
+    ],
+    "throwing": [
+      {
+        "model": "res://assets/weapons/toy_arsenal/weapon_throwing.glb",
+        "bone": "RightHand",
+        "position": [0, 0.06, 0.022],
+        "rotation_deg": [0, 0, -75],
+        "scale": 0.79
+      }
+    ]
+  }
+}

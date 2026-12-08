@@ -245,7 +245,7 @@ func _test_qol() -> void:
 	terminal.preview_hover_cell(Vector2i(2, 2))
 	_check(terminal._tooltip.visible and terminal._tooltip.mouse_filter == Control.MOUSE_FILTER_IGNORE and terminal._tooltip_body.text.contains("攻击"), "board hover card displays stats and ignores input")
 	var slot: Button = terminal._board_buttons[Vector2i(2, 2)]
-	_check(not slot.tooltip_text.is_empty() and terminal._tooltip_body.text.contains(slot.tooltip_text) and slot.get_tooltip(Vector2.ZERO).is_empty(), "one hover card includes the deployment status")
+	_check(not slot.tooltip_text.is_empty() and not terminal._tooltip_body.text.contains("计划投影中") and terminal._tooltip_body.text.contains("闪避") and terminal._tooltip_body.text.contains("减伤") and slot.get_tooltip(Vector2.ZERO).is_empty(), "one hover card shows unified dodge and mitigation stats without projection text")
 	terminal.preview_hover_cell(TERMINAL.NO_CELL)
 	terminal._bench_buttons[0].mouse_entered.emit()
 	_check(terminal._tooltip.visible, "bench mouse-enter displays same hover card")

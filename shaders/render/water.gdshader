@@ -15,7 +15,7 @@ render_mode depth_draw_always, cull_back;
 // so moving patterns do not jitter when frames take uneven wall time.
 global uniform float anim_time;
 uniform sampler2D water_tex : filter_linear, repeat_disable; // w, hu, hv, hs
-uniform sampler2D bed_tex : filter_linear, repeat_disable;   // B centre ...
+uniform sampler2D bed_tex : filter_linear, repeat_disable;   // Bed height at cell center
 uniform sampler2D fx_tex : filter_linear, repeat_disable;    // foam, prev w, stranded, aeration
 uniform sampler2D foam_tex : filter_linear, repeat_disable;  // foam bubble splats, 1 cm (size 0..1)
 uniform sampler2D lace_tex : filter_linear_mipmap, repeat_enable;   // cellular F2-F1

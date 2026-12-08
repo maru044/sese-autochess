@@ -14,6 +14,7 @@ enum State {
 
 const POSES_DIR := "res://assets/characters/poses"
 const HUMANOID_RIG := preload("res://scripts/characters/humanoid_rig.gd")
+const EXPRESSIONS := preload("res://scripts/characters/vrm_expression_driver.gd")
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const GRABBABLE := {
 	"LeftFoot": "左脚踝（倒提）", "RightFoot": "右脚踝（倒提）",
@@ -36,6 +37,7 @@ const LOGIC_OFFSETS := {
 var current_state: State = State.RAGDOLL
 var character_instance: Node3D = null
 var skeleton: Skeleton3D = null
+var expression_driver: EXPRESSIONS = null
 var simulator: PhysicalBoneSimulator3D = null
 var physical_bones: Dictionary = {} # bone_name: String -> PhysicalBone3D
 var rig := HUMANOID_RIG.new()
@@ -84,6 +86,9 @@ func load_character(model_source: Variant, char_id := "", char_label := "") -> b
 			return false
 		for node in character_instance.find_children("*", "AnimationPlayer", true, false):
 			(node as AnimationPlayer).stop()
+		expression_driver = EXPRESSIONS.new()
+		if expression_driver.bind(character_instance):
+			expression_driver.apply_closed_eyes()
 		for node in skeleton.find_children("*", "SkeletonModifier3D", false, false):
 			(node as SkeletonModifier3D).active = false
 		skeleton.reset_bone_poses()
@@ -113,6 +118,7 @@ func _clear_character() -> void:
 		character_instance.queue_free()
 	character_instance = null
 	skeleton = null
+	expression_driver = null
 	simulator = null
 	physical_bones.clear()
 

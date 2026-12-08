@@ -13,6 +13,7 @@ const CONTACT_LIMIT := 8
 const CONTACT_LIFETIME := 1.8
 const CONTACT_REACH := 2.05
 const RECEIVER_LAYER := 20
+const SEASIDE_RECEIVER_LAYER := 18
 const CEILING_RECEIVER_LAYER := 13
 const MASK_SIZE := 192
 const SEA_MASK_SIZE := 768
@@ -96,6 +97,7 @@ func configure(pavilion: Node3D, sea: ShaderMaterial) -> MeshInstance3D:
 	lighting.name = "B1SpaIndirectLighting"
 	pavilion.add_child(lighting)
 	_configure_ceiling(pavilion, lighting)
+	_configure_seaside_fill(pavilion, lighting)
 	for angle: float in POD_ANGLES:
 		_wash(lighting, _polar(angle, 8.45, 2.79), _polar(angle, 7.64, 1.74),
 			Vector2(0.72, 0.35), 0.43, 1.83)
@@ -147,6 +149,41 @@ static func _configure_ceiling(pavilion: Node3D, parent: Node3D) -> void:
 		spot.spot_attenuation = 1.16
 		spot.spot_angle = 24.0
 		marker.add_child(spot)
+
+
+
+static func _configure_seaside_fill(pavilion: Node3D, parent: Node3D) -> void:
+	# Match L1's broad, low-specular washes: daylight above, facade bounce at
+	# eye height, and a weaker return at deck level. No fill on sea or characters.
+	for mesh_name in ["01_WhiteShell", "02_TeakDeck_B1_Spa",
+			"B1_Spa_Layered_Reef_Facing", "B1_Spa_Arched_Niches", "B1_Spa_Reef_Soffit_Closure",
+			"B1_Spa_Stair_Limestone_Treads", "B1_Spa_Stair_Stone_Edge", "B1_Spa_Landing_Stone_Fascia",
+			"B1_Spa_Furniture_Teak", "B1_Spa_Furniture_Linen", "B1_Spa_Furniture_Limestone"]:
+		var mesh := pavilion.find_child(mesh_name, true, false) as MeshInstance3D
+		if mesh != null:
+			mesh.set_layer_mask_value(SEASIDE_RECEIVER_LAYER, true)
+	var fill := Node3D.new()
+	fill.name = "B1SeasideFill"
+	parent.add_child(fill)
+	var soffit := Node3D.new()
+	soffit.name = "SeaSideSoffit"
+	fill.add_child(soffit)
+	var facade := Node3D.new()
+	facade.name = "FacadeBounce"
+	fill.add_child(facade)
+	var low := Node3D.new()
+	low.name = "DeckReturn"
+	fill.add_child(low)
+
+	for angle: float in [239.0, 255.0, 271.0, 287.0, 303.0]:
+		_wash(soffit, _polar(angle, 14.0, 1.96), _polar(angle, 13.05, 3.64),
+			Vector2(4.2, 1.55), 1.48, 3.30, CEILING_RECEIVER_LAYER, Color("#fff2de"))
+	for angle: float in [238.0, 260.0, 282.0, 304.0]:
+		_wash(facade, _polar(angle, 11.15, 1.95), _polar(angle, 8.45, 1.78),
+			Vector2(4.0, 1.55), 0.80, 4.10, SEASIDE_RECEIVER_LAYER, Color("#edf3ff"))
+	for angle: float in [239.0, 270.0, 301.0]:
+		_wash(low, _polar(angle, 11.25, 1.26), _polar(angle, 9.55, 0.50),
+			Vector2(3.8, 1.05), 0.37, 3.15, SEASIDE_RECEIVER_LAYER, Color("#fff0db"))
 
 
 func add_water_contact(pool: MeshInstance3D, feet: Vector3, time: float, amplitude: float) -> bool:

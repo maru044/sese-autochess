@@ -7,6 +7,11 @@ const SHARED_ACTOR := preload("res://scripts/characters/shared_humanoid_motion.g
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const PARTNER_PROXIES := preload("res://scripts/tools/paired_motion_partner_colliders.gd")
 const HUMANOID_RIG := preload("res://scripts/characters/humanoid_rig.gd")
+const WALK_PREVIEW := preload("res://scripts/tools/paired_walk_preview.gd")
+const WALK_PREVIEW_PACK := "mmd_c63e75bc7057"
+var walk_preview := WALK_PREVIEW.new()
+var walk_preview_toggle := CheckButton.new()
+var walk_preview_active := false
 var actor: Node3D
 var initialized := false
 var loading := false
@@ -100,6 +105,8 @@ func _ready() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--entry="): selected_id = argument.trim_prefix("--entry=")
 	await select_entry(selected_id)
+	if "--paired-walk" in OS.get_cmdline_user_args():
+		_set_walk_preview(true)
 	if "--capture-mmd" in OS.get_cmdline_user_args():
 		playing = false
 		_capture_sequence.call_deferred()
@@ -260,6 +267,11 @@ func _build_library_ui() -> void:
 		if time>=duration: seek_frame(0)
 		playing = not playing
 		_refresh_ui())
+	walk_preview_toggle.text = "步行混合"
+	walk_preview_toggle.tooltip_text = "Loop 33：切换步行混合与同一帧原动作对比"
+	walk_preview_toggle.disabled = true
+	walk_preview_toggle.toggled.connect(_set_walk_preview)
+	row.add_child(walk_preview_toggle)
 	for view_name in ["正面", "侧面", "背面"]:
 		var button := Button.new()
 		button.text = view_name
@@ -426,6 +438,8 @@ func set_role_model(role_id:String,profile_id:String) -> void:
 
 func select_entry(id: String) -> void:
 	if loading: return
+	if walk_preview_active:
+		_set_walk_preview(false)
 	var entry: Dictionary = {}
 	for item in catalog.entries:
 		if item.id==id: entry=item
@@ -497,6 +511,7 @@ func select_entry(id: String) -> void:
 	player=actor.player
 	clip_name="mmd/loop03"
 	current_entry=id
+	walk_preview_toggle.disabled = current_pack != WALK_PREVIEW_PACK
 	_apply_physics()
 	_reframe()
 	if camera==null:
@@ -635,8 +650,43 @@ func _set_furniture_preview_visible(shown: bool) -> void:
 	furniture_instance.visible = shown
 	_sync_stage_collisions()
 
+func _set_walk_preview(enabled: bool) -> void:
+	walk_preview_active = false
+	_clear_walk_preview_root()
+	if enabled and initialized and not loading and current_pack == WALK_PREVIEW_PACK:
+		var carrier: Node3D = actors.get("B")
+		if is_instance_valid(carrier):
+			carrier.sample_time(0.0)
+			walk_preview_active = walk_preview.configure(carrier)
+	walk_preview_toggle.set_pressed_no_signal(walk_preview_active)
+	if initialized and not loading:
+		_seek_animation(time)
+		_refresh_ui()
+
+
+func _clear_walk_preview_root() -> void:
+	var followed := Vector3(group.position.x, 0.0, group.position.z)
+	group.position = Vector3.ZERO
+	group.rotation = Vector3.ZERO
+	camera_target -= followed
+	if camera != null and not first_person_mode:
+		_update_camera()
+
+
+func _apply_walk_preview(value: float) -> void:
+	if not walk_preview_active:
+		return
+	var prior := group.position
+	walk_preview.sample(value, actors["B"], group)
+	var shift := group.position - prior
+	camera_target += Vector3(shift.x, 0.0, shift.z)
+	if camera != null and not first_person_mode:
+		_update_camera()
+
+
 func _seek_animation(value: float) -> void:
 	for instance in actors.values(): instance.seek(value)
+	_apply_walk_preview(value)
 	for proxy in role_proxies.values(): proxy.update_proxies()
 
 func _advance_animation(delta: float) -> void:
@@ -649,6 +699,7 @@ func _advance_animation(delta: float) -> void:
 	for instance in actors.values():
 		if reset_physics: instance.seek(time)
 		else: instance.sample_time(time)
+	_apply_walk_preview(time)
 	for proxy in role_proxies.values(): proxy.update_proxies()
 
 func _process(delta: float) -> void:
@@ -688,6 +739,8 @@ func _refresh_ui() -> void:
 	for role_id in visible_roles:
 		phases.append("%s %03d" % [role_id,roundi(actors[role_id].time*FPS)])
 	var view_str := "  |  [第一人称·右键微调视线]" if first_person_mode else ""
+	if walk_preview_active:
+		view_str += "  |  步行混合 · B 下肢"
 	status.text="共同时间 %.2f s  |  帧 %03d / %d  |  %s%s" % [time,roundi(time*FPS),roundi(duration*FPS)," / ".join(phases), view_str]
 	play_button.text="暂停动作" if playing else "播放动作"
 
@@ -1035,7 +1088,7 @@ func _build_pose_manager_ui(layer: CanvasLayer) -> void:
 	folder_btn.pressed.connect(_open_poses_folder)
 	lib_header.add_child(folder_btn)
 	
-	pose_search.placeholder_text = "🔍 过滤搜索姿态名称..."
+	pose_search.placeholder_text = "🔍 过滤搜索姿态名称"
 	pose_search.text_changed.connect(func(_t: String): _refresh_pose_list())
 	vbox.add_child(pose_search)
 	

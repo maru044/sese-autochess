@@ -548,7 +548,7 @@ func _read_stats() -> void:
 		"time": sim_time}
 
 
-## Debug readback of the full sand grid (height, wetness, ...). Render thread only; stalls.
+## Reads all sand-grid channels for debugging. Render thread only, with a GPU stall.
 func read_sand_rt() -> PackedFloat32Array:
 	return rd.texture_get_data(_sand[0], 0).to_float32_array()
 
