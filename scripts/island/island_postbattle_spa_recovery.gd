@@ -8,6 +8,8 @@ const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
 const SLOTS := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
 const PLAYER := preload("res://scripts/world_character_controller.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
+const EXECUTION := preload("res://scripts/autochess/autochess_battle_execution.gd")
+const CARRY_CONTACT := preload("res://scripts/autochess/autochess_carry_contact.gd")
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const SPA := preload("res://scripts/b1_spa.gd")
 const RING := preload("res://shaders/vfx/vfx_impact_ring.gdshader")
@@ -20,6 +22,10 @@ const VILLA_BOUNDS := Rect2(52.0, 52.0, 28.5, 30.5)
 const DRAG_RANGE := 3.2
 const DRAG_SPEED := 1.15
 const GRASP_TIME := 0.42
+const CARRY_MOUNT_TIME := 0.32
+const SHOULDER_PICKUP_TIME := 0.65
+const PRINCESS_MOUNT := Vector3(0.0, 0.79, 0.39)
+const SHOULDER_MOUNT := Vector3(-0.23, 1.14, 0.09)
 const ENEMY_SEAT_LIMIT := 4
 const ENEMY_SLOT_OWNER_OFFSET := -1000
 const RESIDUAL_TIMEOUT := 95.0
@@ -28,13 +34,17 @@ const SPA_ROUTE_NODES := [26, 25, 24, 23, 0, 1, 29, 30, 27, 31, 32, 33, 34, 35, 
 	38, 39, 40, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387,
 	388, 389, 390, SPA_DECK_NODE]
 
-enum HaulState { SEEK_CORPSE, DRAG_TO_SPA, DROP_IN_POOL }
+enum HaulState { SEEK_CORPSE, DRAG_TO_SPA, DROP_IN_POOL, LIFT_CORPSE, CARRY_TO_SPA }
 
 
 class Body:
 	var model: CORPSE
 	var name := ""
 	var star := 1
+	var transport := &"drag"
+	var carried := false
+	var carry_actor: MOTION
+	var carry_fit: CARRY_CONTACT
 	var hauler := 0
 	var wet_time := 0.0
 	var age := 0.0
@@ -68,6 +78,14 @@ class Hauler:
 	var avatar: MOTION
 	var seat_token := 0
 	var retired := false
+	var lift_stage: Transform3D
+	var lift_start: Vector3
+	var victim_start: Vector3
+	var carry_upper: Dictionary = {}
+	var mount_from := Vector3.ZERO
+	var mount_hips := Vector3.ZERO
+	var carrier_rotation := Quaternion.IDENTITY
+	var victim_rotation := Quaternion.IDENTITY
 
 
 @export var headless_logic_only := false
@@ -161,11 +179,14 @@ func _begin(roster: Dictionary) -> void:
 	if roster.is_empty() or _running:
 		return
 	_running = true
+	var held: Dictionary = roster.get("held_princess", {})
+	var held_victim := int(held.get("victim_id", 0))
 	for group in ["fallen_allies", "fallen_enemies"]:
 		for row: Dictionary in roster[group]:
 			var id := int(row.get("instance_id", row.get("enemy_id", 0)))
 			var body := Body.new()
 			body.star = int(row.get("star", 1))
+			body.transport = StringName(row.get("transport", "drag"))
 			body.name = String(_shop.get_unit_config(row.char_id).get("display_name", row.char_id))
 			body.model = CORPSE.new()
 			body.model.name = "Ragdoll_%d" % id
@@ -173,6 +194,8 @@ func _begin(roster: Dictionary) -> void:
 			body.model.vrm_path = row.vrm_path
 			body.model.current_character_id = row.char_id
 			body.model.current_character_label = body.name
+			body.model.initial_battle_pose = row.get("battle_pose", {})
+			body.model.auto_start_ragdoll = id != held_victim
 			body.model.position = to_local(row.position)
 			body.model.rotation.y = float(row.get("yaw", 0.0))
 			add_child(body.model)
@@ -194,6 +217,8 @@ func _begin(roster: Dictionary) -> void:
 			_add_ally_hauler(id)
 	for row: Dictionary in roster.surviving_enemies:
 		_add_enemy(row, row.position)
+	if bodies.has(held_victim) and not _continue_held_princess(held):
+		bodies[held_victim].model.start_ragdoll()
 	for row: Dictionary in _shop.bench:
 		if haulers.size() >= bodies.size():
 			break
@@ -289,6 +314,10 @@ func step_logic(delta: float) -> void:
 
 func _step_body(id: int, body: Body, delta: float) -> void:
 	body.age += delta
+	if body.carried:
+		if body.age >= RESIDUAL_TIMEOUT or not _inside_villa(body.model.get_hips_world_position()):
+			_begin_transfer(id, body)
+		return
 	body.model.step_logic(delta)
 	var hips := body.model.get_hips_world_position()
 	if body.transfer_from.is_finite():
@@ -362,6 +391,9 @@ func _step_hauler(hauler: Hauler, delta: float, pose_delta: float) -> void:
 	if not haulers.has(hauler.id):
 		return
 	var body: Body = bodies.get(hauler.carrying)
+	if body != null and body.carried:
+		_step_carry(hauler, body, delta, pose_delta)
+		return
 	var hauling := body != null and hauler.state == HaulState.DRAG_TO_SPA
 	var walking := _walk(hauler, delta, DRAG_SPEED if hauling else HOME.WALK_SPEED)
 	if not walking:
@@ -391,8 +423,10 @@ func _step_hauler(hauler: Hauler, delta: float, pose_delta: float) -> void:
 	match hauler.state:
 		HaulState.SEEK_CORPSE:
 			if hauler.route_index >= hauler.route.size():
-				var ankle := body.model.bone_world_position("LeftFoot")
+				var ankle := _pickup_point(body)
 				if ankle.distance_to(hauler.position + Vector3.UP * 0.42) < 1.55:
+					if body.transport in [EXECUTION.PRINCESS, EXECUTION.OTS] and _start_carry(hauler, body):
+						return
 					hauler.grasp_offset = ankle - grip.global_position
 					hauler.grasp_time = 0.0
 					grip.global_position = ankle
@@ -425,6 +459,210 @@ func _step_hauler(hauler: Hauler, delta: float, pose_delta: float) -> void:
 				_begin_transfer(hauler.carrying, body)
 
 
+func _carrier_avatar(hauler: Hauler) -> MOTION:
+	return _home.get_spa_recovery_avatar(hauler.id) if hauler.id > 0 else hauler.avatar
+
+
+func _continue_held_princess(held: Dictionary) -> bool:
+	var hauler: Hauler = haulers.get(held.carrier_id)
+	var body: Body = bodies[held.victim_id]
+	if hauler == null:
+		return false
+	var carrier := _carrier_avatar(hauler)
+	if not headless_logic_only and (carrier == null or not is_instance_valid(body.model.character_instance)):
+		return false
+	var frame: Transform3D = held.frame
+	hauler.position = frame.origin
+	hauler.yaw = frame.basis.get_euler().y
+	hauler.anchor.global_transform = frame
+	hauler.carrying = held.victim_id
+	body.hauler = hauler.id
+	body.carried = true
+	body.transport = EXECUTION.PRINCESS
+	if hauler.id > 0:
+		_home.stage_spa_recovery_resident(hauler.id, hauler.position, hauler.yaw, 0.0, true, Vector3.INF, 0.0)
+	if carrier != null:
+		EXECUTION.restore_battle_pose(carrier, frame, held.carrier_pose)
+	if headless_logic_only:
+		body.model.move_hips_to(held.victim_hips)
+	_begin_carry_walk(hauler, body, carrier, true)
+	return true
+
+
+func _start_carry(hauler: Hauler, body: Body) -> bool:
+	var carrier := _carrier_avatar(hauler)
+	if not headless_logic_only and (carrier == null or not is_instance_valid(body.model.character_instance)):
+		return false
+	hauler.victim_start = body.model.get_hips_world_position()
+	hauler.lift_start = hauler.position
+	var on_ground := Vector3(hauler.victim_start.x, body.last_ground.y, hauler.victim_start.z)
+	var side := hauler.position - on_ground
+	if side.slide(Vector3.UP).length_squared() < 0.01:
+		side = -hauler.anchor.global_basis.z
+	hauler.lift_stage = EXECUTION.stage_transform(EXECUTION.LIFT, hauler.position.lerp(on_ground, 0.5), side)
+	body.model.stop_drag()
+	body.model.stop_ragdoll()
+	body.carried = true
+	hauler.state = HaulState.LIFT_CORPSE
+	hauler.elapsed = 0.0
+	if carrier != null:
+		EXECUTION.switch_pose(carrier, EXECUTION.path(EXECUTION.LIFT), true, body.transport == EXECUTION.PRINCESS, 0.28)
+	if not headless_logic_only:
+		body.model.character_instance.transform = Transform3D.IDENTITY
+		_create_carry_actor(body, true)
+		body.carry_actor.sample_time(0.0)
+	body.model.move_hips_to(hauler.victim_start)
+	return true
+
+
+func _create_carry_actor(body: Body, lifting: bool) -> void:
+	body.carry_actor = MOTION.new()
+	body.carry_actor.existing_character = body.model.character_instance
+	body.carry_actor.motion_resource = _carry_victim_path(body, lifting)
+	body.carry_actor.translation_policy = "shared_world"
+	body.carry_actor.horizontal_motion_enabled = lifting
+	body.model.add_child(body.carry_actor)
+
+
+func _carry_victim_path(body: Body, lifting: bool) -> String:
+	if body.transport == EXECUTION.OTS:
+		return EXECUTION.path("carry_ots_walk_victim")
+	if lifting:
+		return EXECUTION.path(EXECUTION.LIFT, true)
+	return EXECUTION.path("carry_princess_walk_victim")
+
+
+func _step_carry(hauler: Hauler, body: Body, delta: float, pose_delta: float) -> void:
+	hauler.elapsed += delta
+	var carrier := _carrier_avatar(hauler)
+	if hauler.state == HaulState.LIFT_CORPSE:
+		_step_carry_lift(hauler, body, carrier, delta)
+		return
+	_walk(hauler, delta, DRAG_SPEED)
+	hauler.anchor.global_position = hauler.position
+	hauler.anchor.global_rotation.y = hauler.yaw
+	body.model.global_transform = hauler.anchor.global_transform
+	# Keep the distance-driven stride through turns, even while stopped.
+	if hauler.id > 0:
+		_home.stage_spa_recovery_resident(hauler.id, hauler.position, hauler.yaw, 0.0, true, Vector3.INF, 0.0)
+	var weight := smoothstep(0.0, CARRY_MOUNT_TIME, hauler.elapsed)
+	if carrier != null and body.carry_actor != null and pose_delta > 0.0:
+		carrier.sample_time(fposmod(hauler.stride, carrier.duration))
+		EXECUTION.apply_carry_upper_body(carrier, hauler.carry_upper)
+		carrier.apply_pose_blend(pose_delta)
+		carrier.character.quaternion = hauler.carrier_rotation.slerp(Quaternion.IDENTITY, weight)
+		body.carry_actor.sample_time(fposmod(hauler.elapsed, body.carry_actor.duration))
+		body.carry_actor.apply_pose_blend(pose_delta)
+		body.carry_actor.character.quaternion = hauler.victim_rotation.slerp(Quaternion.IDENTITY, weight)
+		var forward := hauler.anchor.global_basis.z
+		var mount := body.carry_fit.target_hips(forward)
+		hauler.mount_hips = hauler.mount_from.lerp(hauler.anchor.to_local(mount), weight)
+		body.model.move_hips_to(hauler.anchor.to_global(hauler.mount_hips))
+		body.carry_fit.fit_arms(forward, weight)
+	elif headless_logic_only:
+		hauler.mount_hips = hauler.mount_from.lerp(_fallback_mount(body), weight)
+		body.model.move_hips_to(hauler.anchor.to_global(hauler.mount_hips))
+	if hauler.route_index >= hauler.route.size() or hauler.elapsed >= hauler.deadline:
+		_begin_transfer(hauler.carrying, body)
+
+
+func _step_carry_lift(hauler: Hauler, body: Body, carrier: MOTION, delta: float) -> void:
+	var paired := body.transport == EXECUTION.PRINCESS
+	var length := EXECUTION.duration(EXECUTION.LIFT, true) if paired else SHOULDER_PICKUP_TIME
+	var time := minf(hauler.elapsed, length)
+	var stage := hauler.lift_stage
+	if paired:
+		hauler.position = hauler.lift_start.lerp(stage.origin, smoothstep(0.0, CARRY_MOUNT_TIME, time))
+		hauler.yaw = stage.basis.get_euler().y
+	hauler.anchor.global_position = hauler.position
+	hauler.anchor.global_rotation.y = hauler.yaw
+	if hauler.id > 0:
+		_home.stage_spa_recovery_resident(hauler.id, hauler.position, hauler.yaw, 0.0, false, Vector3.INF, 0.0)
+	if carrier != null:
+		carrier.sample_time(time if paired else carrier.duration)
+		carrier.apply_pose_blend(delta)
+	if body.carry_actor != null:
+		body.model.global_transform = stage if paired else hauler.anchor.global_transform
+		body.carry_actor.sample_time(time)
+	if not paired or body.carry_actor == null:
+		var lift := smoothstep(0.0, length, time)
+		body.model.move_hips_to(hauler.victim_start.lerp(hauler.anchor.to_global(_fallback_mount(body)), lift))
+	elif time < CARRY_MOUNT_TIME:
+		var hips := body.model.get_hips_world_position()
+		body.model.move_hips_to(hauler.victim_start.lerp(hips, smoothstep(0.0, CARRY_MOUNT_TIME, time)))
+	if time < length:
+		return
+	_begin_carry_walk(hauler, body, carrier)
+
+
+func _begin_carry_walk(hauler: Hauler, body: Body, carrier: MOTION, held := false) -> void:
+	hauler.mount_from = hauler.anchor.to_local(body.model.get_hips_world_position())
+	hauler.mount_hips = hauler.mount_from
+	if is_instance_valid(body.model.character_instance):
+		var world_pose := body.model.character_instance.global_transform
+		body.model.global_transform = hauler.anchor.global_transform
+		body.model.character_instance.global_transform = world_pose
+		if body.carry_actor == null:
+			_create_carry_actor(body, false)
+		hauler.victim_rotation = body.carry_actor.character.quaternion
+		EXECUTION.switch_pose(body.carry_actor, _carry_victim_path(body, false), true, false, CARRY_MOUNT_TIME)
+	if carrier != null:
+		hauler.carrier_rotation = carrier.character.quaternion
+		if held:
+			# Use the same walking cradle as a floor pickup, blended from the report pose.
+			var frame := hauler.anchor.global_transform
+			var from := EXECUTION.capture_battle_pose(carrier, frame)
+			var face := carrier.expression_driver.get_last_weights()
+			carrier.translation_policy = "shared_world"
+			carrier.horizontal_motion_enabled = true
+			carrier.set_motion(EXECUTION.path(EXECUTION.LIFT), false, false)
+			carrier.sample_time(carrier.duration)
+			hauler.carry_upper = EXECUTION.carry_upper_body(carrier)
+			EXECUTION.restore_battle_pose(carrier, frame, from)
+			carrier.expression_driver.apply_weights(face)
+		else:
+			hauler.carry_upper = EXECUTION.carry_upper_body(carrier)
+		EXECUTION.switch_pose(carrier, HOME.WALK.resource_path, false, false, CARRY_MOUNT_TIME)
+		if body.carry_actor != null:
+			body.carry_fit = CARRY_CONTACT.new(carrier, body.carry_actor, body.transport == EXECUTION.PRINCESS)
+	hauler.state = HaulState.CARRY_TO_SPA
+	hauler.stride = 0.0
+	var route := _route_out_of_pool(hauler.position, _corridor[-1])
+	route.append_array(_entry_path)
+	_set_route(hauler, route, DRAG_SPEED)
+
+
+func _fallback_mount(body: Body) -> Vector3:
+	return PRINCESS_MOUNT if body.transport == EXECUTION.PRINCESS else SHOULDER_MOUNT
+
+
+func _release_carry(body: Body) -> void:
+	var hauler: Hauler = haulers.get(body.hauler)
+	if hauler != null:
+		var carrier := _carrier_avatar(hauler)
+		if carrier != null:
+			var carry_yaw := carrier.character.rotation.y
+			if not is_zero_approx(carry_yaw):
+				# Preserve facing if a manual grab interrupts the report crossfade.
+				var model_position := carrier.character.global_position
+				hauler.yaw += carry_yaw
+				hauler.anchor.global_rotation.y = hauler.yaw
+				if hauler.id > 0:
+					_home.stage_spa_recovery_resident(hauler.id, hauler.position, hauler.yaw, 0.0, false, Vector3.INF, 0.0)
+				carrier.character.quaternion = Quaternion.IDENTITY
+				carrier.character.global_position = model_position
+			EXECUTION.switch_pose(carrier, HOME.IDLE.resource_path, false, false)
+		hauler.carry_upper.clear()
+	body.carry_fit = null
+	if is_instance_valid(body.carry_actor):
+		body.carry_actor.queue_free()
+		body.carry_actor = null
+	body.carried = false
+	body.model.start_ragdoll()
+	if body.model.expression_driver != null:
+		body.model.expression_driver.apply_closed_eyes()
+
+
 func _claim_nearest(hauler: Hauler) -> void:
 	var best := INF
 	var nearest := 0
@@ -443,8 +681,12 @@ func _claim_nearest(hauler: Hauler) -> void:
 	_seek_ankle(hauler, bodies[nearest])
 
 
+func _pickup_point(body: Body) -> Vector3:
+	return body.model.get_hips_world_position() if body.transport in [EXECUTION.PRINCESS, EXECUTION.OTS] else body.model.bone_world_position("LeftFoot")
+
+
 func _seek_ankle(hauler: Hauler, body: Body) -> void:
-	var ankle := body.model.bone_world_position("LeftFoot")
+	var ankle := _pickup_point(body)
 	var side := (hauler.position - ankle).slide(Vector3.UP).normalized() * 0.36
 	var target := Vector3(ankle.x, body.last_ground.y, ankle.z) + side
 	if not headless_logic_only:
@@ -535,6 +777,8 @@ func _drop_body(id: int) -> void:
 	var body: Body = bodies.get(id)
 	if body == null:
 		return
+	if body.carried:
+		_release_carry(body)
 	if master_body == id:
 		release_master()
 	elif is_instance_valid(body.model):
@@ -814,8 +1058,9 @@ func reset() -> void:
 		_home.spa_recovery_has_priority = false
 	_pending_allies.clear()
 	_pending_enemies.clear()
-	for body in bodies.values():
-		body.model.dispose()
+	for id: int in bodies:
+		_drop_body(id)
+		bodies[id].model.dispose()
 	bodies.clear()
 	for hauler in haulers.values():
 		if hauler.id < 0:

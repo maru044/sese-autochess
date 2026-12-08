@@ -44,7 +44,7 @@ static func enter(row: Dictionary, point: Vector3, heading: float) -> AutochessD
 	else:
 		flow._walk_to(occupied_position(row))
 	flow._turn_to(float(row.facing_yaw))
-	if row.activity_type not in ["stand_bar", "stand_railing"]:
+	if row.activity_type not in ["stand_bar", "stand_railing", "stand_view"]:
 		flow._hold(&"sit_enter", SIT_TIME, 0.0, 1.0)
 		if row.activity_type == "lie":
 			flow._hold(&"lie_sleep", BED_TIME)
@@ -58,7 +58,7 @@ static func leave(row: Dictionary, point: Vector3, heading: float, entering: Aut
 	var motion: StringName = &"" if occupied or entering.stage == null else entering.stage.motion
 	if row.activity_type == "lie" and (occupied or motion == &"lie_sleep"):
 		flow._hold(&"sit_idle", BED_TIME, 1.0, 1.0)
-	if row.activity_type not in ["stand_bar", "stand_railing"] and (occupied or motion in [&"sit_enter", &"lie_sleep"]):
+	if row.activity_type not in ["stand_bar", "stand_railing", "stand_view"] and (occupied or motion in [&"sit_enter", &"lie_sleep"]):
 		var amount: float = entering.fit_amount() if motion == &"sit_enter" else 1.0
 		flow._hold(&"sit_exit", STAND_TIME, amount, 0.0)
 	if entering != null:
@@ -81,7 +81,7 @@ static func occupied_position(row: Dictionary) -> Vector3:
 	if row.activity_type == "lie":
 		return row.approach_pos
 	var destination := Vector3(row.seat_pos.x, row.approach_pos.y, row.seat_pos.z)
-	if row.activity_type in ["stand_bar", "stand_railing"]:
+	if row.activity_type in ["stand_bar", "stand_railing", "stand_view"]:
 		return destination
 	return destination.move_toward(row.approach_pos, SEAT_STEP)
 

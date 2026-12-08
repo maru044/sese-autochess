@@ -70,6 +70,8 @@ func available(id: String, owner: int) -> bool:
 	var row: Dictionary = slots.get(id, {})
 	if row.is_empty() or phase not in row.allowed_phases or _claims.has(id):
 		return false
+	if owner == PLAYER_ID and row.get("npc_only", false):
+		return false
 	if owner != PLAYER_ID and id == PLAYER_LUNCH_SEAT and phase == "12:00" and phase_elapsed < 8.0:
 		return false
 	for anchor: String in row.mutex_h_anchor_ids:
@@ -119,6 +121,16 @@ func release(owner: int, token: int) -> bool:
 		return false
 	_claims.erase(claim_slot(owner))
 	_owners.erase(owner)
+	return true
+
+
+func transfer_claim(previous: int, owner: int, token: int) -> bool:
+	if owner == 0 or _owners.has(owner) or not has_claim(previous, token):
+		return false
+	var id := claim_slot(previous)
+	_claims[id].owner = owner
+	_owners.erase(previous)
+	_owners[owner] = id
 	return true
 
 

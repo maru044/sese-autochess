@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://fn3na20hcytw"]
+
+[ext_resource type="Script" uid="uid://cp481e3m14j6g" path="res://scripts/tools/sillage_lower_graybox_lab.gd" id="1"]
+
+[node name="SillageLowerGrayboxLab" type="Node3D" unique_id=263964445]
+script = ExtResource("1")

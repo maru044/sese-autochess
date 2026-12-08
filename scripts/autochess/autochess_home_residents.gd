@@ -2,6 +2,7 @@ class_name AutochessHomeResidents
 extends Node3D
 
 signal h_performance_borrow_changed
+signal enemy_guest_entered
 
 const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
 const DAY_PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
@@ -21,12 +22,33 @@ const NO_CELL := Vector2i(-1, -1)
 const BOARD_GATE := 26
 const CACHE_LIMIT := 28
 const ENEMY_VISITOR_BASE := 2_000_000_000
-const ENEMY_ENTRANCE_NODES := [7, 8, 6, 2, 4, 5, 3, 1, 9]
+const WEST_ENTRY_LINK := 27
+# Local to WestEntryGarden. Follow the Main Approach treads and go around the threshold planter.
+const WEST_ENTRY_PATH := [
+	Vector3(5.335, 4.02, 6.853), Vector3(6.325, 4.03, 7.773),
+	Vector3(7.35, 4.03, 8.16), Vector3(9.64, 4.0, 8.0),
+]
+const SHOP_AISLE_X := 23.0
+const STAR_PULSE_TIME := 0.6
 const PARKED_LIMIT := 2
 const WALK_SPEED := TRANSITION.WALK_SPEED
 const DAILY_RESERVATION_GRACE := 5.0
+# First choose a venue, not one lottery ticket per chair. Public rests and
+# outdoor visits coexist without a fixed headcount in any one room.
+const LEISURE_MORNING := {
+	"lounge": 1.10, "west_garden": 1.28, "connector": 0.82, "rainforest": 1.65,
+	"northwest_walk": 0.68, "guest_suites": 0.46, "seabar": 0.58,
+	"round_pool": 0.36, "spa": 0.22, "spectator": 0.38,
+}
+const LEISURE_AFTERNOON := {
+	"lounge": 0.90, "west_garden": 1.15, "connector": 0.52, "rainforest": 1.52,
+	"northwest_walk": 0.72, "guest_suites": 0.95, "seabar": 0.62,
+	"round_pool": 0.90, "spa": 1.05, "spectator": 0.41,
+}
+const OUTDOOR_REVISIT_SECONDS := 48.0
 const DAILY_GRAPH := {
-	31: Vector3(60.1, 4.0, 58.32), 32: Vector3(58.25, 4.0, 58.6),
+	# Keep the west entrance corridor clear of the threshold planter.
+	31: Vector3(59.65, 4.0, 58.90), 32: Vector3(58.25, 4.0, 58.6),
 	33: Vector3(57.6, 4.0, 60.2), 34: Vector3(57.45, 4.0, 61.5),
 	35: Vector3(57.47, 4.0, 62.7), 36: Vector3(57.13, 4.0, 63.7),
 	37: Vector3(57.1, 4.0, 63.75), 38: Vector3(56.63, 4.0, 65.5),
@@ -98,6 +120,9 @@ class Resident:
 	var home_slot := -1
 	var graph_anchor := -1
 	var route: Array[Vector3] = []
+	var entry_points: Array[Vector3] = []
+	var waiting_for_actor := false
+	var star_pulse := 0.0
 	var idle_remaining := 0.0
 	var walk_elapsed := 0.0
 	var daily_id := ""
@@ -107,6 +132,8 @@ class Resident:
 	var daily_transition: TRANSITION
 	var daily_motion := ""
 	var daily_previous := ""
+	var previous_leisure_zone := ""
+	var next_scenic_at := 0.0
 	var lunch_finished := false
 	var rest_spa_finished := false
 
@@ -119,6 +146,7 @@ class Actor:
 	var label: Label3D
 	var weapon: WEAPON
 	var weapon_group: StringName
+	var walkoff_blend := 0.0
 
 
 @export var headless_logic_only := false
@@ -128,9 +156,13 @@ var _shop: SHOP
 var _phase: DAY_PHASE
 var _daily: DAILY
 var _courtyard: COURTYARD
+var _west_entry: Node3D
 var _board_view: BOARD_VIEW
 var _residents: Dictionary = {}
 var _enemy_visitors: Dictionary[int, Dictionary] = {}
+var _enemy_arrivals: Array[int] = []
+var _arrival_delay := 0.0
+var _arrival_rng := RandomNumberGenerator.new()
 var _actors: Array[Actor] = []
 var _active: Dictionary = {}
 var _h_performance_borrowed: Dictionary = {}
@@ -144,11 +176,16 @@ var _battle_owns_board_actors := false
 var _routes := AStar3D.new()
 var _point_ids: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var _leisure_elapsed := 0.0
+var _leisure_last_visit: Dictionary = {}
 
 
-func bind(shop: SHOP, courtyard: COURTYARD, board_view: BOARD_VIEW, day_phase: DAY_PHASE, daily: DAILY = null) -> void:
+func bind(shop: SHOP, courtyard: COURTYARD, board_view: BOARD_VIEW, day_phase: DAY_PHASE,
+		daily: DAILY = null, west_entry: Node3D = null) -> void:
 	_shop = shop
 	_courtyard = courtyard
+	_west_entry = west_entry if west_entry != null else courtyard
+	_arrival_rng.seed = 73603
 	_board_view = board_view
 	_phase = day_phase
 	_rng.seed = 15973
@@ -172,10 +209,11 @@ static func enemy_visitor_id(enemy_id: int) -> int:
 	return ENEMY_VISITOR_BASE - enemy_id
 
 
-func get_enemy_visitors() -> Array[Dictionary]:
+func get_enemy_visitors(entered_only := false) -> Array[Dictionary]:
 	var visitors: Array[Dictionary] = []
-	for row in _enemy_visitors.values():
-		visitors.append(row.duplicate(true))
+	for id in _enemy_visitors:
+		if not entered_only or _residents[id].entry_points.is_empty():
+			visitors.append(_enemy_visitors[id].duplicate(true))
 	return visitors
 
 
@@ -228,18 +266,67 @@ func _sync_enemy_visitors() -> void:
 			resident.char_id = row.char_id
 			resident.star = int(row.star)
 			resident.cell = Vector2i(row.x, row.y)
-			resident.graph_anchor = ENEMY_ENTRANCE_NODES[i]
-			resident.position = _routes.get_point_position(resident.graph_anchor)
-			resident.yaw = _rng.randf_range(-PI, PI)
-			_start_idle(resident)
-			resident.idle_remaining = 0.45 + 0.18 * i
 			_residents[id] = resident
+			_stage_enemy_entry(resident, i, false)
+			_enemy_arrivals.append(id)
+	if phase != DAY_PHASE.Phase.ENEMY_ARRIVAL:
+		for i in _enemy_arrivals.size():
+			var id: int = _enemy_arrivals.pop_front()
+			var resident: Resident = _residents[id]
+			_stage_enemy_entry(resident, i, true)
+			resident.waiting_for_actor = not _active.has(id)
+			_update_actor_pose(id, resident, 0.0)
+		_arrival_delay = 0.0
 	for id in _enemy_visitors:
 		_enemy_visitors[id].deployed = _phase.is_board_live_phase()
 		_reconcile_assignment(id, _residents[id], false)
 
 
+func _stage_enemy_entry(resident: Resident, order: int, inside: bool) -> void:
+	var path: Array[Vector3] = []
+	for point: Vector3 in WEST_ENTRY_PATH:
+		path.append(_west_entry.to_global(point))
+	var forward := (path[1] - path[0]).slide(Vector3.UP).normalized()
+	var lateral := Vector3.UP.cross(forward) * ((float(order % 3) - 1.0) * 0.33)
+	path[0] += lateral
+	path[1] += lateral
+	path[2] += lateral * 0.6
+	if inside:
+		var rank := floorf(float(order) / 3.0)
+		resident.position = path[2].lerp(path[3] + lateral * 0.6, 0.1 + 0.25 * rank)
+		var toward_hall := path[3] - resident.position
+		resident.yaw = atan2(toward_hall.x, toward_hall.z)
+		resident.entry_points = [path[3]]
+	else:
+		resident.position = path[0]
+		resident.yaw = atan2(forward.x, forward.z)
+		resident.entry_points = [path[1], path[2], path[3]]
+	resident.entry_points.append(_routes.get_point_position(WEST_ENTRY_LINK))
+	resident.graph_anchor = WEST_ENTRY_LINK
+	resident.state = ResidentState.HOME_WALK
+	_route_to(resident, WEST_ENTRY_LINK)
+
+
+func _step_enemy_arrivals(delta: float) -> void:
+	if _enemy_arrivals.is_empty():
+		return
+	_arrival_delay = maxf(0.0, _arrival_delay - delta)
+	if _arrival_delay > 0.0:
+		return
+	# Warm the queued VRMs before dispatch so I/O cannot bunch up visible arrivals.
+	if not headless_logic_only:
+		for waiting: int in _enemy_arrivals:
+			if not _active.has(waiting) and not _failed_assets.has(_residents[waiting].char_id):
+				return
+	var id: int = _enemy_arrivals.pop_front()
+	var resident: Resident = _residents[id]
+	_arrival_delay = _arrival_rng.randf_range(1.0, 1.6)
+	_update_actor_pose(id, resident, 0.0)
+
+
 func _clear_enemy_visitors() -> void:
+	_enemy_arrivals.clear()
+	_arrival_delay = 0.0
 	for id in _enemy_visitors:
 		_interrupt_daily(id, _residents[id])
 		_h_performance_borrowed.erase(id)
@@ -337,6 +424,11 @@ func set_spa_recovery_borrowed(id: int, borrowed: bool, hide_resident := true) -
 		if not borrowed:
 			_update_actor_pose(id, resident, 0.0)
 	return true
+
+
+func get_spa_recovery_avatar(id: int) -> MOTION:
+	var actor: Actor = _active.get(id)
+	return actor.avatar if actor != null and _spa_recovery_borrowed.get(id, true) == false else null
 
 
 func stage_spa_recovery_resident(id: int, point: Vector3, yaw: float, walk_time: float, walking: bool,
@@ -443,10 +535,18 @@ func step_logic(delta: float) -> void:
 		return
 	if _daily != null:
 		_daily.step(delta)
+	_leisure_elapsed += delta
+	_step_enemy_arrivals(delta)
 	for id in _residents:
-		if is_h_performance_borrowed(id) or is_spa_recovery_borrowed(id):
+		if id in _enemy_arrivals or is_h_performance_borrowed(id) or is_spa_recovery_borrowed(id):
 			continue
-		_step_resident(id, _residents[id], delta)
+		var resident: Resident = _residents[id]
+		resident.star_pulse = maxf(0.0, resident.star_pulse - delta)
+		if resident.waiting_for_actor:
+			if not headless_logic_only and not _active.has(id) and not _failed_assets.has(resident.char_id):
+				continue
+			resident.waiting_for_actor = false
+		_step_resident(id, resident, delta)
 
 
 func _build_routes() -> void:
@@ -483,12 +583,50 @@ func _add_daily_point(id: int, world_position: Vector3) -> void:
 	_point_ids[point] = id
 
 
+func adopt_purchased_shop_actor(id: int, avatar: MOTION, pedestal: Transform3D,
+		walkoff: PackedVector3Array) -> bool:
+	var resident: Resident = _residents.get(id)
+	if resident == null or walkoff.is_empty():
+		return false
+	var has_avatar := is_instance_valid(avatar) and avatar.ready_for_review
+	var actor: Actor
+	var display_pose: Transform3D
+	if has_avatar and not _active.has(id):
+		display_pose = avatar.global_transform
+		actor = _create_actor(resident.char_id, null, avatar)
+	var floor_point := walkoff[-1]
+	resident.waiting_for_actor = actor == null
+	resident.position = pedestal.origin if actor != null else floor_point
+	resident.yaw = pedestal.basis.get_euler().y
+	resident.home_slot = -1
+	resident.walk_elapsed = 0.0
+	resident.entry_points.clear()
+	if actor != null:
+		resident.entry_points.assign(walkoff)
+	var aisle := _courtyard.to_local(floor_point)
+	aisle.x = SHOP_AISLE_X
+	var hall := _courtyard.to_global(aisle)
+	resident.graph_anchor = _routes.get_closest_point(hall)
+	resident.entry_points.append(hall)
+	var waypoint := _routes.get_point_position(resident.graph_anchor)
+	if not waypoint.is_equal_approx(hall):
+		resident.entry_points.append(waypoint)
+	resident.state = ResidentState.HOME_WALK
+	_route_to(resident, resident.graph_anchor)
+	if actor != null:
+		_activate_actor(id, resident, actor)
+		avatar.global_transform = display_pose
+		actor.walkoff_blend = MOTION.POSE_BLEND_TIME
+	return actor != null
+
+
 func _sync_owned(phase_changed := false) -> void:
 	var owned := {}
 	for unit in _shop.bench:
 		owned[int(unit.instance_id)] = unit
 	for unit in _shop.board:
 		owned[int(unit.instance_id)] = unit
+	_preserve_bench_merges(owned)
 	for id in _residents.keys():
 		if _enemy_visitors.has(id):
 			continue
@@ -508,11 +646,43 @@ func _sync_owned(phase_changed := false) -> void:
 			resident = _spawn_resident(id, String(unit.char_id))
 		elif not phase_changed and resident.star == int(unit.star) and resident.cell == cell:
 			continue
+		if int(unit.star) > resident.star:
+			resident.star_pulse = STAR_PULSE_TIME
 		resident.star = int(unit.star)
 		var previous := resident.cell
 		resident.cell = cell
 		_reconcile_assignment(id, resident, previous != resident.cell)
 		_update_actor_pose(id, resident, 0.0)
+
+
+func _preserve_bench_merges(owned: Dictionary) -> void:
+	# A bench-only merge keeps the purchase ID in the economy. Retain a consumed
+	# resident's staging and actor under that ID, preferring a higher-star copy.
+	for id: int in owned:
+		var unit: Dictionary = owned[id]
+		if _residents.has(id) or int(unit.star) <= 1:
+			continue
+		var source := 0
+		var best_star := 0
+		for old_id: int in _residents:
+			if owned.has(old_id) or _enemy_visitors.has(old_id) or is_h_performance_borrowed(old_id) or is_spa_recovery_borrowed(old_id):
+				continue
+			var candidate: Resident = _residents[old_id]
+			if candidate.char_id == String(unit.char_id) and candidate.star > best_star and candidate.star < int(unit.star):
+				source = old_id
+				best_star = candidate.star
+		if source == 0:
+			continue
+		var resident: Resident = _residents[source]
+		if resident.daily_token > 0 and not _daily.transfer_claim(source, id, resident.daily_token):
+			_interrupt_daily(source, resident)
+		_residents.erase(source)
+		_residents[id] = resident
+		if _active.has(source):
+			var actor: Actor = _active[source]
+			_active.erase(source)
+			actor.instance_id = id
+			_active[id] = actor
 
 
 func _spawn_resident(id: int, char_id: String) -> Resident:
@@ -559,7 +729,10 @@ func _schedule_mixed_lunch() -> void:
 		_interrupt_daily(id, resident)
 		resident.route.clear()
 		_start_idle(resident)
-		resident.idle_remaining = 0.9 if _enemy_visitors.has(id) else 0.15
+		if not resident.entry_points.is_empty():
+			resident.idle_remaining = 0.0
+		else:
+			resident.idle_remaining = 0.9 if _enemy_visitors.has(id) else 0.15
 		resident.lunch_finished = false
 
 
@@ -616,6 +789,11 @@ func _step_resident(id: int, resident: Resident, delta: float) -> void:
 		if spent >= travel_time:
 			resident.position = target
 			resident.route.pop_front()
+			var is_entry_point := not resident.entry_points.is_empty() and target.is_equal_approx(resident.entry_points[0])
+			if is_entry_point:
+				resident.entry_points.pop_front()
+				if resident.entry_points.is_empty() and _enemy_visitors.has(id):
+					enemy_guest_entered.emit()
 			resident.graph_anchor = int(_point_ids.get(target, resident.graph_anchor))
 			if resident.route.is_empty():
 				if resident.state == ResidentState.MARCH_TO_BOARD:
@@ -624,11 +802,15 @@ func _step_resident(id: int, resident: Resident, delta: float) -> void:
 					_enter_daily(resident)
 				else:
 					_start_idle(resident)
+					if is_entry_point:
+						resident.idle_remaining = MOTION.POSE_BLEND_TIME
 
 
 func _arrive_on_board(id: int, resident: Resident) -> void:
 	_interrupt_daily(id, resident)
 	resident.route.clear()
+	resident.entry_points.clear()
+	resident.waiting_for_actor = false
 	resident.graph_anchor = BOARD_GATE
 	resident.position = _courtyard.grid_to_world(resident.cell.x, resident.cell.y)
 	var forward := _courtyard.grid_to_world(resident.cell.x, 0 if id > ENEMY_VISITOR_BASE else SHOP.BOARD_SIZE - 1) - resident.position
@@ -691,13 +873,14 @@ func _route_to(resident: Resident, target_node: int, destination := Vector3.INF)
 
 
 func _route_points(resident: Resident, target_node: int, destination: Vector3) -> Array[Vector3]:
-	var route: Array[Vector3] = []
+	var route: Array[Vector3] = resident.entry_points.duplicate()
 	# Reverse the current cleared segment if a home or ramp trip is interrupted.
 	# Once on the glass, new cell targets can be reached directly across the board.
 	if not (resident.graph_anchor == BOARD_GATE and target_node == BOARD_GATE and destination.is_finite()):
 		for id in _routes.get_id_path(resident.graph_anchor, target_node):
 			var point := _routes.get_point_position(id)
-			if not point.is_equal_approx(resident.position):
+			var previous: Vector3 = resident.position if route.is_empty() else route[-1]
+			if not point.is_equal_approx(previous):
 				route.append(point)
 	if destination.is_finite():
 		route.append(destination)
@@ -724,9 +907,13 @@ func _daily_transaction(operation: StringName, result: Dictionary) -> void:
 	_clear_enemy_visitors()
 	if _daily != null:
 		_daily.clear_claims()
+		_leisure_elapsed = 0.0
+		_leisure_last_visit.clear()
 		for resident: Resident in _residents.values():
 			resident.lunch_finished = false
 			resident.rest_spa_finished = false
+			resident.previous_leisure_zone = ""
+			resident.next_scenic_at = 0.0
 		_daily.set_phase(_phase.get_clock_text())
 	if operation == &"start_new_run":
 		_phase.reset_to_morning(_shop.day)
@@ -750,6 +937,8 @@ func assign_daily_slot(id: int, slot_id: String, stage_at_approach := false) -> 
 			or (_enemy_visitors.has(id) and slot_id == DAILY.PLAYER_LUNCH_SEAT)):
 		return false
 	var row: Dictionary = _daily.slots[slot_id]
+	if row.get("npc_only", false) and (_enemy_visitors.has(id) or is_spa_recovery_borrowed(id)):
+		return false
 	var route: Array[Vector3] = []
 	if not stage_at_approach:
 		route = _route_points(resident, int(row.routing_node), row.approach_pos)
@@ -763,6 +952,8 @@ func assign_daily_slot(id: int, slot_id: String, stage_at_approach := false) -> 
 	resident.state = ResidentState.DAILY_WALK
 	if stage_at_approach:
 		resident.route.clear()
+		resident.entry_points.clear()
+		resident.waiting_for_actor = false
 		resident.graph_anchor = int(row.routing_node)
 		resident.position = row.approach_pos
 		_enter_daily(resident)
@@ -774,8 +965,8 @@ func assign_daily_slot(id: int, slot_id: String, stage_at_approach := false) -> 
 func _choose_daily_slot(id: int, resident: Resident) -> bool:
 	if _daily == null:
 		return false
-	if _daily.phase in ["10:00", "11:00"] and not _enemy_visitors.has(id):
-		return _choose_morning_slot(id, resident)
+	if _daily.phase in ["10:00", "11:00", "15:00+"] and not _enemy_visitors.has(id):
+		return _choose_leisure_slot(id, resident, _daily.phase == "15:00+")
 	var best_slot := ""
 	var best_priority := -2
 	var best := -INF
@@ -787,6 +978,8 @@ func _choose_daily_slot(id: int, resident: Resident) -> bool:
 		if not _daily.available(slot, id):
 			continue
 		var row: Dictionary = _daily.slots[slot]
+		if row.get("npc_only", false):
+			continue
 		if spa_recovery_has_priority and row.zone_id == "spa":
 			continue
 		if guest:
@@ -840,50 +1033,88 @@ func _guest_can_take_lunch_seat(id: int) -> bool:
 	return free > waiting
 
 
-func _choose_morning_slot(id: int, resident: Resident) -> bool:
+func _leisure_zone(row: Dictionary) -> String:
+	var zone: String = row.zone_id
+	return "guest_suites" if zone.begins_with("l2_suite_") else zone
+
+
+func _choose_leisure_slot(id: int, resident: Resident, afternoon: bool) -> bool:
+	var weights := LEISURE_AFTERNOON if afternoon else LEISURE_MORNING
+	var area_claims := {}
 	var floor_claims := {}
-	var public_claims := 0
+	var public_rests := 0
 	for other_id: int in _residents:
 		if other_id == id:
 			continue
 		var row: Dictionary = _daily.slots.get(_daily.claim_slot(other_id), {})
 		if row.is_empty():
 			continue
+		var zone := _leisure_zone(row)
+		area_claims[zone] = int(area_claims.get(zone, 0)) + 1
 		var floor_id: String = row.floor_id
 		floor_claims[floor_id] = int(floor_claims.get(floor_id, 0)) + 1
-		if _is_morning_public_slot(row):
-			public_claims += 1
-
-	# Count reservations as well as occupied seats so NPCs en route spread out too.
-	var public_target := 1 if _residents.size() < 5 else 2
-	var best_slot := ""
-	var best_score := -INF
-	var best_priority := -1
+		if zone in ["lounge", "west_garden"] and not row.get("npc_only", false):
+			public_rests += 1
+	var resident_floor := "L2" if resident.position.y > 6.4 else ("B1" if resident.position.y < 2.2 else "L1")
+	var relaxed_population := 1 if get_resident_count() < 5 else 2
+	var scenic_ready := _leisure_elapsed >= resident.next_scenic_at
+	var options := {}
+	var fallback_spa := ""
+	var fallback_score := -INF
 	for slot: String in _daily.slots:
 		if not _daily.available(slot, id):
 			continue
 		var row: Dictionary = _daily.slots[slot]
-		if row.activity_type == "dine":
-			continue
-		var priority := 1 if public_claims < public_target and _is_morning_public_slot(row) else 0
-		if priority < best_priority:
+		var zone := _leisure_zone(row)
+		var scenic: bool = row.get("npc_only", false)
+		if row.activity_type == "dine" or (zone == "spa" and spa_recovery_has_priority) or (scenic and not scenic_ready):
 			continue
 		var route := _route_points(resident, int(row.routing_node), row.approach_pos)
-		var score := -0.5 * _walk_route_seconds(resident.position, route)
-		score -= 3.0 * int(floor_claims.get(row.floor_id, 0))
-		score += _rng.randf_range(0.0, 12.0)
+		var seconds := _walk_route_seconds(resident.position, route)
+		var score := -seconds * 0.26 + _rng.randf_range(0.0, 4.0)
+		if scenic:
+			score += 3.4 if not afternoon else 2.7
+		elif afternoon and row.activity_type == "lie":
+			score += 1.3
 		if slot == resident.daily_previous:
-			score -= 17.0
-		if priority > best_priority or score > best_score:
-			best_priority = priority
-			best_score = score
-			best_slot = slot
-	return not best_slot.is_empty() and assign_daily_slot(id, best_slot)
-
-
-func _is_morning_public_slot(row: Dictionary) -> bool:
-	return row.floor_id == "L1" and row.zone_id in ["lounge", "west_garden"]
-
+			score -= 12.0
+		if afternoon and zone == "spa" and resident.rest_spa_finished:
+			if score > fallback_score:
+				fallback_spa = slot
+				fallback_score = score
+			continue
+		var best: Dictionary = options.get(zone, {})
+		if best.is_empty() or score > float(best.score):
+			options[zone] = {"slot": slot, "score": score, "seconds": seconds, "floor": row.floor_id, "scenic": scenic}
+	var total := 0.0
+	for zone: String in options:
+		var entry: Dictionary = options[zone]
+		var weight := float(weights.get(zone, 0.55))
+		weight /= 1.0 + 0.73 * float(area_claims.get(zone, 0))
+		weight /= 1.0 + 0.11 * float(floor_claims.get(entry.floor, 0))
+		weight /= 1.0 + float(entry.seconds) / 16.0
+		if entry.floor != resident_floor:
+			weight *= 0.74
+		if zone == resident.previous_leisure_zone:
+			weight *= 0.48
+		if zone in ["lounge", "west_garden"] and not entry.scenic and public_rests < relaxed_population:
+			weight *= 1.26
+		if zone in ["west_garden", "rainforest"]:
+			var since := _leisure_elapsed - float(_leisure_last_visit.get(zone, 0.0))
+			weight *= 1.10 + clampf(since / OUTDOOR_REVISIT_SECONDS, 0.0, 1.0) * 0.69
+		entry.weight = weight
+		total += weight
+	if total <= 0.0:
+		return not fallback_spa.is_empty() and assign_daily_slot(id, fallback_spa)
+	var draw := _rng.randf_range(0.0, total)
+	var chosen := ""
+	for zone: String in options:
+		var entry: Dictionary = options[zone]
+		chosen = entry.slot
+		draw -= float(entry.weight)
+		if draw <= 0.0:
+			break
+	return not chosen.is_empty() and assign_daily_slot(id, chosen)
 
 func _enter_daily(resident: Resident) -> void:
 	resident.state = ResidentState.DAILY_ENTER
@@ -908,10 +1139,17 @@ func _step_daily(id: int, resident: Resident, delta: float) -> void:
 		resident.state = ResidentState.DAILY_OCCUPY
 		resident.daily_time = remaining + (TRANSITION.BED_TIME if row.activity_type == "lie" else 0.0)
 		resident.daily_duration = _rng.randf_range(42.0, 55.0) if row.activity_type == "dine" else _rng.randf_range(24.0, 40.0)
+		if _daily.phase in ["10:00", "11:00", "15:00+"] and not _enemy_visitors.has(id):
+			resident.previous_leisure_zone = _leisure_zone(row)
+			_leisure_last_visit[resident.previous_leisure_zone] = _leisure_elapsed
+		if row.activity_type == "stand_view":
+			var timing: Array = row.dwell_seconds
+			resident.daily_duration = _rng.randf_range(float(timing[0]), float(timing[1]))
+			resident.next_scenic_at = _leisure_elapsed + _rng.randf_range(34.0, 47.0)
 		match row.activity_type:
 			"dine": resident.daily_motion = "sit_dine"
 			"lie": resident.daily_motion = "lie_sleep"
-			"stand_railing", "stand_bar": resident.daily_motion = "idle"
+			"stand_railing", "stand_bar", "stand_view": resident.daily_motion = "idle"
 			_: resident.daily_motion = "sit_idle" if id % 3 != 0 else "sit_talk"
 		return
 	if resident.daily_time < resident.daily_duration:
@@ -993,6 +1231,15 @@ func _update_actor_pose(id: int, resident: Resident, idle_delta: float, sample_p
 		return
 	actor.anchor.global_position = resident.position
 	actor.anchor.global_rotation.y = resident.yaw
+	if actor.walkoff_blend > 0.0 and delta > 0.0:
+		var fraction := minf(1.0, delta / actor.walkoff_blend)
+		var sole := float(_shop.get_unit_config(resident.char_id).sole_offset)
+		var normal_stance := Transform3D(Basis.IDENTITY, Vector3.UP * sole)
+		actor.avatar.transform = actor.avatar.transform.interpolate_with(normal_stance, fraction)
+		actor.walkoff_blend = maxf(0.0, actor.walkoff_blend - delta)
+	actor.anchor.visible = id not in _enemy_arrivals
+	if not actor.anchor.visible:
+		return
 	var guest := _enemy_visitors.has(id)
 	if guest:
 		var head: int = actor.avatar.semantic_bones.get("Head", -1)
@@ -1000,7 +1247,11 @@ func _update_actor_pose(id: int, resident: Resident, idle_delta: float, sample_p
 			var skeleton := actor.avatar.skeleton
 			var head_point := skeleton.to_global(skeleton.get_bone_global_pose(head).origin)
 			actor.label.global_position = head_point + Vector3.UP * 0.29
-	actor.label.visible = guest or resident.state == ResidentState.ON_BOARD_READY
+	var pulse := resident.star_pulse / STAR_PULSE_TIME
+	actor.label.visible = guest or resident.state == ResidentState.ON_BOARD_READY or pulse > 0.0
+	actor.label.scale = Vector3.ONE * (1.0 + sin(PI * pulse) * 0.45)
+	if not guest:
+		actor.label.modulate = Color("#ffe59b").lerp(Color("#fff9e3"), pulse)
 	var text := String(_enemy_visitors[id].display_name) if guest else "★".repeat(resident.star)
 	if actor.label.text != text:
 		actor.label.text = text
@@ -1081,7 +1332,7 @@ func _activate_actor(id: int, resident: Resident, actor: Actor) -> void:
 	_update_actor_pose(id, resident, 0.0)
 	var hidden := bool(_spa_recovery_borrowed.get(id, false))
 	actor.anchor.process_mode = Node.PROCESS_MODE_DISABLED if hidden else Node.PROCESS_MODE_INHERIT
-	actor.anchor.visible = not hidden
+	actor.anchor.visible = not hidden and id not in _enemy_arrivals
 	_publish_arrival(id, resident)
 
 
@@ -1165,9 +1416,9 @@ func _create_actor(char_id: String, model: PackedScene, existing_avatar: MOTION 
 			return null
 		avatar.position.y = float(_shop.get_unit_config(char_id).sole_offset)
 		MTOON.apply(avatar.character, char_id, true)
-		for mesh: MeshInstance3D in avatar.character.find_children("*", "MeshInstance3D", true, false):
-			for layer in [16, 17, 18]:
-				mesh.set_layer_mask_value(layer, true)
+	for mesh: MeshInstance3D in avatar.character.find_children("*", "MeshInstance3D", true, false):
+		for layer in [16, 17, 18]:
+			mesh.set_layer_mask_value(layer, true)
 
 	var label := Label3D.new()
 	label.name = "StarRank"

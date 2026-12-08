@@ -36,7 +36,7 @@ func _run() -> void:
 	if _check(catalog.load_data(), "loads 48-unit catalog"):
 		_test_imports()
 		_test_catalog(catalog)
-		await _test_materials()
+		_test_materials()
 		for group: String in MODELS:
 			await _test_live_grips(catalog, group)
 		await _test_phases()
@@ -127,12 +127,10 @@ func _test_materials() -> void:
 			String(team) + " has exact increasing star emission tiers")
 		_check(is_same(high.Mat_AccentCore, ARSENAL._theme_materials(team, 3).Mat_AccentCore),
 			String(team) + " reuses its material instances")
-	ARSENAL.update_pulse()
+	ARSENAL._apply_pulse(0.0)
 	var core: StandardMaterial3D = ARSENAL._theme_materials(ARSENAL.ALLY_THEME, 3).Mat_AccentCore
 	var first := core.emission_energy_multiplier
-	await create_timer(0.24).timeout
-	await process_frame
-	ARSENAL.update_pulse()
+	ARSENAL._apply_pulse(PI / 6.0)
 	_check(not is_equal_approx(first, core.emission_energy_multiplier) and core.emission_energy_multiplier > 1.8 * 1.20,
 		"three-star pulse animates without dropping below two-star emission")
 

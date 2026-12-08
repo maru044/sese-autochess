@@ -7,6 +7,7 @@ const SHARED_ACTOR := preload("res://scripts/characters/shared_humanoid_motion.g
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const PARTNER_PROXIES := preload("res://scripts/tools/paired_motion_partner_colliders.gd")
 const HUMANOID_RIG := preload("res://scripts/characters/humanoid_rig.gd")
+const LUMINE_STRAPON := preload("res://scripts/characters/lumine_crystal_strapon.gd")
 const WALK_PREVIEW := preload("res://scripts/tools/paired_walk_preview.gd")
 const WALK_PREVIEW_PACK := "mmd_c63e75bc7057"
 var walk_preview := WALK_PREVIEW.new()
@@ -85,10 +86,16 @@ static func available_profiles() -> Array:
 		profiles.append({"id": row.char_id, "model": row.vrm_path, "label": row.display_name})
 	return profiles
 
+func _get_catalog_path() -> String:
+	return CATALOG_PATH
+
+func _is_h_preview() -> bool:
+	return true
+
 func _ready() -> void:
 	playing = false
 	body_bones = ["下半身","Spine","Chest","Neck","Head","LeftShoulder","LeftUpperArm","LeftLowerArm","LeftHand","RightShoulder","RightUpperArm","RightLowerArm","RightHand","LeftUpperLeg","LeftLowerLeg","LeftFoot","LeftToes","RightUpperLeg","RightLowerLeg","RightFoot","RightToes"]
-	catalog = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH))
+	catalog = JSON.parse_string(FileAccess.get_file_as_string(_get_catalog_path()))
 	avatar_profiles=available_profiles()
 	const FURN_CAT := "res://assets/animations/paired_motion_review/furniture/catalog.json"
 	if FileAccess.file_exists(FURN_CAT):
@@ -487,7 +494,10 @@ func select_entry(id: String) -> void:
 				instance.add_child(caption)
 		for instance in actors.values():
 			if not instance.ready_for_review: await instance.initialized
-			MTOON.apply(instance.character, instance.get_meta("material_profile"), true)
+			var prof: String = instance.get_meta("material_profile")
+			MTOON.apply(instance.character, prof, true)
+			if _is_h_preview() and LUMINE_STRAPON.is_lumine_profile(prof, instance.model_resource):
+				LUMINE_STRAPON.attach(instance, true)
 		for i in pack.roles.size():
 			var role: Dictionary=pack.roles[i]
 			var proxy = PARTNER_PROXIES.new()
@@ -501,8 +511,8 @@ func select_entry(id: String) -> void:
 		if auto_furn_match and furniture_visible:
 			_auto_match_furniture()
 	duration=float(pack.duration)
-	timeline.max_value=duration
 	visible_roles=entry.roles
+	timeline.max_value=duration
 	for role_id in actors:
 		actors[role_id].visible=role_id in visible_roles
 	actor=actors[visible_roles[0]]
@@ -701,6 +711,7 @@ func _advance_animation(delta: float) -> void:
 		else: instance.sample_time(time)
 	_apply_walk_preview(time)
 	for proxy in role_proxies.values(): proxy.update_proxies()
+	_update_lumine_strapon_aim(delta)
 
 func _process(delta: float) -> void:
 	if not initialized or loading: return
@@ -728,8 +739,18 @@ func _process(delta: float) -> void:
 				overlay_lines.surface_add_vertex(skel.global_transform*skel.get_bone_global_pose(index).origin)
 		overlay_lines.surface_end()
 
+func _update_lumine_strapon_aim(delta: float) -> void:
+	if not _is_h_preview():
+		return
+	var partner_list: Array = actors.values()
+	var cat: String = str(pack.get("category", pack.get("category_zh", "")))
+	for instance in partner_list:
+		if LUMINE_STRAPON.is_visible_on(instance):
+			LUMINE_STRAPON.update_soft_aim(instance, partner_list, delta, cat)
+
 func seek_frame(frame: int) -> void:
 	super.seek_frame(frame)
+	_update_lumine_strapon_aim(0.0)
 	if first_person_mode:
 		_update_first_person_camera()
 
@@ -737,6 +758,7 @@ func _refresh_ui() -> void:
 	if not initialized: return
 	var phases: Array[String]=[]
 	for role_id in visible_roles:
+		if not actors.has(role_id): continue
 		phases.append("%s %03d" % [role_id,roundi(actors[role_id].time*FPS)])
 	var view_str := "  |  [第一人称·右键微调视线]" if first_person_mode else ""
 	if walk_preview_active:

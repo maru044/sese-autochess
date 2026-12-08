@@ -3316,6 +3316,337 @@
         0.56,
         78.22
       ]
+    },
+    {
+      "slot_id": "scenic_west_entrance",
+      "furniture_id": "scenic_west_entrance",
+      "zone_id": "west_garden",
+      "floor_id": "L1",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        59.24,
+        4,
+        59.15
+      ],
+      "approach_pos": [
+        59.24,
+        4,
+        59.15
+      ],
+      "exit_pos": [
+        59.24,
+        4,
+        59.15
+      ],
+      "facing_yaw": 2.81,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 407,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        8,
+        12
+      ]
+    },
+    {
+      "slot_id": "scenic_west_foliage",
+      "furniture_id": "scenic_west_foliage",
+      "zone_id": "west_garden",
+      "floor_id": "L1",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        58.39,
+        4,
+        62.27
+      ],
+      "approach_pos": [
+        58.39,
+        4,
+        62.27
+      ],
+      "exit_pos": [
+        58.39,
+        4,
+        62.27
+      ],
+      "facing_yaw": -1.63,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 408,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        8,
+        12
+      ]
+    },
+    {
+      "slot_id": "scenic_west_bridge",
+      "furniture_id": "scenic_west_bridge",
+      "zone_id": "west_garden",
+      "floor_id": "L1",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        55.52,
+        4.01,
+        66.14
+      ],
+      "approach_pos": [
+        55.52,
+        4.01,
+        66.14
+      ],
+      "exit_pos": [
+        55.52,
+        4.01,
+        66.14
+      ],
+      "facing_yaw": -1.36,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 409,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        7,
+        11
+      ]
+    },
+    {
+      "slot_id": "scenic_rainforest_valve",
+      "furniture_id": "scenic_rainforest_valve",
+      "zone_id": "rainforest",
+      "floor_id": "L2",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        67.5,
+        7.81,
+        78.002
+      ],
+      "approach_pos": [
+        67.5,
+        7.81,
+        78.002
+      ],
+      "exit_pos": [
+        67.5,
+        7.81,
+        78.002
+      ],
+      "facing_yaw": -0.17,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 402,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        7,
+        11
+      ]
+    },
+    {
+      "slot_id": "scenic_rainforest_seedlings",
+      "furniture_id": "scenic_rainforest_seedlings",
+      "zone_id": "rainforest",
+      "floor_id": "L2",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        70.16,
+        7.81,
+        76.772
+      ],
+      "approach_pos": [
+        70.16,
+        7.81,
+        76.772
+      ],
+      "exit_pos": [
+        70.16,
+        7.81,
+        76.772
+      ],
+      "facing_yaw": -1.72,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 406,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        7,
+        11
+      ]
+    },
+    {
+      "slot_id": "scenic_nw_tide_panel",
+      "furniture_id": "scenic_nw_tide_panel",
+      "zone_id": "northwest_walk",
+      "floor_id": "L2",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        58.13,
+        7.8,
+        60.83
+      ],
+      "approach_pos": [
+        58.13,
+        7.8,
+        60.83
+      ],
+      "exit_pos": [
+        58.13,
+        7.8,
+        60.83
+      ],
+      "facing_yaw": -1.85,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 410,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        8,
+        13
+      ]
+    },
+    {
+      "slot_id": "scenic_nw_planter_view",
+      "furniture_id": "scenic_nw_planter_view",
+      "zone_id": "northwest_walk",
+      "floor_id": "L2",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        58.5,
+        7.8,
+        59.55
+      ],
+      "approach_pos": [
+        58.5,
+        7.8,
+        59.55
+      ],
+      "exit_pos": [
+        58.5,
+        7.8,
+        59.55
+      ],
+      "facing_yaw": -2.77,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 411,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        8,
+        13
+      ]
+    },
+    {
+      "slot_id": "scenic_flower_railing",
+      "furniture_id": "scenic_flower_railing",
+      "zone_id": "connector",
+      "floor_id": "L1",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        73.08,
+        4,
+        54.45
+      ],
+      "approach_pos": [
+        73.08,
+        4,
+        54.45
+      ],
+      "exit_pos": [
+        73.08,
+        4,
+        54.45
+      ],
+      "facing_yaw": 2.1,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 412,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        8,
+        12
+      ]
+    },
+    {
+      "slot_id": "scenic_seabar_view",
+      "furniture_id": "scenic_seabar_view",
+      "zone_id": "seabar",
+      "floor_id": "L2",
+      "activity_type": "stand_view",
+      "seat_pos": [
+        78.42,
+        7.8,
+        68.43
+      ],
+      "approach_pos": [
+        78.42,
+        7.8,
+        68.43
+      ],
+      "exit_pos": [
+        78.42,
+        7.8,
+        68.43
+      ],
+      "facing_yaw": 1.45,
+      "allowed_phases": [
+        "15:00+"
+      ],
+      "mutex_h_anchor_ids": [],
+      "routing_node": 413,
+      "standing_mesh": "02_TeakDeck",
+      "npc_only": true,
+      "batch": "scenic_v1",
+      "dwell_seconds": [
+        7,
+        11
+      ]
     }
   ],
   "routing_07b": {
@@ -3411,7 +3742,20 @@
       "388": [61.0998, 0.6224, 74.1085],
       "389": [61.2448, 0.4898, 74.1954],
       "390": [61.25, 0.5, 74.25],
-      "391": [62.75, 0.5, 74.25]
+      "391": [62.75, 0.5, 74.25],
+      "401": [66.3, 7.82, 77.8],
+      "402": [67.5, 7.81, 78.002],
+      "403": [68.22, 7.83, 77.86],
+      "404": [69.23, 7.83, 77.59],
+      "405": [69.88, 7.83, 77.18],
+      "406": [70.16, 7.81, 76.772],
+      "407": [59.24, 4, 59.15],
+      "408": [58.39, 4, 62.27],
+      "409": [55.52, 4.01, 66.14],
+      "410": [58.13, 7.8, 60.83],
+      "411": [58.5, 7.8, 59.55],
+      "412": [73.08, 4, 54.45],
+      "413": [78.42, 7.8, 68.43]
     },
     "paths": [
       [52, 300, 301, 302, 303, 304, 305, 306, 307],
@@ -3441,7 +3785,15 @@
       [52, 300, 372, 373],
       [52, 300, 372, 373],
       [52, 300, 372, 373],
-      [40, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391]
+      [40, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391],
+      [364, 401, 402, 403, 404, 405, 406],
+      [32, 407],
+      [35, 408],
+      [38, 409],
+      [326, 410],
+      [326, 411],
+      [7, 412],
+      [371, 413]
     ]
   }
 }

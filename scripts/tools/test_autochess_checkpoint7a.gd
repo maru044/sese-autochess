@@ -62,7 +62,7 @@ func _check_assets(slots: SLOTS) -> void:
 func _check_surfaces(slots: SLOTS) -> void:
 	var island := (load("res://scenes/clover_island.tscn") as PackedScene).instantiate()
 	var structure := island.get_node("Landscape/Structures")
-	var batch_a := slots.slots.values().filter(func(row): return row.get("batch") != "07b")
+	var batch_a := slots.slots.values().filter(func(row): return row.get("batch") != "07b" and not row.get("npc_only", false))
 	_check(batch_a.size() == 38, "exactly 38 first-batch slot IDs")
 	var distribution := {}
 	for row: Dictionary in batch_a:
@@ -101,7 +101,7 @@ func _check_routes(structure: Node, slots: SLOTS) -> void:
 			_check(_supported_segment(floor, points[path[i - 1]], points[path[i]]),
 				"authored access path %d to %d" % [path[i - 1], path[i]])
 	for row: Dictionary in slots.slots.values():
-		if row.get("batch") == "07b":
+		if row.get("batch") == "07b" or row.get("npc_only", false):
 			continue
 		_check(_supported_segment(floor, points[int(row.routing_node)], row.approach_pos), "authored approach path " + row.slot_id)
 

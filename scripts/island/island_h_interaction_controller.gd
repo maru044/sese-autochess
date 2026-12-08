@@ -11,6 +11,7 @@ const PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
 const PLAYER := preload("res://scripts/world_character_controller.gd")
 const TERMINAL := preload("res://scripts/autochess/autochess_tactical_terminal.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
+const LUMINE_STRAPON := preload("res://scripts/characters/lumine_crystal_strapon.gd")
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const MARKER := preload("res://shaders/vfx/vfx_h_anchor_marker.gdshader")
 const REVIEW_PATH := "res://assets/animations/paired_motion_review/catalog.json"
@@ -92,6 +93,7 @@ func bind(run_state: RUN_STATE, phase: PHASE, residents: RESIDENTS, player: PLAY
 	_state = run_state
 	_phase = phase
 	_residents = residents
+	_residents.enemy_guest_entered.connect(_refresh_selection)
 	_player = player
 	_terminal = terminal
 	_day = _state.shop.day
@@ -261,7 +263,7 @@ func get_cast_options(anchor_id: String) -> Array[Dictionary]:
 		return []
 	var result := _state.get_purchased_operators()
 	if _phase.get_phase() in [PHASE.Phase.ENEMY_ARRIVAL, PHASE.Phase.NOON_ACTIVITY]:
-		result.append_array(_residents.get_enemy_visitors())
+		result.append_array(_residents.get_enemy_visitors(true))
 	for row in result:
 		row.busy_at = String(_busy.get(row.instance_id, ""))
 		row.available = _can_cast(row, anchor_id)
@@ -492,8 +494,11 @@ func _stage_group(pack: Dictionary, profile: Dictionary, cast: Array[Dictionary]
 				group.queue_free()
 				return {}
 			MTOON.apply(avatar.character, cast[i].char_id, true)
+			if LUMINE_STRAPON.is_lumine_profile(cast[i].char_id, cast[i].vrm_path):
+				LUMINE_STRAPON.attach(avatar, true)
 			actors.append(avatar)
 	return {"group": group, "actors": actors, "duration": float(pack.duration),
+		"category": str(profile.get("category", "")),
 		"elapsed": 0.0, "loading_time": 0.0, "ready": false, "seamless": bool(pack.get("seamless_loop", false))}
 
 
@@ -521,6 +526,10 @@ func _step_performances(delta: float) -> void:
 			for side in ["Left", "Right"]:
 				support_actor.fit_palm_to_surface(side, row.hand_point, row.hand_normal, row.hand_depth)
 			support_actor.skeleton.force_update_all_bone_transforms()
+		var h_cat: String = str(row.get("category", ""))
+		for actor: MOTION in row.actors:
+			if LUMINE_STRAPON.is_visible_on(actor):
+				LUMINE_STRAPON.update_soft_aim(actor, row.actors, delta, h_cat)
 
 
 func _stop_battle_conflicting_performances() -> bool:

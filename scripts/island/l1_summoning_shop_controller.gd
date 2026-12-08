@@ -8,6 +8,7 @@ const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const CATALOG := preload("res://scripts/autochess/autochess_catalog.gd")
 const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
+const HOME := preload("res://scripts/autochess/autochess_home_residents.gd")
 const ENGINE := preload("res://scripts/autochess/autochess_battle_engine.gd")
 const INSPECTION_CARD := preload("res://scripts/island/l1_shop_inspection_card.gd")
 const ARCHETYPES := {
@@ -61,6 +62,8 @@ class CachedActor:
 
 class Slot:
 	var anchor: Marker3D
+	var walkoff := PackedVector3Array()
+	var glance_yaw := 0.0
 	var light_volume: MeshInstance3D
 	var light_material: ShaderMaterial
 	var cloud: MultiMeshInstance3D
@@ -95,6 +98,7 @@ var _shop := SHOP.new(_catalog)
 var _cloud_geometry: MultiMesh
 var _terminal: Marker3D
 var _player: CharacterBody3D
+var _home: HOME
 var _parking: Node3D
 var _prompt: PanelContainer
 var _prompt_text: Label
@@ -165,6 +169,10 @@ func bind_player(player: CharacterBody3D) -> void:
 	_player = player
 
 
+func bind_home_residents(home: HOME) -> void:
+	_home = home
+
+
 func bind_day_phase(day_phase: DAY_PHASE) -> void:
 	_day_phase = day_phase
 	_day_phase.phase_changed.connect(_on_phase_changed)
@@ -217,12 +225,14 @@ func request_refresh(free := false) -> bool:
 
 
 func get_slot_offer(index: int) -> Dictionary:
-	if _daily_lineup_pending or not is_ready_to_refresh() or index < 0 or index >= _slots.size():
-		return {}
-	if _slots[index].actor == null:
+	if _load_failed or _daily_lineup_pending or index < 0 or index >= mini(_slots.size(), _shop.offers.size()):
 		return {}
 	var offer := _shop.offers[index]
+	var slot := _slots[index]
 	if offer.is_empty():
+		return {}
+	# During a reroll, the visible operator must match the live offer.
+	if slot.actor != null and (slot.actor.char_id != offer.char_id or slot.sale_elapsed >= 0.0):
 		return {}
 	var unit := _catalog.get_unit(offer.char_id)
 	return {
@@ -239,9 +249,23 @@ func purchase_slot(index: int) -> bool:
 		_show_result(result)
 		return false
 	var slot := _slots[index]
+	slot.cost = int(result.cost)
 	slot.sale_elapsed = 0.0
-	_start_cloud(slot, slot.cost)
-	_burst(slot)
+	slot.hit_area.collision_layer = 0
+	# An in-flight offer load may complete after this purchase. Drain its request
+	# without creating a replacement for the sold slot.
+	slot.incoming_id = ""
+	if slot.incoming_actor != null and slot.incoming_actor != slot.actor:
+		_park_actor(slot.incoming_actor)
+	slot.incoming_actor = null
+	if int(result.stars) == 1 and is_instance_valid(_home):
+		var avatar: MOTION = slot.actor.node if slot.actor != null else null
+		if _home.adopt_purchased_shop_actor(int(result.instance_id), avatar, slot.anchor.global_transform, slot.walkoff):
+			_cache.erase(slot.actor)
+			slot.actor = null
+	else:
+		_start_cloud(slot, slot.cost)
+		_burst(slot)
 	if result.stars > 1:
 		_show_notice("%s 升至 %d★" % [_catalog.get_unit(result.char_id).display_name, result.stars])
 	purchase_requested.emit(index, StringName(result.char_id), result.cost)
@@ -315,9 +339,10 @@ func _update_presentation(slot: Slot, delta: float) -> void:
 	if slot.sale_elapsed >= 0.0:
 		slot.sale_elapsed += delta
 		var fade := smoothstep(0.0, SALE_TIME, slot.sale_elapsed)
-		_set_actor_transform(slot, lerpf(1.0, 0.93, fade), fade * 0.045)
-		for mesh: MeshInstance3D in slot.actor.meshes:
-			mesh.transparency = fade
+		if slot.actor != null:
+			_set_actor_transform(slot, lerpf(1.0, 0.93, fade), fade * 0.045)
+			for mesh: MeshInstance3D in slot.actor.meshes:
+				mesh.transparency = fade
 		slot.light_material.set_shader_parameter("sweep_strength", 0.0)
 		slot.light_volume.transparency = fade
 		slot.ring.transparency = fade
@@ -367,6 +392,7 @@ func _begin_lineup() -> void:
 		var offer := _shop.offers[i]
 		slot.incoming_id = str(offer.get("char_id", ""))
 		slot.incoming_cost = int(offer.get("cost", 0))
+		slot.hit_area.collision_layer = SLOT_HIT_LAYER if not offer.is_empty() else 0
 		slot.incoming_actor = null
 		slot.started = false
 		slot.swapped = false
@@ -375,10 +401,10 @@ func _begin_lineup() -> void:
 
 func _prepare_next_actor() -> void:
 	var slot := _slots[_loading_cursor]
-	if slot.incoming_id.is_empty():
-		_finish_loading_slot()
-		return
 	if _loading_path.is_empty():
+		if slot.incoming_id.is_empty():
+			_finish_loading_slot()
+			return
 		if slot.actor != null and slot.actor.char_id == slot.incoming_id and slot.sale_elapsed < 0.0:
 			slot.incoming_actor = slot.actor
 			_touch_actor(slot.actor)
@@ -400,6 +426,9 @@ func _prepare_next_actor() -> void:
 	var path := _loading_path
 	_loading_path = ""
 	var model := ResourceLoader.load_threaded_get(path) as PackedScene
+	if slot.incoming_id.is_empty():
+		_finish_loading_slot()
+		return
 	slot.incoming_actor = _create_actor(slot.incoming_id, model)
 	if slot.incoming_actor == null:
 		_actor_load_failed(path)
@@ -505,6 +534,18 @@ func _build_anchors() -> bool:
 		var courtyard := to_global(Vector3(15.0, 0.0, 15.0))
 		courtyard.y = slot.anchor.global_position.y
 		slot.anchor.look_at(courtyard, Vector3.UP, true)
+		var marker := authored.get_node_or_null("PurchasePoint_" + slot_number) as Node3D
+		if marker == null:
+			push_error("Missing summoning shop PurchasePoint " + slot_number)
+			return false
+		# The imported marker is at interaction height. Use its XZ at the
+		# pedestal lip, then step down beyond the stone onto the teak deck.
+		var edge := marker.global_position
+		edge.y = slot.anchor.global_position.y
+		var forward := (edge - slot.anchor.global_position).normalized()
+		var deck := edge + forward * 0.22
+		deck.y = (authored as Node3D).global_position.y
+		slot.walkoff = PackedVector3Array([edge, deck])
 		slot.idle_elapsed = index * IDLE_STEP / SLOT_COUNT
 		slot.idle_phase = index * 0.19
 		_create_slot_effects(slot, minf(surface.size.x, surface.size.z) * 0.47)
@@ -640,7 +681,7 @@ func _create_pick_area(slot: Slot, index: int) -> void:
 
 
 func _clicked_slot(screen_position: Vector2) -> int:
-	if not is_instance_valid(_player) or not is_ready_to_refresh():
+	if not is_instance_valid(_player):
 		return -1
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
@@ -672,12 +713,12 @@ func _near_terminal() -> bool:
 
 
 func _nearest_offer_slot() -> int:
-	if not is_instance_valid(_player) or _daily_lineup_pending or not is_ready_to_refresh():
+	if not is_instance_valid(_player):
 		return -1
 	var best := PICK_RADIUS * PICK_RADIUS
 	var closest := -1
 	for index in _slots.size():
-		if _slots[index].actor == null or _shop.offers[index].is_empty():
+		if get_slot_offer(index).is_empty():
 			continue
 		var distance := _player.global_position.distance_squared_to(_slots[index].anchor.global_position)
 		if distance < best:
@@ -1030,6 +1071,7 @@ func _clear_slot(slot: Slot) -> void:
 	if slot.actor != null:
 		_park_actor(slot.actor)
 	slot.actor = null
+	slot.glance_yaw = 0.0
 	slot.sale_elapsed = -1.0
 	slot.light_volume.hide()
 	slot.ring.hide()
@@ -1039,7 +1081,8 @@ func _install_actor(slot: Slot) -> void:
 	var incoming := slot.incoming_actor
 	slot.incoming_actor = null
 	if incoming == null:
-		_clear_slot(slot)
+		if slot.sale_elapsed < 0.0:
+			_clear_slot(slot)
 		return
 	var first_offer := slot.actor == null
 	if slot.actor != incoming:
@@ -1091,13 +1134,25 @@ func _set_actor_transform(slot: Slot, factor: float, lift: float) -> void:
 func _update_idle(slot: Slot, delta: float, camera: Camera3D = null) -> void:
 	if slot.actor == null:
 		return
+	var wanted := 0.0
+	if slot.sale_elapsed < 0.0 and _inspected_slot >= 0 and _slots[_inspected_slot] == slot and is_instance_valid(_player):
+		var target := slot.anchor.to_local(_player.global_position)
+		if Vector2(target.x, target.z).length_squared() > 0.01:
+			wanted = clampf(atan2(target.x, target.z), -0.24, 0.24)
+	slot.glance_yaw = lerpf(slot.glance_yaw, wanted, 1.0 - exp(-delta * 5.0))
 	slot.idle_elapsed += delta
 	if slot.idle_elapsed < IDLE_STEP:
 		return
 	slot.idle_elapsed = fmod(slot.idle_elapsed, IDLE_STEP)
 	if not MOTION.pose_in_view(camera, slot.anchor.global_position):
 		return
-	slot.actor.node.sample_time(fmod(_idle_clock + slot.idle_phase, IDLE.length))
+	var avatar := slot.actor.node
+	avatar.sample_time(fmod(_idle_clock + slot.idle_phase, IDLE.length))
+	if not is_zero_approx(slot.glance_yaw):
+		var head: int = avatar.semantic_bones.Head
+		var pose := avatar.skeleton.get_bone_global_pose(head)
+		var up := avatar.skeleton.global_basis.inverse() * Vector3.UP
+		avatar._set_skeleton_rotation(head, Quaternion(up.normalized(), slot.glance_yaw) * pose.basis.get_rotation_quaternion())
 
 
 func _start_cloud(slot: Slot, cost: int) -> void:

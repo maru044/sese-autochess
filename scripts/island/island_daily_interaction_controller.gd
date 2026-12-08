@@ -43,7 +43,7 @@ func choose_slot(position: Vector3, camera_direction: Vector3, body_direction: V
 	var best: Dictionary = {}
 	var best_score := -INF
 	for row: Dictionary in _slots.slots.values():
-		if _slots.phase not in row.allowed_phases or absf(position.y - row.approach_pos.y) > 0.52:
+		if row.get("npc_only", false) or _slots.phase not in row.allowed_phases or absf(position.y - row.approach_pos.y) > 0.52:
 			continue
 		var offset := Vector2(row.seat_pos.x - position.x, row.seat_pos.z - position.z)
 		var distance := offset.length()

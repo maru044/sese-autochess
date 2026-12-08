@@ -108,6 +108,7 @@ func _setup() -> bool:
 	if not _check(_slots.load_data(), "loads the shared daily routes and seats"):
 		return false
 	_home.bind(shop, courtyard, _board, _day, _slots)
+	_controller.bind_home_residents(_home)
 	_home.set_process(false)
 	_terminal = TERMINAL.new()
 	_fixture.add_child(_terminal)
@@ -218,6 +219,10 @@ func _run_day(day_index: int) -> bool:
 		_director.advance_playback(3.0)
 		_peak_vfx = maxi(_peak_vfx, _director._effects.get_child_count())
 		_director.advance_playback(8.0)
+		var exec_guard := 0
+		while _director.state == DIRECTOR.State.EXECUTION_RESOLVE and exec_guard < 16:
+			_director.advance_playback(6.0)
+			exec_guard += 1
 		for tween in get_processed_tweens():
 			if tween.is_valid():
 				tween.custom_step(1.7)

@@ -121,7 +121,7 @@ def read_vmd_morphs(path, f0, f1):
 
 
 def simplify_track(points, eps=0.025):
-    """Douglas-Peucker simplification on [(t, v), ...] to keep JSON compact and smooth."""
+    """Douglas-Peucker simplification on time and weight pairs to keep JSON compact and smooth."""
     if len(points) <= 2:
         return points
     t0, v0 = points[0]

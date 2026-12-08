@@ -46,6 +46,7 @@ var _pose_anchor := Transform3D.IDENTITY
 
 var current_character_id := ""
 var current_character_label := ""
+var initial_battle_pose: Dictionary = {}
 var _logic_hips := Vector3.ZERO
 var _disposed := false
 
@@ -92,6 +93,11 @@ func load_character(model_source: Variant, char_id := "", char_label := "") -> b
 		for node in skeleton.find_children("*", "SkeletonModifier3D", false, false):
 			(node as SkeletonModifier3D).active = false
 		skeleton.reset_bone_poses()
+		var starting_bones: Array = initial_battle_pose.get("bones", [])
+		if starting_bones.size() == skeleton.get_bone_count():
+			character_instance.transform = initial_battle_pose.model
+			for index in starting_bones.size():
+				skeleton.set_bone_pose(index, starting_bones[index])
 		skeleton.force_update_all_bone_transforms()
 		MTOON.apply(character_instance, char_id, true)
 		for mesh: MeshInstance3D in character_instance.find_children("*", "MeshInstance3D", true, false):
@@ -101,6 +107,7 @@ func load_character(model_source: Variant, char_id := "", char_label := "") -> b
 		if physical_bones.size() != 16:
 			_clear_character()
 			return false
+	initial_battle_pose = {}
 	if auto_start_ragdoll:
 		start_ragdoll()
 	character_changed.emit(current_character_id, current_character_label)
@@ -258,7 +265,7 @@ func _build_physical_bones() -> void:
 		if bname == "Hips":
 			col_offset = b_gr.affine_inverse() * rig.rest_world[rig.pelvis].origin
 		pb.body_offset = Transform3D(Basis.IDENTITY, col_offset)
-		pb.transform = b_gr * pb.body_offset
+		pb.transform = skeleton.get_bone_global_pose(b_idx) * pb.body_offset
 		pb.set_meta("corpse_bone_name", bname)
 
 		if joint_t == PhysicalBone3D.JOINT_TYPE_HINGE:

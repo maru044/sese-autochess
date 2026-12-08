@@ -268,7 +268,7 @@ func cast(cast_plan: Dictionary, target: Dictionary, units: Array, script: Dicti
 			allies.sort_custom(_hp_before)
 			for i in mini(allies.size(), int(p.get("targets", allies.size()))):
 				var ally: Dictionary = allies[i]
-				_grant(heals, source, ally, ally.max_hp * ap * float(p.get("heal", 0.0)))
+				_grant(heals, source, ally, ally.max_hp * ap * float(p.get("heal", 0.0)), &"cast")
 				if p.has("hot"):
 					_status(source, ally, {"hot": ally.max_hp * ap * p.hot}, duration, script, &"hot")
 			_hit(hits, source, target, raw)
@@ -278,7 +278,7 @@ func cast(cast_plan: Dictionary, target: Dictionary, units: Array, script: Dicti
 			if p.has("heal"):
 				allies.sort_custom(_hp_before)
 				var ally: Dictionary = allies[0]
-				_grant(heals, source, ally, ally.max_hp * ap * p.heal)
+				_grant(heals, source, ally, ally.max_hp * ap * p.heal, &"cast")
 			if p.has("radius"):
 				_area_cast(source, target.cell, target, raw, p, enemies, script, hits)
 			else:
@@ -314,17 +314,28 @@ func _schedule_area(source: Dictionary, cell: Vector2i, raw: float, p: Dictionar
 	_zones.append({"id": zone_id, "source": source, "cell": cell, "raw": raw, "first": first, "end": first + repeats - 1,
 		"gain": attack(source) * float(p.get("charge_per_action", 0.0)), "actions": 0, "cast_tick": _tick, "params": p})
 	if delay > 0:
-		script.buffs.append({"source_id": source.id, "target_id": source.id, "kind": &"charge", "ticks": delay, "cell": cell, "zone_id": zone_id})
+		script.buffs.append({"source_id": source.id, "target_id": source.id, "kind": &"charge", "ticks": delay, "cell": cell, "zone_id": zone_id,
+			"vfx_cells": area_footprint(cell, int(p.get("radius", 1)))})
+	else:
+		for i in range(script.buffs.size()-1,-1,-1):
+			var row: Dictionary = script.buffs[i]
+			if row.kind == &"aoe" and row.source_id == source.id and row.cell == cell:
+				row["vfx_zone"] = zone_id
+				row["vfx_zone_end"] = first + repeats - 1
+				break
 
 
-func _area_cast(source: Dictionary, center: Vector2i, target: Dictionary, raw: float, p: Dictionary, enemies: Array, script: Dictionary, hits: Array) -> void:
+func _area_cast(source: Dictionary, center: Vector2i, target: Dictionary, raw: float, p: Dictionary, enemies: Array, script: Dictionary, hits: Array, visual: Dictionary = {}) -> void:
 	var radius := int(p.get("radius", 1))
 	if p.has("area_low_hp") and enemies.any(func(foe: Dictionary) -> bool:
 		return _distance(foe.cell, center) <= radius and foe.hp < foe.max_hp * p.area_low_hp):
 		raw *= 1.0 + float(p.area_low_hp_bonus)
 	if p.get("crit_per_cast", false):
+		var straight := raw
 		raw = _critical(source, raw, p)
-	_area_hits(source, center, radius, raw, enemies, script, hits, int(p.get("targets", 99)), p, target)
+		visual = visual.duplicate(false)
+		visual["critical"] = raw > straight
+	_area_hits(source, center, radius, raw, enemies, script, hits, int(p.get("targets", 99)), p, target, visual)
 
 
 func _cleave(source: Dictionary, target: Dictionary, allies: Array, enemies: Array, raw: float, p: Dictionary, script: Dictionary, hits: Array) -> void:
@@ -335,6 +346,7 @@ func _cleave(source: Dictionary, target: Dictionary, allies: Array, enemies: Arr
 			var cost := float(ally.hp) * float(p.drain)
 			_hit(hits, source, ally, cost, &"hp_cost")
 			raw += cost * float(p.get("drain_power", 0.0))
+	var landed := PackedInt32Array([int(target.id)])
 	_strike(source, target, raw, p, hits)
 	_apply_deferred_debuff(source, target, p, script)
 	for foe in enemies:
@@ -342,6 +354,16 @@ func _cleave(source: Dictionary, target: Dictionary, allies: Array, enemies: Arr
 			continue
 		_strike(source, foe, raw * float(p.get("cleave", 0.7)), p, hits)
 		_apply_deferred_debuff(source, foe, p, script)
+		landed.append(foe.id)
+	if script.has("vfx_shapes"):
+		var brush: Array[Vector2i] = []
+		for y in 10:
+			for x in 10:
+				var tile := Vector2i(x,y)
+				if tile == target.cell or _in_cleave(source.cell,target.cell,tile,p):
+					brush.append(tile)
+		script.vfx_shapes.append({"source_id":source.id,"origin":source.cell,"cell":target.cell,
+			"shape":p.get("shape","fan"),"cells":brush,"target_ids":landed})
 
 
 func _team_shield(source: Dictionary, target: Dictionary, shield_targets: Array, enemies: Array, raw: float, p: Dictionary, script: Dictionary, hits: Array, shields: Array) -> void:
@@ -376,7 +398,12 @@ func _strike(source: Dictionary, target: Dictionary, raw: float, p: Dictionary, 
 		_hit(hits, source, target, float(target.hp), &"execute")
 		return
 	for hit_index in int(p.get("hits", 1)):
-		_hit(hits, source, target, _critical(source, raw, p), &"skill", p)
+		var adjusted := _critical(source, raw, p)
+		var options := p
+		if adjusted > raw:
+			options = p.duplicate(false)
+			options["vfx_critical"] = true
+		_hit(hits, source, target, adjusted, &"skill", options)
 
 
 func _critical(source: Dictionary, raw: float, p: Dictionary) -> float:
@@ -424,7 +451,7 @@ func basic(source: Dictionary, target: Dictionary, units: Array, script: Diction
 	for shot in shots:
 		var critical := chance > 0.0 and _rng.randf() < chance
 		var raw := attack(source) * multiplier * (1.5 + mod_value(source, "crit_damage_add") if critical else 1.0)
-		_hit(hits, source, target, raw, &"basic", {"lifesteal": lifesteal})
+		_hit(hits, source, target, raw, &"basic", {"lifesteal": lifesteal, "vfx_critical": critical})
 	var splash := mod_value(source, "basic_splash")
 	if splash > 0.0:
 		for foe in _enemies(source, units):
@@ -436,7 +463,7 @@ func basic(source: Dictionary, target: Dictionary, units: Array, script: Diction
 			continue
 		for ally in _allies(source, units):
 			if _distance(ally.cell, source.cell) <= int(effect.values.radius):
-				_grant(heals, source, ally, attack(source) * effect.values.next_basic_heal)
+				_grant(heals, source, ally, attack(source) * effect.values.next_basic_heal, &"reaction")
 		_effects.remove_at(index)
 		script.buffs.append({"source_id": source.id, "target_id": source.id, "kind": &"heal_ready_used"})
 		break
@@ -453,7 +480,7 @@ func periodic(units: Array, script: Dictionary, hits: Array, heals: Array) -> vo
 		if effect.values.has("dot"):
 			_hit(hits, effect.source, effect.target, effect.values.dot, &"dot", {"layer_id": effect.id})
 		if effect.values.has("hot"):
-			_grant(heals, effect.source, effect.target, effect.values.hot)
+			_grant(heals, effect.source, effect.target, effect.values.hot, &"hot")
 	for turret in turrets.values():
 		if turret.next > _tick or turret.decoy:
 			continue
@@ -478,9 +505,10 @@ func resolve_zones(units: Array, script: Dictionary, hits: Array) -> void:
 			for action in script.actions:
 				zone.actions += int(action.unit_id == zone.source.id)
 		if zone.first <= _tick:
-			_area_cast(zone.source, zone.cell, {}, zone.raw + zone.gain * zone.actions, zone.params, _enemies(zone.source, units), script, hits)
+			_area_cast(zone.source, zone.cell, {}, zone.raw + zone.gain * zone.actions, zone.params, _enemies(zone.source, units), script, hits,
+				{"zone": zone.id, "zone_end": zone.end})
 			if zone.first == _tick and zone.params.has("delay_ticks"):
-				script.buffs.append({"kind": &"charge_end", "zone_id": zone.id})
+				script.buffs.append({"kind": &"charge_end", "zone_id": zone.id, "vfx_source_id":zone.source.id})
 	_zones = _zones.filter(func(zone: Dictionary) -> bool: return zone.end > _tick)
 
 
@@ -523,7 +551,10 @@ func finish_effects(units: Array, script: Dictionary, killers: Dictionary) -> vo
 					gain += int(buff.kind in [&"debuff", &"dot"] and buff.get("side") != unit.side)
 				for death in script.deaths:
 					gain += int(death.side != unit.side)
+			var before_charge := int(unit.skill_charge)
 			unit.skill_charge = mini(int(p.charge_required), int(unit.skill_charge) + mini(gain, int(p.get("charge_per_tick", gain))))
+			if script.has("vfx_meters") and before_charge != unit.skill_charge:
+				script.vfx_meters.append({"kind":&"charge_meter","source_id":unit.id,"level":unit.skill_charge,"maximum":p.charge_required})
 		if p.has("activity_gain"):
 			var changed := {}
 			for hit in script.damages:
@@ -532,7 +563,10 @@ func finish_effects(units: Array, script: Dictionary, killers: Dictionary) -> vo
 			for heal in script.heals:
 				if heal.amount > 0:
 					changed[heal.target_id] = true
+			var before_activity := int(unit.activity)
 			unit.activity = mini(int(p.get("activity_max", 12)), int(unit.activity) + mini(changed.size(), int(p.activity_limit)))
+			if script.has("vfx_meters") and before_activity != unit.activity:
+				script.vfx_meters.append({"kind":&"activity","source_id":unit.id,"level":unit.activity,"maximum":p.get("activity_max",12)})
 		if p.get("kill_refresh", false):
 			for death in script.deaths:
 				if death.side == unit.side:
@@ -567,14 +601,15 @@ func consume_decoy(target: Dictionary, script: Dictionary) -> bool:
 	for id in turrets.keys():
 		var turret: Dictionary = turrets[id]
 		if turret.decoy and turret.next <= _tick and turret.owner.side == target.side and _distance(turret.cell, target.cell) <= turret.range:
-			_remove_turret(id, script)
+			_remove_turret(id, script, &"consumed")
 			return true
 	return false
 
 
-func _remove_turret(id: int, script: Dictionary) -> void:
+func _remove_turret(id: int, script: Dictionary, visual_reason: StringName = &"expired") -> void:
 	var turret: Dictionary = turrets[id]
-	script.summons.append({"kind": &"expire", "id": id, "cell": turret.cell})
+	script.summons.append({"kind": &"expire", "id": id, "cell": turret.cell,
+		"vfx_source_id":turret.owner.id, "vfx_decoy":turret.decoy, "vfx_reason":visual_reason})
 	turrets.erase(id)
 
 
@@ -601,7 +636,7 @@ func _summon(source: Dictionary, origin: Vector2i, units: Array, raw: float, p: 
 		"decoy": decoy, "random_target": bool(p.get("random_target", false))}
 	_next_turret += 1
 	turrets[turret.id] = turret
-	script.summons.append({"kind": &"spawn", "id": turret.id, "cell": cell, "source_id": source.id, "side": source.side})
+	script.summons.append({"kind": &"spawn", "id": turret.id, "cell": cell, "source_id": source.id, "side": source.side, "vfx_decoy":decoy})
 
 
 func _occupied(units: Array) -> Dictionary:
@@ -654,7 +689,7 @@ func _status(source: Dictionary, target: Dictionary, values: Dictionary, duratio
 	else:
 		_pending.append({"kind": &"status", "target": target, "effect": effect})
 	script.buffs.append({"kind": event, "source_id": source.id, "target_id": target.id, "side": target.side,
-		"start_tick": start, "end_tick": effect.end})
+		"start_tick": start, "end_tick": effect.end, "vfx_tags":values.keys()})
 	return effect
 
 
@@ -682,7 +717,7 @@ func on_hit(source: Dictionary, target: Dictionary, script: Dictionary) -> float
 		if effect.values.has("next_hit"):
 			extra += attack(source) * float(effect.values.next_hit)
 			effect.values.erase("next_hit")
-			script.buffs.append({"kind": &"next_hit", "source_id": source.id, "target_id": target.id})
+			script.buffs.append({"kind": &"next_hit", "source_id": source.id, "target_id": target.id, "vfx_origin":effect.source.id})
 	var dot := mod_value(source, "on_hit_dot")
 	if dot > 0.0 and not _on_hit_used.has(source.id):
 		_on_hit_used[source.id] = true
@@ -705,11 +740,29 @@ func _commit_effect(effect: Dictionary) -> void:
 	_effects.append(effect)
 
 
-func _area_hits(source: Dictionary, center: Vector2i, radius: int, raw: float, enemies: Array, script: Dictionary, hits: Array, limit: int, p: Dictionary, main: Dictionary = {}) -> void:
-	script.buffs.append({"kind": &"aoe", "source_id": source.id, "cell": center, "radius": radius})
-	for foe in _area_targets(center, radius, enemies, limit, main):
+func _area_hits(source: Dictionary, center: Vector2i, radius: int, raw: float, enemies: Array, script: Dictionary, hits: Array, limit: int, p: Dictionary, main: Dictionary = {}, visual: Dictionary = {}) -> void:
+	var selected := _area_targets(center, radius, enemies, limit, main)
+	var affected := PackedInt32Array()
+	for foe in selected:
+		affected.append(int(foe.id))
+	script.buffs.append({"kind": &"aoe", "source_id": source.id, "cell": center, "radius": radius,
+		"vfx_cells": area_footprint(center, radius), "vfx_target_ids": affected,
+		"vfx_zone": visual.get("zone", 0), "vfx_zone_end": visual.get("zone_end", _tick),
+		"vfx_critical": visual.get("critical", false), "vfx_damage": raw > 0.0})
+	for foe in selected:
 		_hit(hits, source, foe, raw)
 		_apply_deferred_debuff(source, foe, p, script)
+
+
+# The visible board boundary uses the same distance and clipping as _area_targets.
+static func area_footprint(center: Vector2i, radius: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in range(maxi(0, center.y - radius), mini(9, center.y + radius) + 1):
+		for x in range(maxi(0, center.x - radius), mini(9, center.x + radius) + 1):
+			var tile := Vector2i(x, y)
+			if _valid_cell(tile) and _distance(center, tile) <= radius:
+				cells.append(tile)
+	return cells
 
 
 func _area_targets(center: Vector2i, radius: int, enemies: Array, limit: int, main: Dictionary = {}) -> Array:
@@ -740,8 +793,11 @@ func _in_cleave(origin: Vector2i, center: Vector2i, cell: Vector2i, p: Dictionar
 	return _distance(center, cell) <= length - 1 and _distance(origin, cell) <= length
 
 
-func _grant(events: Array, source: Dictionary, target: Dictionary, value: float) -> void:
-	events.append({"source_id": source.id, "source": source, "target": target, "raw": value})
+func _grant(events: Array, source: Dictionary, target: Dictionary, value: float, cue_kind: StringName = &"") -> void:
+	var packet := {"source_id": source.id, "source": source, "target": target, "raw": value}
+	if cue_kind != &"":
+		packet["vfx_kind"] = cue_kind
+	events.append(packet)
 
 
 func _hit(hits: Array, source: Dictionary, target: Dictionary, amount: float, kind := &"skill", options: Dictionary = {}) -> void:

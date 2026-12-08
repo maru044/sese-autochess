@@ -6,6 +6,8 @@ Godot/
 *.uid
 *.TMP
 *.log
+__pycache__/
+*.pyc
 
 # Heavy 3D models, textures, heightfields, and native libraries (kept local)
 *.glb
@@ -30,6 +32,7 @@ assets/animations/koikatsu_battle/**/*.tres
 assets/animations/paired_motion_review/motions/*.res
 assets/animations/paired_motion_review/motions/*.tres
 assets/animations/pov_aibu/*.tres
+assets/animations/execution_preview/motions/*.tres
 
 # Third-party VRM plugin (excluded to keep repository minimal)
 addons/vrm/

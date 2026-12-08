@@ -6,6 +6,7 @@ const IMPACT := preload("res://shaders/vfx/vfx_impact_ring.gdshader")
 const AOE := preload("res://shaders/vfx/vfx_aoe_ring.gdshader")
 const SHIELD := preload("res://shaders/vfx/vfx_shield_dome.gdshader")
 const HEAL := preload("res://shaders/vfx/vfx_heal_wave.gdshader")
+const SHOWCASE := preload("res://scripts/autochess/autochess_battle_roster_vfx.gd")
 const STATUS := preload("res://shaders/vfx/vfx_status_ring.gdshader")
 
 var _quad := QuadMesh.new()
@@ -18,6 +19,7 @@ var _turrets: Dictionary = {}
 var _charges: Dictionary = {}
 var _materials: Dictionary = {}
 var _luminous: Dictionary = {}
+var showcase: SHOWCASE
 
 
 func _ready() -> void:
@@ -36,6 +38,9 @@ func _ready() -> void:
 	_gem = _build_prism()
 	_markers = Node3D.new()
 	add_child(_markers)
+	showcase = SHOWCASE.new()
+	showcase.name = "BattleVFXShowcase"
+	add_child(showcase)
 
 
 func slash_arc(start: Vector3, finish: Vector3, tint: Color) -> MeshInstance3D:
@@ -183,8 +188,9 @@ func clear_markers() -> void:
 
 func clear() -> void:
 	clear_markers()
+	showcase.clear()
 	for node in get_children():
-		if node != _markers:
+		if node != _markers and node != showcase:
 			node.hide()
 			node.queue_free()
 

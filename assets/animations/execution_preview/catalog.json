@@ -1,0 +1,840 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "default_entry": "exec_basara_choke_all",
+  "coordinate_policy": "preserve_authored_shared_world",
+  "packs": [
+    {
+      "id": "exec_basara_choke",
+      "source_library": "mmd",
+      "label": "处决 · 掐脖勒晕 (Basara Choke)",
+      "display_label": "处决 · 掐脖勒晕 (Basara Choke)",
+      "title_zh": "处决 · 掐脖勒晕 (Basara Choke)",
+      "category_zh": "近距离双人处决",
+      "duration": 10.0,
+      "frame_start": 0,
+      "frame_end": 300,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_basara_choke_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_basara_choke_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "basara_choke_attacker.vmd"
+        },
+        {
+          "file": "basara_choke.vmd"
+        }
+      ]
+    },
+    {
+      "id": "exec_belly_punch",
+      "source_library": "mmd",
+      "label": "处决 · 近身腹击 (Belly Punch)",
+      "display_label": "处决 · 近身腹击 (Belly Punch)",
+      "title_zh": "处决 · 近身腹击 (Belly Punch)",
+      "category_zh": "近距离双人处决",
+      "duration": 7.166666666666667,
+      "frame_start": 0,
+      "frame_end": 215,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_belly_punch_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_belly_punch_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "bellyPunch_attacker_tdabased.vmd"
+        },
+        {
+          "file": "bellyPunch_tdabased.vmd"
+        }
+      ]
+    },
+    {
+      "id": "exec_hand_smother",
+      "source_library": "mmd",
+      "label": "处决 · 捂嘴窒息 (Hand Smother)",
+      "display_label": "处决 · 捂嘴窒息 (Hand Smother)",
+      "title_zh": "处决 · 捂嘴窒息 (Hand Smother)",
+      "category_zh": "近距离双人处决",
+      "duration": 5.666666666666667,
+      "frame_start": 0,
+      "frame_end": 170,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_hand_smother_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_hand_smother_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "hand_smother_attacker.vmd"
+        },
+        {
+          "file": "hand_smother_victim.vmd"
+        }
+      ]
+    },
+    {
+      "id": "exec_hitman_subdue",
+      "source_library": "mmd",
+      "label": "处决 · 背后锁喉制服 (Hitman Subdue)",
+      "display_label": "处决 · 背后锁喉制服 (Hitman Subdue)",
+      "title_zh": "处决 · 背后锁喉制服 (Hitman Subdue)",
+      "category_zh": "近距离双人处决",
+      "duration": 11.866666666666667,
+      "frame_start": 0,
+      "frame_end": 356,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_hitman_subdue_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_hitman_subdue_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "hitman_subdue_attacker.vmd"
+        },
+        {
+          "file": "hitman_subdued.vmd"
+        }
+      ]
+    },
+    {
+      "id": "exec_bearhug_front",
+      "source_library": "mmd",
+      "label": "处决 · 正面熊抱勒压 (Bearhug Front)",
+      "display_label": "处决 · 正面熊抱勒压 (Bearhug Front)",
+      "title_zh": "处决 · 正面熊抱勒压 (Bearhug Front)",
+      "category_zh": "近距离双人处决",
+      "duration": 5.6,
+      "frame_start": 0,
+      "frame_end": 168,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_bearhug_front_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_bearhug_front_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "carry_bearhug_front_ver2_attacker_tdabase.vmd"
+        },
+        {
+          "file": "carry_bearhug_front_ver2_victim_tdabase.vmd"
+        }
+      ]
+    },
+    {
+      "id": "exec_vampire_bite",
+      "source_library": "mmd",
+      "label": "处决 · 贴身吸颈 (Vampire)",
+      "display_label": "处决 · 贴身吸颈 (Vampire)",
+      "title_zh": "处决 · 贴身吸颈 (Vampire)",
+      "category_zh": "近距离双人处决",
+      "duration": 12.0,
+      "frame_start": 0,
+      "frame_end": 360,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_vampire_bite_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_vampire_bite_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "vampire_attacker.vmd"
+        },
+        {
+          "file": "vampire_victim.vmd"
+        }
+      ]
+    },
+    {
+      "id": "exec_birdy_kiss",
+      "source_library": "mmd",
+      "label": "处决 · 贴身强吻夺气 (Birdy Kiss)",
+      "display_label": "处决 · 贴身强吻夺气 (Birdy Kiss)",
+      "title_zh": "处决 · 贴身强吻夺气 (Birdy Kiss)",
+      "category_zh": "近距离双人处决",
+      "duration": 19.333333333333332,
+      "frame_start": 0,
+      "frame_end": 580,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_birdy_kiss_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_birdy_kiss_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "birdy_kissScene_kiss_tdabase.vmd"
+        },
+        {
+          "file": "birdy_kissScene_kissed_tdabase.vmd"
+        }
+      ]
+    },
+    {
+      "id": "exec_chloroform_carry",
+      "source_library": "mmd",
+      "label": "处决 · 捂晕接公主抱 (Chloroform Carry)",
+      "display_label": "处决 · 捂晕接公主抱 (Chloroform Carry)",
+      "title_zh": "处决 · 捂晕接公主抱 (Chloroform Carry)",
+      "category_zh": "近距离双人处决",
+      "duration": 12.333333333333334,
+      "frame_start": 0,
+      "frame_end": 370,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_chloroform_carry_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/exec_chloroform_carry_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "carry_chloroform_princessCarry_ver3_tdabase_attacker.vmd"
+        },
+        {
+          "file": "carry_chloroform_princessCarry_ver3_tdabase_victim.vmd"
+        }
+      ]
+    },
+    {
+      "id": "death_butt_up",
+      "source_library": "mmd",
+      "label": "死亡 · 撅臀倒地 (Butt Up)",
+      "display_label": "死亡 · 撅臀倒地 (Butt Up)",
+      "title_zh": "死亡 · 撅臀倒地 (Butt Up)",
+      "category_zh": "死亡与挣扎脱力",
+      "duration": 4.8,
+      "frame_start": 0,
+      "frame_end": 144,
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/death_butt_up_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "buttUp_tdabased.vmd"
+        }
+      ]
+    },
+    {
+      "id": "death_valkyrie_defeat",
+      "source_library": "mmd",
+      "label": "死亡 · 战败脱力倒地 (Valkyrie Defeat)",
+      "display_label": "死亡 · 战败脱力倒地 (Valkyrie Defeat)",
+      "title_zh": "死亡 · 战败脱力倒地 (Valkyrie Defeat)",
+      "category_zh": "死亡与挣扎脱力",
+      "duration": 10.9,
+      "frame_start": 0,
+      "frame_end": 327,
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/death_valkyrie_defeat_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "ValkyrieDrive_defeat_withoutSlowMo.vmd"
+        }
+      ]
+    },
+    {
+      "id": "death_tranquilized",
+      "source_library": "mmd",
+      "label": "死亡 · 麻醉脚软跪倒 (Tranquilized)",
+      "display_label": "死亡 · 麻醉脚软跪倒 (Tranquilized)",
+      "title_zh": "死亡 · 麻醉脚软跪倒 (Tranquilized)",
+      "category_zh": "死亡与挣扎脱力",
+      "duration": 5.6,
+      "frame_start": 0,
+      "frame_end": 168,
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/death_tranquilized_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "tranquilized_tdabase.vmd"
+        }
+      ]
+    },
+    {
+      "id": "death_yixuan_clean",
+      "source_library": "mmd",
+      "label": "死亡 · 干脆常规倒地 (ZZZ Yixuan)",
+      "display_label": "死亡 · 干脆常规倒地 (ZZZ Yixuan)",
+      "title_zh": "死亡 · 干脆常规倒地 (ZZZ Yixuan)",
+      "category_zh": "死亡与挣扎脱力",
+      "duration": 2.3,
+      "frame_start": 0,
+      "frame_end": 69,
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/death_yixuan_clean_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "zzz_yixuan_death_tdabase.vmd"
+        }
+      ]
+    },
+    {
+      "id": "death_downed_breathing",
+      "source_library": "mmd",
+      "label": "死亡 · 倒地喘息循环 (Downed Breathing)",
+      "display_label": "死亡 · 倒地喘息循环 (Downed Breathing)",
+      "title_zh": "死亡 · 倒地喘息循环 (Downed Breathing)",
+      "category_zh": "死亡与挣扎脱力",
+      "duration": 10.0,
+      "frame_start": 0,
+      "frame_end": 300,
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/death_downed_breathing_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "downed_breathing.vmd"
+        }
+      ]
+    },
+    {
+      "id": "carry_princess_lift",
+      "source_library": "mmd",
+      "label": "运尸 · 原地公主抱起 (Princess Lift)",
+      "display_label": "运尸 · 原地公主抱起 (Princess Lift)",
+      "title_zh": "运尸 · 原地公主抱起 (Princess Lift)",
+      "category_zh": "战后尸体搬运",
+      "duration": 6.0,
+      "frame_start": 0,
+      "frame_end": 180,
+      "roles": [
+        {
+          "id": "A",
+          "label": "受方 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/carry_princess_lift_b.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        },
+        {
+          "id": "B",
+          "label": "攻方 B · 甘雨",
+          "profile": "ganyu",
+          "model": "res://assets/characters/vrm_roster/ganyu/ganyu.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/carry_princess_lift_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "carry_tdabase_LiftUp_PrincessCarry_attacker.vmd"
+        },
+        {
+          "file": "carry_tdabase_LiftUp_PrincessCarry_victim.vmd"
+        }
+      ]
+    },
+    {
+      "id": "carry_princess_walk_victim",
+      "source_library": "mmd",
+      "label": "运尸 · 公主抱行走尸体姿 (Princess Walk Victim)",
+      "display_label": "运尸 · 公主抱行走尸体姿 (Princess Walk Victim)",
+      "title_zh": "运尸 · 公主抱行走尸体姿 (Princess Walk Victim)",
+      "category_zh": "战后尸体搬运",
+      "duration": 6.666666666666667,
+      "frame_start": 0,
+      "frame_end": 200,
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/carry_princess_walk_victim_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "carry_2-2-1_princessCarry_walk_victim.vmd"
+        }
+      ]
+    },
+    {
+      "id": "carry_ots_walk_victim",
+      "source_library": "mmd",
+      "label": "运尸 · 扛肩行走尸体姿 (OTS Walk Victim)",
+      "display_label": "运尸 · 扛肩行走尸体姿 (OTS Walk Victim)",
+      "title_zh": "运尸 · 扛肩行走尸体姿 (OTS Walk Victim)",
+      "category_zh": "战后尸体搬运",
+      "duration": 6.833333333333333,
+      "frame_start": 0,
+      "frame_end": 205,
+      "roles": [
+        {
+          "id": "A",
+          "label": "角色 A · 刻晴",
+          "profile": "keqing",
+          "model": "res://assets/characters/vrm_roster/keqing/keqing.vrm",
+          "motion": "res://assets/animations/execution_preview/motions/carry_ots_walk_victim_a.tres",
+          "shared": true,
+          "translation_policy": "shared_world",
+          "report": "res://assets/animations/execution_preview/catalog.json"
+        }
+      ],
+      "selected": true,
+      "shared": true,
+      "loop_preview": true,
+      "source_tracks": [
+        {
+          "file": "carry_2-3_OTSCarry_walk_victim.vmd"
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "exec_basara_choke_all",
+      "pack": "exec_basara_choke",
+      "label": "处决 · 掐脖勒晕 (Basara Choke)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 掐脖勒晕 (Basara Choke)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 掐脖勒晕 (Basara Choke)"
+    },
+    {
+      "id": "exec_belly_punch_all",
+      "pack": "exec_belly_punch",
+      "label": "处决 · 近身腹击 (Belly Punch)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 近身腹击 (Belly Punch)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 近身腹击 (Belly Punch)"
+    },
+    {
+      "id": "exec_hand_smother_all",
+      "pack": "exec_hand_smother",
+      "label": "处决 · 捂嘴窒息 (Hand Smother)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 捂嘴窒息 (Hand Smother)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 捂嘴窒息 (Hand Smother)"
+    },
+    {
+      "id": "exec_hitman_subdue_all",
+      "pack": "exec_hitman_subdue",
+      "label": "处决 · 背后锁喉制服 (Hitman Subdue)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 背后锁喉制服 (Hitman Subdue)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 背后锁喉制服 (Hitman Subdue)"
+    },
+    {
+      "id": "exec_bearhug_front_all",
+      "pack": "exec_bearhug_front",
+      "label": "处决 · 正面熊抱勒压 (Bearhug Front)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 正面熊抱勒压 (Bearhug Front)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 正面熊抱勒压 (Bearhug Front)"
+    },
+    {
+      "id": "exec_vampire_bite_all",
+      "pack": "exec_vampire_bite",
+      "label": "处决 · 贴身吸颈 (Vampire)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 贴身吸颈 (Vampire)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 贴身吸颈 (Vampire)"
+    },
+    {
+      "id": "exec_birdy_kiss_all",
+      "pack": "exec_birdy_kiss",
+      "label": "处决 · 贴身强吻夺气 (Birdy Kiss)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 贴身强吻夺气 (Birdy Kiss)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 贴身强吻夺气 (Birdy Kiss)"
+    },
+    {
+      "id": "exec_chloroform_carry_all",
+      "pack": "exec_chloroform_carry",
+      "label": "处决 · 捂晕接公主抱 (Chloroform Carry)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "处决 · 捂晕接公主抱 (Chloroform Carry)",
+      "category": "exec",
+      "category_zh": "近距离双人处决",
+      "display_label": "处决 · 捂晕接公主抱 (Chloroform Carry)"
+    },
+    {
+      "id": "death_butt_up_all",
+      "pack": "death_butt_up",
+      "label": "死亡 · 撅臀倒地 (Butt Up)",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "死亡 · 撅臀倒地 (Butt Up)",
+      "category": "death",
+      "category_zh": "死亡与挣扎脱力",
+      "display_label": "死亡 · 撅臀倒地 (Butt Up)"
+    },
+    {
+      "id": "death_valkyrie_defeat_all",
+      "pack": "death_valkyrie_defeat",
+      "label": "死亡 · 战败脱力倒地 (Valkyrie Defeat)",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "死亡 · 战败脱力倒地 (Valkyrie Defeat)",
+      "category": "death",
+      "category_zh": "死亡与挣扎脱力",
+      "display_label": "死亡 · 战败脱力倒地 (Valkyrie Defeat)"
+    },
+    {
+      "id": "death_tranquilized_all",
+      "pack": "death_tranquilized",
+      "label": "死亡 · 麻醉脚软跪倒 (Tranquilized)",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "死亡 · 麻醉脚软跪倒 (Tranquilized)",
+      "category": "death",
+      "category_zh": "死亡与挣扎脱力",
+      "display_label": "死亡 · 麻醉脚软跪倒 (Tranquilized)"
+    },
+    {
+      "id": "death_yixuan_clean_all",
+      "pack": "death_yixuan_clean",
+      "label": "死亡 · 干脆常规倒地 (ZZZ Yixuan)",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "死亡 · 干脆常规倒地 (ZZZ Yixuan)",
+      "category": "death",
+      "category_zh": "死亡与挣扎脱力",
+      "display_label": "死亡 · 干脆常规倒地 (ZZZ Yixuan)"
+    },
+    {
+      "id": "death_downed_breathing_all",
+      "pack": "death_downed_breathing",
+      "label": "死亡 · 倒地喘息循环 (Downed Breathing)",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "死亡 · 倒地喘息循环 (Downed Breathing)",
+      "category": "death",
+      "category_zh": "死亡与挣扎脱力",
+      "display_label": "死亡 · 倒地喘息循环 (Downed Breathing)"
+    },
+    {
+      "id": "carry_princess_lift_all",
+      "pack": "carry_princess_lift",
+      "label": "运尸 · 原地公主抱起 (Princess Lift)",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "kind": "入选动作",
+      "title_zh": "运尸 · 原地公主抱起 (Princess Lift)",
+      "category": "carry",
+      "category_zh": "战后尸体搬运",
+      "display_label": "运尸 · 原地公主抱起 (Princess Lift)"
+    },
+    {
+      "id": "carry_princess_walk_victim_all",
+      "pack": "carry_princess_walk_victim",
+      "label": "运尸 · 公主抱行走尸体姿 (Princess Walk Victim)",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "运尸 · 公主抱行走尸体姿 (Princess Walk Victim)",
+      "category": "carry",
+      "category_zh": "战后尸体搬运",
+      "display_label": "运尸 · 公主抱行走尸体姿 (Princess Walk Victim)"
+    },
+    {
+      "id": "carry_ots_walk_victim_all",
+      "pack": "carry_ots_walk_victim",
+      "label": "运尸 · 扛肩行走尸体姿 (OTS Walk Victim)",
+      "roles": [
+        "A"
+      ],
+      "kind": "入选动作",
+      "title_zh": "运尸 · 扛肩行走尸体姿 (OTS Walk Victim)",
+      "category": "carry",
+      "category_zh": "战后尸体搬运",
+      "display_label": "运尸 · 扛肩行走尸体姿 (OTS Walk Victim)"
+    }
+  ]
+}

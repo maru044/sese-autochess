@@ -298,6 +298,11 @@ func begin_pose_blend(seconds := POSE_BLEND_TIME) -> void:
 		_blend_positions[i] = skeleton.get_bone_pose_position(i)
 
 
+func rebase_pose_blend(world_offset: Vector3) -> void:
+	if _blend_elapsed < _blend_duration:
+		_blend_origin -= global_basis.inverse() * world_offset
+
+
 func apply_pose_blend(delta: float) -> void:
 	if _blend_elapsed >= _blend_duration:
 		return
@@ -508,10 +513,7 @@ static func _fit_palm(rig: Skeleton3D, bones: Dictionary, side: String, point: V
 	var hand: int = bones.get(side + "Hand", -1)
 	if mini(upper, mini(lower, hand)) < 0:
 		return
-	var shoulder := rig.get_bone_global_pose(upper).origin
-	var elbow := rig.get_bone_global_pose(lower).origin
-	var hand_pose := rig.get_bone_global_pose(hand)
-	var wrist := hand_pose.origin
+	var wrist := rig.get_bone_global_pose(hand).origin
 	var palm := wrist
 	var knuckle: int = bones.get(side + "MiddleProximal", -1)
 	if knuckle >= 0:
@@ -520,8 +522,24 @@ static func _fit_palm(rig: Skeleton3D, bones: Dictionary, side: String, point: V
 	var shift := inward * (depth - (world_palm - point).dot(inward))
 	shift.y += point.y - world_palm.y
 	var target := rig.to_local(world_palm + shift.limit_length(0.37)) - (palm - wrist)
+	_fit_arm_segment(rig, upper, lower, hand, target, 1.0, 1.0)
+
+
+func fit_forearm_support(side: String, point: Vector3, fraction: float, weight: float) -> void:
+	var upper: int = semantic_bones[side + "UpperArm"]
+	var lower: int = semantic_bones[side + "LowerArm"]
+	var hand: int = semantic_bones[side + "Hand"]
+	_fit_arm_segment(skeleton, upper, lower, hand, skeleton.to_local(point), fraction, weight)
+
+
+static func _fit_arm_segment(rig: Skeleton3D, upper: int, lower: int, hand: int,
+		target: Vector3, fraction: float, weight: float) -> void:
+	var shoulder := rig.get_bone_global_pose(upper).origin
+	var elbow := rig.get_bone_global_pose(lower).origin
+	var hand_pose := rig.get_bone_global_pose(hand)
+	var wrist := hand_pose.origin
 	var upper_length := shoulder.distance_to(elbow)
-	var lower_length := wrist.distance_to(elbow)
+	var lower_length := wrist.distance_to(elbow) * fraction
 	var reach := target - shoulder
 	if reach.length_squared() < 1e-6 or minf(upper_length, lower_length) < 0.01:
 		return
@@ -534,8 +552,11 @@ static func _fit_palm(rig: Skeleton3D, bones: Dictionary, side: String, point: V
 		bend = Vector3.RIGHT.slide(direction).normalized()
 	var extension := (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
 	var height := sqrt(maxf(0.0, upper_length * upper_length - extension * extension))
-	_aim_bone(rig, upper, elbow, shoulder + direction * extension + bend * height)
-	_aim_bone(rig, lower, rig.get_bone_global_pose(hand).origin, shoulder + direction * distance)
+	var elbow_target := shoulder + direction * extension + bend * height
+	var wrist_target := elbow_target + (shoulder + direction * distance - elbow_target) / fraction
+	_aim_bone(rig, upper, elbow, elbow.lerp(elbow_target, weight))
+	_aim_bone(rig, lower, rig.get_bone_global_pose(hand).origin,
+		rig.get_bone_global_pose(hand).origin.lerp(wrist_target, weight))
 	_set_bone_rotation(rig, hand, hand_pose.basis.get_rotation_quaternion())
 
 

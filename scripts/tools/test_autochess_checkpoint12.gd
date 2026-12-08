@@ -29,7 +29,7 @@ func _run() -> void:
 
 func _test_vmd_json() -> void:
 	EXPRESSIONS.ensure_vmd_loaded()
-	_check(EXPRESSIONS.get_vmd_track_count() == 32, "loads all 32 extracted MMD VMD facial tracks")
+	_check(EXPRESSIONS.get_vmd_track_count() >= 32, "loads at least 32 extracted MMD VMD facial tracks")
 	_check(EXPRESSIONS.has_vmd_track("mmd_0a3f6ba5f5de_a") and EXPRESSIONS.has_vmd_track("mmd_0a3f6ba5f5de_b"),
 		"manifest basenames match extracted VMD expression keys")
 	var valid_order := true

@@ -1,0 +1,612 @@
+{
+  "schema": 1,
+  "roles": {
+    "noelle": {
+      "basic": "edge",
+      "signature": "ward",
+      "motif": "kite",
+      "ink": "#995126",
+      "bright": "#ffc768",
+      "intent": "岩铠合片，重剑横击与护心余波",
+      "mechanisms": [
+        "ward",
+        "strike",
+        "heal_ready",
+        "heal_ready_used",
+        "heal"
+      ]
+    },
+    "eula": {
+      "basic": "heavy",
+      "signature": "charge",
+      "motif": "crescent",
+      "ink": "#3873a7",
+      "bright": "#baf3ff",
+      "intent": "光剑沉桩、菱边刻度，延迟破冰冲击",
+      "mechanisms": [
+        "charge",
+        "charge_end",
+        "area"
+      ]
+    },
+    "rosaria": {
+      "basic": "lance",
+      "signature": "area",
+      "motif": "thorn",
+      "ink": "#773059",
+      "bright": "#f3bfd9",
+      "intent": "荆棘冰枪先移位再插下，暴击增益另标",
+      "mechanisms": [
+        "blink",
+        "area",
+        "tempo"
+      ]
+    },
+    "fischl": {
+      "basic": "arrow",
+      "signature": "summon",
+      "motif": "quill",
+      "ink": "#6733a0",
+      "bright": "#f2b3ff",
+      "intent": "羽矢，奥兹翼片张合与带电雷矢",
+      "mechanisms": [
+        "spawn",
+        "fire",
+        "expire"
+      ]
+    },
+    "mona": {
+      "basic": "sigil",
+      "signature": "area",
+      "motif": "planet",
+      "ink": "#343377",
+      "bright": "#d6abff",
+      "intent": "轨道星图与水泡破裂，易伤显星环",
+      "mechanisms": [
+        "area",
+        "debuff"
+      ]
+    },
+    "barbara": {
+      "basic": "orb",
+      "signature": "heal",
+      "motif": "music",
+      "ink": "#117377",
+      "bright": "#a7fff1",
+      "intent": "音符流转与小恢复符，书本普攻是水音滴",
+      "mechanisms": [
+        "projectile",
+        "heal",
+        "hot"
+      ]
+    },
+    "shenhe": {
+      "basic": "lance",
+      "signature": "ward",
+      "motif": "quill",
+      "ink": "#377f99",
+      "bright": "#d8ffff",
+      "intent": "冰翎护身，前排／主C获得羽印并在真追加伤害时脱落",
+      "mechanisms": [
+        "ward",
+        "tempo",
+        "next_hit"
+      ]
+    },
+    "hutao": {
+      "basic": "lance",
+      "signature": "burst",
+      "motif": "flame",
+      "ink": "#8a2b30",
+      "bright": "#ffc69c",
+      "intent": "赤焰枪尖、自耗生命收火与命中后的吸血",
+      "mechanisms": [
+        "strike",
+        "hp_cost",
+        "heal"
+      ]
+    },
+    "keqing": {
+      "basic": "edge",
+      "signature": "burst",
+      "motif": "lattice",
+      "ink": "#5833a1",
+      "bright": "#e79dff",
+      "intent": "菱形雷影瞬移，三道错向细雷斩",
+      "mechanisms": [
+        "blink",
+        "multi"
+      ]
+    },
+    "ganyu": {
+      "basic": "arrow",
+      "signature": "area",
+      "motif": "frost",
+      "ink": "#286b9e",
+      "bright": "#c2f7ff",
+      "intent": "晶矢，实际两次落冰锥；未结算时不提前打人",
+      "mechanisms": [
+        "area"
+      ]
+    },
+    "ningguang": {
+      "basic": "gem",
+      "signature": "volley",
+      "motif": "coin",
+      "ink": "#98612d",
+      "bright": "#fff0a8",
+      "intent": "宝石开扇朝真实至多三目标，近身金玉薄盾",
+      "mechanisms": [
+        "ward",
+        "area",
+        "projectile"
+      ]
+    },
+    "xianyun": {
+      "basic": "sigil",
+      "signature": "heal",
+      "motif": "dove",
+      "ink": "#256673",
+      "bright": "#c1ffed",
+      "intent": "鹤翼抬升与云纹暖白群愈，加速以飞翼而非回血辨识",
+      "mechanisms": [
+        "heal",
+        "tempo"
+      ]
+    },
+    "kirara": {
+      "basic": "disc",
+      "signature": "ward",
+      "motif": "box",
+      "ink": "#336a40",
+      "bright": "#c8f891",
+      "intent": "纸符方箱盾与真实击退路径",
+      "mechanisms": [
+        "ward",
+        "strike",
+        "knockback"
+      ]
+    },
+    "raiden_shogun": {
+      "basic": "edge",
+      "signature": "cleave",
+      "motif": "lattice",
+      "ink": "#4e237b",
+      "bright": "#e4a8ff",
+      "intent": "细雷长线贯穿，暗芯聚能与队伍CD回转",
+      "mechanisms": [
+        "cleave",
+        "cd"
+      ]
+    },
+    "ayaka": {
+      "basic": "edge",
+      "signature": "cleave",
+      "motif": "frost",
+      "ink": "#4877ad",
+      "bright": "#d9f8ff",
+      "intent": "三重冰绢沿真线扫过，三段受击可数",
+      "mechanisms": [
+        "cleave",
+        "multi"
+      ]
+    },
+    "yoimiya": {
+      "basic": "arrow",
+      "signature": "stance",
+      "motif": "flame",
+      "ink": "#bc381a",
+      "bright": "#fff1b0",
+      "intent": "保留双层火尾；炽焰态点燃弓口，实际两次普攻才多支",
+      "mechanisms": [
+        "tempo",
+        "multi",
+        "projectile"
+      ]
+    },
+    "yae_miko": {
+      "basic": "sigil",
+      "signature": "summon",
+      "motif": "flower",
+      "ink": "#8f397c",
+      "bright": "#ffb4ed",
+      "intent": "樱形燕尾图腾与弯折雷束，不画非目标雷击",
+      "mechanisms": [
+        "spawn",
+        "fire",
+        "expire"
+      ]
+    },
+    "kokomi": {
+      "basic": "orb",
+      "signature": "heal",
+      "motif": "fish",
+      "ink": "#325d9d",
+      "bright": "#e2c9ff",
+      "intent": "水母冠状水滴、团状碎波；周期缓回用短涟漪",
+      "mechanisms": [
+        "heal",
+        "hot"
+      ]
+    },
+    "layla": {
+      "basic": "edge",
+      "signature": "ward",
+      "motif": "star",
+      "ink": "#45598c",
+      "bright": "#e4e9ff",
+      "intent": "薄月星盾，实际吸收且反击时射回星针",
+      "mechanisms": [
+        "ward",
+        "retaliate",
+        "retaliation"
+      ]
+    },
+    "nilou": {
+      "basic": "edge",
+      "signature": "area",
+      "motif": "petal",
+      "ink": "#1f7889",
+      "bright": "#d2ffff",
+      "intent": "自心绽开花瓣与低位水波，范围实际落到八邻格和中心",
+      "mechanisms": [
+        "area"
+      ]
+    },
+    "lynette": {
+      "basic": "knife",
+      "signature": "decoy",
+      "motif": "mask",
+      "ink": "#365b81",
+      "bright": "#b3f4ec",
+      "intent": "撤步折纸尾；猫盒替身留位置，真正消耗时向内折",
+      "mechanisms": [
+        "blink",
+        "spawn",
+        "expire",
+        "decoy"
+      ]
+    },
+    "navia": {
+      "basic": "cannon",
+      "signature": "volley",
+      "motif": "gem",
+      "ink": "#9b6225",
+      "bright": "#ffe098",
+      "intent": "短粗伞炮金楔拖尾，护盾穿击和实际伤害才各亮",
+      "mechanisms": [
+        "projectile",
+        "shield_impact"
+      ]
+    },
+    "faruzan": {
+      "basic": "arrow",
+      "signature": "area",
+      "motif": "hex",
+      "ink": "#287b71",
+      "bright": "#bbfff2",
+      "intent": "三角风标坍缩，敌方破韧和后排法强用不同方向的几何",
+      "mechanisms": [
+        "area",
+        "debuff",
+        "tempo"
+      ]
+    },
+    "furina": {
+      "basic": "orb",
+      "signature": "ritual",
+      "motif": "crown",
+      "ink": "#335194",
+      "bright": "#acdcff",
+      "intent": "潮冠起手，群体气氛分层与真实选择的回补",
+      "mechanisms": [
+        "tempo",
+        "heal",
+        "activity"
+      ]
+    },
+    "fu_xuan": {
+      "basic": "edge",
+      "signature": "ward",
+      "motif": "orbit",
+      "ink": "#86276c",
+      "bright": "#ffbde7",
+      "intent": "星轨护壳、真实分摊短链及阈值自救",
+      "mechanisms": [
+        "ward",
+        "share",
+        "heal",
+        "strike"
+      ]
+    },
+    "jingliu": {
+      "basic": "edge",
+      "signature": "cleave",
+      "motif": "crescent",
+      "ink": "#396682",
+      "bright": "#cce9ff",
+      "intent": "冷月扇面，队友生命汇聚用低饱和反向线，不染成治疗",
+      "mechanisms": [
+        "cleave",
+        "hp_cost"
+      ]
+    },
+    "feixiao": {
+      "basic": "lance",
+      "signature": "burst",
+      "motif": "dove",
+      "ink": "#35665d",
+      "bright": "#caf5de",
+      "intent": "青白风羽累积，达到条件才开五段扇状刀花",
+      "mechanisms": [
+        "charge_meter",
+        "multi"
+      ]
+    },
+    "yukong": {
+      "basic": "arrow",
+      "signature": "ritual",
+      "motif": "quill",
+      "ink": "#307b7a",
+      "bright": "#f3e0a2",
+      "intent": "鸣弦箭、双翼向真实两名增益对象聚拢",
+      "mechanisms": [
+        "projectile",
+        "tempo"
+      ]
+    },
+    "qingque": {
+      "basic": "disc",
+      "signature": "area",
+      "motif": "tile",
+      "ink": "#367348",
+      "bright": "#e0ffc0",
+      "intent": "有缺口的牌块和方形碎片，暗杠暴击辨识",
+      "mechanisms": [
+        "area",
+        "critical"
+      ]
+    },
+    "tingyun": {
+      "basic": "orb",
+      "signature": "ritual",
+      "motif": "crown",
+      "ink": "#97602a",
+      "bright": "#ffe5a5",
+      "intent": "狐火主C连线，CD刻度与触发后雷盈短痕",
+      "mechanisms": [
+        "cd",
+        "tempo",
+        "next_hit"
+      ]
+    },
+    "stelle": {
+      "basic": "heavy",
+      "signature": "ward",
+      "motif": "lance",
+      "ink": "#a04835",
+      "bright": "#ffd191",
+      "intent": "炎枪近位盾，以牵引箭标区分嘲讽与击伤",
+      "mechanisms": [
+        "ward",
+        "taunt",
+        "strike"
+      ]
+    },
+    "himeko": {
+      "basic": "heavy",
+      "signature": "area",
+      "motif": "orbit",
+      "ink": "#bb491d",
+      "bright": "#fff1ac",
+      "intent": "轨道落点点名、纵向焰束和余热后续跳伤",
+      "mechanisms": [
+        "area",
+        "dot"
+      ]
+    },
+    "seele": {
+      "basic": "scythe",
+      "signature": "burst",
+      "motif": "butterfly",
+      "ink": "#68368a",
+      "bright": "#f7a9ff",
+      "intent": "剪切蝶影，确认击杀／协助才出再行动残影",
+      "mechanisms": [
+        "strike",
+        "cd_reset",
+        "follow_up"
+      ]
+    },
+    "bronya": {
+      "basic": "tracer",
+      "signature": "ritual",
+      "motif": "bars",
+      "ink": "#32678f",
+      "bright": "#d5eeff",
+      "intent": "枪线配军旗升格；仅真实净化出现断链",
+      "mechanisms": [
+        "projectile",
+        "tempo",
+        "cleanse"
+      ]
+    },
+    "herta": {
+      "basic": "maul",
+      "signature": "area",
+      "motif": "frost",
+      "ink": "#425f91",
+      "bright": "#e1dfff",
+      "intent": "锤星旋扫，以冷切面在脚下做范围落点",
+      "mechanisms": [
+        "area"
+      ]
+    },
+    "ruan_mei": {
+      "basic": "orb",
+      "signature": "ritual",
+      "motif": "flower",
+      "ink": "#596e87",
+      "bright": "#f9e2ff",
+      "intent": "冷蓝梅瓣双攻，真伤另出锋白内闪",
+      "mechanisms": [
+        "tempo",
+        "true_damage"
+      ]
+    },
+    "firefly": {
+      "basic": "twin",
+      "signature": "stance",
+      "motif": "chevron",
+      "ink": "#2f7969",
+      "bright": "#d6ffb1",
+      "intent": "萤甲张开、短刃跨格溅射，只有真实吸血才回流",
+      "mechanisms": [
+        "ward",
+        "tempo",
+        "splash",
+        "heal"
+      ]
+    },
+    "acheron": {
+      "basic": "edge",
+      "signature": "cleave",
+      "motif": "crescent",
+      "ink": "#642049",
+      "bright": "#ffb2d5",
+      "intent": "全局刀痕降下，逐目标显示真实处决/两段，不把全屏涂白",
+      "mechanisms": [
+        "charge_meter",
+        "cleave",
+        "execute",
+        "multi",
+        "cd_reset"
+      ]
+    },
+    "silver_wolf": {
+      "basic": "knife",
+      "signature": "burst",
+      "motif": "pixel",
+      "ink": "#415d91",
+      "bright": "#a3ffed",
+      "intent": "二次元像素跃步和植入破韧方码",
+      "mechanisms": [
+        "blink",
+        "strike",
+        "debuff"
+      ]
+    },
+    "kafka": {
+      "basic": "tracer",
+      "signature": "detonate",
+      "motif": "lattice",
+      "ink": "#8e2d59",
+      "bright": "#ff9ecf",
+      "intent": "电丝先挂持续伤，立即引爆区分真实跳伤与爆开",
+      "mechanisms": [
+        "projectile",
+        "dot",
+        "detonate"
+      ]
+    },
+    "black_swan": {
+      "basic": "sigil",
+      "signature": "area",
+      "motif": "eye",
+      "ink": "#62448f",
+      "bright": "#ffc0ee",
+      "intent": "奥迹牌面覆盖真实三乘三，只有挂异常不诈称立即伤害",
+      "mechanisms": [
+        "area",
+        "dot"
+      ]
+    },
+    "huahuo": {
+      "basic": "orb",
+      "signature": "ritual",
+      "motif": "mask",
+      "ink": "#a63a5c",
+      "bright": "#ffc2ab",
+      "intent": "面具翻面与定向金鱼，清零CD和暴伤指向真实主C",
+      "mechanisms": [
+        "cd",
+        "tempo"
+      ]
+    },
+    "caesar": {
+      "basic": "edge",
+      "signature": "ward",
+      "motif": "hex",
+      "ink": "#39665a",
+      "bright": "#d1eec8",
+      "intent": "机械盾铰与队友加攻棱线；盾没破时不做碎片",
+      "mechanisms": [
+        "ward",
+        "shield_tempo",
+        "strike"
+      ]
+    },
+    "ellen": {
+      "basic": "lance",
+      "signature": "cleave",
+      "motif": "fang",
+      "ink": "#217089",
+      "bright": "#b6f5ff",
+      "intent": "双咬状斩弧，扇面轮廓只画真实格",
+      "mechanisms": [
+        "cleave"
+      ]
+    },
+    "miyabi": {
+      "basic": "edge",
+      "signature": "cleave",
+      "motif": "thorn",
+      "ink": "#48599e",
+      "bright": "#dfedff",
+      "intent": "背后闪位，十字冻结范围和冻结裂纹",
+      "mechanisms": [
+        "blink",
+        "cleave",
+        "debuff"
+      ]
+    },
+    "zhu_yuan": {
+      "basic": "tracer",
+      "signature": "volley",
+      "motif": "bars",
+      "ink": "#534d9c",
+      "bright": "#e7bbff",
+      "intent": "脉冲枪三曳光按实际三段，短角度分散不改靶点",
+      "mechanisms": [
+        "projectile",
+        "multi"
+      ]
+    },
+    "nicole": {
+      "basic": "tracer",
+      "signature": "area",
+      "motif": "spiral",
+      "ink": "#3f087a",
+      "bright": "#d665fb",
+      "intent": "保留深紫格边折光；普通弹是球芯曳光，破韧单独提示",
+      "mechanisms": [
+        "projectile",
+        "area",
+        "debuff"
+      ]
+    },
+    "yanagi": {
+      "basic": "edge",
+      "signature": "detonate",
+      "motif": "lattice",
+      "ink": "#68498c",
+      "bright": "#f4cbff",
+      "intent": "薄雷扇转化异常，按真实目标有限引爆",
+      "mechanisms": [
+        "strike",
+        "dot",
+        "detonate"
+      ]
+    }
+  }
+}

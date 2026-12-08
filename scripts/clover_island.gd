@@ -104,7 +104,8 @@ func _attach_autochess() -> void:
 	if not daily_slots.load_data():
 		push_error("Could not load daily life slots")
 		daily_slots = null
-	residents.bind(shop, central_courtyard, board_view, day_phase, daily_slots)
+	residents.bind(shop, central_courtyard, board_view, day_phase, daily_slots, $Landscape/Structures/WestEntryGarden)
+	controller.bind_home_residents(residents)
 	if daily_slots != null:
 		_daily_interaction = DAILY_INTERACTION.new()
 		_daily_interaction.name = "IslandDailyInteraction"
@@ -249,16 +250,24 @@ func _run_enemy_arrival_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE
 	var guest_ids: Array[int] = []
 	for visitor in residents.get_enemy_visitors():
 		guest_ids.append(int(visitor.instance_id))
-	var lounge_seats := ["lounge_sofa_02", "lounge_sofa_04", "lounge_sofa_05"]
-	for i in guest_ids.size():
-		if not residents.assign_daily_slot(guest_ids[i], lounge_seats[i], true):
-			_h_preview_error("Could not assign the 11:00 guest lounge seat")
-			return
 	await get_tree().create_timer(0.78).timeout
 	if board._arrival_pulses.is_empty():
 		_h_preview_error("No crimson arrival pulses were rendered")
 		return
 	var pulses := await _enemy_preview_frame()
+	var arrival_deadline := Time.get_ticks_msec() + 18000
+	while residents.get_enemy_visitors(true).size() < guest_ids.size():
+		if Time.get_ticks_msec() >= arrival_deadline:
+			_h_preview_error("The guests did not finish entering through the west garden")
+			return
+		await get_tree().process_frame
+	for id in guest_ids:
+		residents.release_daily_slot(id)
+	var lounge_seats := ["lounge_sofa_02", "lounge_sofa_04", "lounge_sofa_05"]
+	for i in guest_ids.size():
+		if not residents.assign_daily_slot(guest_ids[i], lounge_seats[i], true):
+			_h_preview_error("Could not assign the 11:00 guest lounge seat")
+			return
 	_h_preview_camera(Vector3(66.25, 5.9, 60.65), Vector3(66.25, 4.92, 56.75), 58.0)
 	if not await _wait_for_daily_preview(residents, guest_ids, false):
 		return

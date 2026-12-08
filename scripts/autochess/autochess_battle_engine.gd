@@ -702,12 +702,12 @@ func _resolve(units: Array[Dictionary], script: Dictionary, hits: Array[Dictiona
 	for hit in reactions:
 		_resolve_hit(hit, script, killers, heals, [])
 	for heal in heals:
-		_heal(heal.source, heal.target, heal.raw, script)
+		_heal(heal.source, heal.target, heal.raw, script, heal.get("vfx_kind", &"other"))
 	for unit in units:
 		var p: Dictionary = unit.skill.get("parameters", {})
 		if p.has("recovery_below") and not unit.recovered and unit.hp / unit.max_hp < p.recovery_below:
 			unit.recovered = true
-			_heal(unit, unit, unit.max_hp * p.recovery, script)
+			_heal(unit, unit, unit.max_hp * p.recovery, script, &"self_recovery")
 	var deaths := _mark_deaths(units, script, killers)
 	while not deaths.is_empty():
 		for source in deaths:
@@ -735,12 +735,12 @@ func _sustain_bonus(source: Dictionary) -> float:
 	return 1.0 + float(source.bonuses.get("healing_and_shield_add", 0.0))
 
 
-func _heal(source: Dictionary, unit: Dictionary, raw: float, script: Dictionary) -> void:
+func _heal(source: Dictionary, unit: Dictionary, raw: float, script: Dictionary, cue_kind: StringName) -> void:
 	var effective_raw := raw * float(script.overdrive.sustain) * _sustain_bonus(source)
 	var amount := minf(unit.max_hp - unit.hp, effective_raw)
 	unit.hp += amount
 	script.heals.append({"source_id": source.id, "target_id": unit.id, "amount": amount,
-		"overheal": maxf(0.0, effective_raw - amount)})
+		"overheal": maxf(0.0, effective_raw - amount), "vfx_kind": cue_kind})
 
 
 func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heals: Array[Dictionary], reactions: Array[Dictionary]) -> void:
@@ -767,7 +767,8 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 		var transferred: float = incoming * share.fraction
 		incoming -= transferred
 		_damage_packet(hit, share.target, transferred, script, killers, false)
-		script.buffs.append({"kind": &"damage_share", "source_id": unit.id, "target_id": share.target.id, "amount": transferred})
+		script.buffs.append({"kind": &"damage_share", "source_id": unit.id, "target_id": share.target.id, "amount": transferred,
+			"vfx_origin":share.target.id})
 	var before_hp := maxf(0.0, float(unit.hp))
 	var before_shield := float(unit.shield)
 	var retaliate := _skills.mod_value(unit, "retaliate")
@@ -788,7 +789,7 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 			reactions.append({"source_id": unit.id, "source": unit, "target": source, "raw": _skills.attack(unit) * retaliate, "skill": true, "kind": &"retaliation"})
 	var stolen := (before_hp - maxf(0.0, float(unit.hp))) * float(options.get("lifesteal", 0.0))
 	if stolen > 0.0:
-		heals.append({"source_id": source.id, "source": source, "target": source, "raw": stolen})
+		heals.append({"source_id": source.id, "source": source, "target": source, "raw": stolen, "vfx_kind": &"lifesteal"})
 
 
 func _scaled_hit(hit: Dictionary, overdrive: float, shielded: bool) -> float:
@@ -814,6 +815,7 @@ func _mitigated_hit(hit: Dictionary, scaled: float) -> float:
 
 func _damage_packet(hit: Dictionary, unit: Dictionary, incoming: float, script: Dictionary, killers: Dictionary,
 		bypass: bool, mitigated := 0.0, dodged := false, decoy := false, avoided := 0.0) -> float:
+	var shield_before := float(unit.shield)
 	var absorbed := 0.0 if bypass else minf(unit.shield, incoming)
 	var damage := incoming - absorbed
 	unit.shield -= absorbed
@@ -826,7 +828,11 @@ func _damage_packet(hit: Dictionary, unit: Dictionary, incoming: float, script: 
 	script.damages.append({"source_id": hit.source_id, "target_id": unit.id, "amount": damage,
 		"absorbed": absorbed, "dodged": dodged, "skill": hit.skill, "kind": hit.kind,
 		"mitigated": mitigated, "avoided": avoided, "decoy": decoy,
-		"overkill": maxf(0.0, damage - maxf(0.0, before))})
+		"overkill": maxf(0.0, damage - maxf(0.0, before)),
+		"vfx_shield_before": shield_before, "vfx_shield_after": float(unit.shield),
+		"vfx_redirected": int(hit.target.id) != int(unit.id), "vfx_bypass": bypass,
+		"vfx_critical": hit.get("options", {}).get("vfx_critical", false),
+		"vfx_piercing": float(hit.get("options", {}).get("armor_pierce",0.0)) > 0.0})
 	return damage
 
 
@@ -881,6 +887,7 @@ func _new_script() -> Dictionary:
 	return {
 		"tick": tick, "overdrive": overdrive_at(tick), "moves": [], "actions": [],
 		"damages": [], "heals": [], "shields": [], "deaths": [], "dots": [], "buffs": [], "summons": [],
+		"vfx_shapes": [], "vfx_meters": [],
 	}
 
 

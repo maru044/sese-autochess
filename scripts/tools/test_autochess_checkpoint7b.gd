@@ -21,7 +21,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var slots := SLOTS.new()
-	_check(slots.load_data() and slots.slots.size() == 75, "75 usable daily slots")
+	_check(slots.load_data(), "daily data loads")
+	var furniture := slots.slots.values().filter(func(row): return not row.get("npc_only", false))
+	_check(furniture.size() == 75, "75 existing player and resident furniture slots")
+	_check(slots.slots.size() - furniture.size() == 9, "nine separate resident scenic stops")
 	var world := ISLAND.instantiate() as Node3D
 	var script: Script = world.get_script()
 	world.set_script(null)

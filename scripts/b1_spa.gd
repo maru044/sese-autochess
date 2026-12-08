@@ -12,6 +12,8 @@ const BASIN := "B1_Spa_Basin_And_Submerged_Seat"
 const CONTACT_LIMIT := 8
 const CONTACT_LIFETIME := 1.8
 const CONTACT_REACH := 2.05
+const SPA_DAYLIGHT_RECEIVER_LAYER := 8
+const COVE_FOLD_RECEIVER_LAYER := 9
 const RECEIVER_LAYER := 20
 const SEASIDE_RECEIVER_LAYER := 18
 const CEILING_RECEIVER_LAYER := 13
@@ -153,37 +155,92 @@ static func _configure_ceiling(pavilion: Node3D, parent: Node3D) -> void:
 
 
 static func _configure_seaside_fill(pavilion: Node3D, parent: Node3D) -> void:
-	# Match L1's broad, low-specular washes: daylight above, facade bounce at
-	# eye height, and a weaker return at deck level. No fill on sea or characters.
-	for mesh_name in ["01_WhiteShell", "02_TeakDeck_B1_Spa",
-			"B1_Spa_Layered_Reef_Facing", "B1_Spa_Arched_Niches", "B1_Spa_Reef_Soffit_Closure",
-			"B1_Spa_Stair_Limestone_Treads", "B1_Spa_Stair_Stone_Edge", "B1_Spa_Landing_Stone_Fascia",
-			"B1_Spa_Furniture_Teak", "B1_Spa_Furniture_Linen", "B1_Spa_Furniture_Limestone"]:
+	# Separate the shaded room surfaces from the shared white shell. No
+	# daylight fill is routed to the sea, pool water, characters or board.
+	for mesh_name in ["01_WhiteShell", "02_TeakDeck_B1_Spa", "B1_Spa_Layered_Reef_Facing",
+			"B1_Spa_Arched_Niches", "B1_Spa_Reef_Soffit_Closure", "B1_Spa_Stair_Limestone_Treads",
+			"B1_Spa_Stair_Stone_Edge", "B1_Spa_Landing_Stone_Fascia", "B1_Spa_Furniture_Teak",
+			"B1_Spa_Furniture_Linen", "B1_Spa_Furniture_Limestone"]:
 		var mesh := pavilion.find_child(mesh_name, true, false) as MeshInstance3D
 		if mesh != null:
 			mesh.set_layer_mask_value(SEASIDE_RECEIVER_LAYER, true)
-	var fill := Node3D.new()
-	fill.name = "B1SeasideFill"
-	parent.add_child(fill)
-	var soffit := Node3D.new()
-	soffit.name = "SeaSideSoffit"
-	fill.add_child(soffit)
-	var facade := Node3D.new()
-	facade.name = "FacadeBounce"
-	fill.add_child(facade)
-	var low := Node3D.new()
-	low.name = "DeckReturn"
-	fill.add_child(low)
+	for mesh_name in ["B1_Spa_Layered_Reef_Facing", "B1_Spa_Reef_Soffit_Closure", "B1_Spa_Arched_Niches",
+			"02_TeakDeck_B1_Spa", "B1_Spa_Furniture_Teak", "B1_Spa_Furniture_Linen",
+			"B1_Spa_Furniture_Limestone", "B1_Spa_Stair_Limestone_Treads", "B1_Spa_Stair_Stone_Edge"]:
+		var mesh := pavilion.find_child(mesh_name, true, false) as MeshInstance3D
+		if mesh != null:
+			mesh.set_layer_mask_value(SPA_DAYLIGHT_RECEIVER_LAYER, true)
 
-	for angle: float in [239.0, 255.0, 271.0, 287.0, 303.0]:
-		_wash(soffit, _polar(angle, 14.0, 1.96), _polar(angle, 13.05, 3.64),
+	var fill := _light_group(parent, "B1SeasideFill")
+	var ceiling := _light_group(fill, "DaylightCeilingBounce")
+	var facade := _light_group(fill, "ReefAndJoineryBounce")
+	var piers := _light_group(fill, "PoolPierGrazing")
+	var edge := _light_group(fill, "FoldedFasciaReturn")
+
+	# The lower cloud-shaped bounce fields make the timber a big bright
+	# surface, instead of asking bright trims to carry the whole room.
+	for angle: float in [255.0, 271.0, 287.0]:
+		_wash(ceiling, _polar(angle, 14.0, 1.96), _polar(angle, 13.05, 3.64),
 			Vector2(4.2, 1.55), 1.48, 3.30, CEILING_RECEIVER_LAYER, Color("#fff2de"))
-	for angle: float in [238.0, 260.0, 282.0, 304.0]:
-		_wash(facade, _polar(angle, 11.15, 1.95), _polar(angle, 8.45, 1.78),
-			Vector2(4.0, 1.55), 0.80, 4.10, SEASIDE_RECEIVER_LAYER, Color("#edf3ff"))
-	for angle: float in [239.0, 270.0, 301.0]:
-		_wash(low, _polar(angle, 11.25, 1.26), _polar(angle, 9.55, 0.50),
-			Vector2(3.8, 1.05), 0.37, 3.15, SEASIDE_RECEIVER_LAYER, Color("#fff0db"))
+	_wash(ceiling, Vector3(11.85, 2.54, 24.0), Vector3(11.91, 3.64, 24.05),
+		Vector2(4.85, 2.40), 1.57, 2.07, CEILING_RECEIVER_LAYER, Color("#fff8ec"), true)
+	_wash(ceiling, Vector3(16.0, 2.43, 24.55), Vector3(16.1, 3.64, 24.45),
+		Vector2(5.86, 2.77), 1.58, 2.11, CEILING_RECEIVER_LAYER, Color("#fff9f3"), true)
+	_wash(ceiling, Vector3(20.56, 2.52, 23.30), Vector3(20.51, 3.64, 23.19),
+		Vector2(5.24, 2.41), 1.52, 2.08, CEILING_RECEIVER_LAYER, Color("#fff8ef"), true)
+	_wash(ceiling, Vector3(15.1, 2.50, 27.64), Vector3(15.2, 3.64, 27.57),
+		Vector2(9.0, 3.25), 1.34, 2.07, CEILING_RECEIVER_LAYER, Color("#fff9f4"), true)
+
+	# Overlap broad fields through the reef recesses and past the outer deck.
+	# Lights aimed at the reef cannot reach the separate blue-green water.
+	for angle: float in [231.0, 253.0, 274.0, 295.0, 317.0]:
+		var energy := 2.65 if angle > 245.0 and angle < 305.0 else 2.72
+		_wash(facade, _polar(angle, 10.2, 1.98), _polar(angle, 7.20, 1.85),
+			Vector2(4.90, 2.20), energy, 4.45, SPA_DAYLIGHT_RECEIVER_LAYER, Color("#fff5e9"))
+	_wash(facade, Vector3(8.2, 2.05, 23.0), Vector3(6.35, 2.01, 21.46),
+		Vector2(3.36, 2.04), 1.04, 2.72, SEASIDE_RECEIVER_LAYER, Color("#fff7ec"))
+	_wash(facade, Vector3(22.42, 1.97, 24.05), Vector3(24.36, 2.04, 21.75),
+		Vector2(3.85, 1.94), 1.38, 3.08, SEASIDE_RECEIVER_LAYER, Color("#fff5e8"))
+
+	# Tall off-axis emitters graze the inward faces of the two pool columns;
+	# the opposite edge and the side-wing columns use weaker returns.
+	_wash(piers, Vector3(12.21, 1.94, 27.15), Vector3(11.094, 1.95, 28.315),
+		Vector2(0.72, 2.78), 0.98, 2.23, SEASIDE_RECEIVER_LAYER, Color("#fff2e4"))
+	_wash(piers, Vector3(17.20, 1.94, 27.30), Vector3(18.286, 1.95, 28.544),
+		Vector2(0.72, 2.78), 0.95, 2.25, SEASIDE_RECEIVER_LAYER, Color("#fff4e8"))
+	_wash(piers, Vector3(9.96, 2.31, 28.53), Vector3(11.094, 2.20, 28.315),
+		Vector2(0.37, 1.42), 0.19, 1.53, SEASIDE_RECEIVER_LAYER, Color("#edf5ff"))
+	_wash(piers, Vector3(19.39, 2.31, 28.73), Vector3(18.286, 2.20, 28.544),
+		Vector2(0.37, 1.42), 0.19, 1.53, SEASIDE_RECEIVER_LAYER, Color("#edf5ff"))
+	_wash(piers, Vector3(9.15, 1.95, 24.32), Vector3(8.05, 1.84, 24.45),
+		Vector2(0.62, 2.56), 0.46, 1.86, SEASIDE_RECEIVER_LAYER, Color("#fff4e8"))
+	_wash(piers, Vector3(20.30, 1.95, 24.66), Vector3(21.465, 1.84, 24.73),
+		Vector2(0.62, 2.56), 0.46, 1.91, SEASIDE_RECEIVER_LAYER, Color("#fff4e8"))
+
+	# One broad return is smoother across the outside beam than two hotspots.
+	_wash(edge, Vector3(15.2, 2.27, 29.87), Vector3(15.15, 3.31, 31.17),
+		Vector2(8.10, 0.70), 1.48, 2.35, SEASIDE_RECEIVER_LAYER, Color("#fff8ef"))
+
+	# The inner fold is the underside of the courtyard shell, not the teak.
+	# The short upward washes touch the fold and fixture only, not the board.
+	var courtyard_shell := pavilion.get_node_or_null("08_Courtyard") as MeshInstance3D
+	var fixture := pavilion.find_child("B1_Spa_Ceiling_Cove", true, false) as MeshInstance3D
+	if courtyard_shell != null:
+		courtyard_shell.set_layer_mask_value(COVE_FOLD_RECEIVER_LAYER, true)
+	if fixture != null:
+		fixture.set_layer_mask_value(COVE_FOLD_RECEIVER_LAYER, true)
+	if courtyard_shell != null or fixture != null:
+		_wash(edge, Vector3(13.72, 2.96, 23.68), Vector3(13.74, 3.56, 22.92),
+			Vector2(3.63, 0.28), 1.55, 1.55, COVE_FOLD_RECEIVER_LAYER, Color("#fff4e6"))
+		_wash(edge, Vector3(17.38, 2.96, 23.48), Vector3(17.40, 3.56, 22.68),
+			Vector2(3.65, 0.28), 1.55, 1.55, COVE_FOLD_RECEIVER_LAYER, Color("#fff5e9"))
+
+
+static func _light_group(parent: Node3D, name_: String) -> Node3D:
+	var group := Node3D.new()
+	group.name = name_
+	parent.add_child(group)
+	return group
 
 
 func add_water_contact(pool: MeshInstance3D, feet: Vector3, time: float, amplitude: float) -> bool:
@@ -379,7 +436,7 @@ static func _polar(angle: float, radius: float, height: float) -> Vector3:
 
 
 static func _wash(parent: Node3D, origin: Vector3, target: Vector3, size: Vector2, energy: float,
-		reach: float, receiver_layer := RECEIVER_LAYER, tint := WARM) -> void:
+		reach: float, receiver_layer := RECEIVER_LAYER, tint := WARM, upward_mount := false) -> void:
 	var light := AreaLight3D.new()
 	light.light_color = tint
 	light.light_energy = energy
@@ -392,5 +449,5 @@ static func _wash(parent: Node3D, origin: Vector3, target: Vector3, size: Vector
 	light.area_attenuation = 0.82
 	parent.add_child(light)
 	light.position = origin
-	light.look_at(parent.to_global(target))
+	light.look_at(parent.to_global(target), Vector3.FORWARD if upward_mount else Vector3.UP)
 

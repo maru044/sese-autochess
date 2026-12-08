@@ -185,7 +185,11 @@ static func update_pulse() -> void:
 	if frame == _last_pulse_frame:
 		return
 	_last_pulse_frame = frame
-	var wave := sin(float(Time.get_ticks_msec()) * 0.003)
+	_apply_pulse(float(Time.get_ticks_msec()) / 1000.0)
+
+
+static func _apply_pulse(seconds: float) -> void:
+	var wave := sin(seconds * 3.0)
 	for entry in _pulse_entries:
 		entry.material.emission_energy_multiplier = entry.energy * (1.0 + entry.amplitude * wave)
 
