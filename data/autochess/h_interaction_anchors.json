@@ -1013,6 +1013,115 @@
         "mmd_aec34d147925_all"
       ],
       "audit_seat_contact": true
+    },
+    {
+      "id": "l1_west_entry_open_floor",
+      "name": "L1 西花园入口内侧木平台",
+      "zone_id": "l1_west_garden",
+      "floor_id": "L1",
+      "anchor_type": "floor_open",
+      "world_origin": [
+        55.85,
+        4,
+        57.2
+      ],
+      "floor_world_y": 4,
+      "surface_rel_y": 0,
+      "collision_rel_y": 0,
+      "facing_normal": [
+        0,
+        -1
+      ],
+      "interact_pos": [
+        55.85,
+        4,
+        56.62
+      ],
+      "max_actors": 3,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "15:00+"
+      ],
+      "notes": "西花园北木平台的侧边。标记中心在柚木平台上，操作位在与其同高的木桥接缝，避开既有观景走线。",
+      "standing_mesh": "05_Bridges",
+      "standing_mesh_alternates": [
+        "02_TeakDeck"
+      ],
+      "surface_mesh": "02_TeakDeck",
+      "placement_side": "open_surface"
+    },
+    {
+      "id": "l1_open_connector_floor",
+      "name": "L1 东侧窗廊内侧木平台",
+      "zone_id": "l1_open_connector",
+      "floor_id": "L1",
+      "anchor_type": "floor_open",
+      "world_origin": [
+        72.65,
+        4,
+        59.45
+      ],
+      "floor_world_y": 4,
+      "surface_rel_y": 0,
+      "collision_rel_y": 0,
+      "facing_normal": [
+        -1,
+        0
+      ],
+      "interact_pos": [
+        72.07,
+        4,
+        59.45
+      ],
+      "max_actors": 3,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "notes": "东侧窗廊朝中庭的内侧木地，靠边留出既有步行线；备战与战斗时不开放。",
+      "standing_mesh": "02_TeakDeck",
+      "surface_mesh": "02_TeakDeck",
+      "placement_side": "open_surface"
+    },
+    {
+      "id": "l2_east_terrace_open_floor",
+      "name": "L2 露天圆池南侧干平台",
+      "zone_id": "l2_east_terrace",
+      "floor_id": "L2",
+      "anchor_type": "floor_open",
+      "world_origin": [
+        77.6,
+        7.8,
+        64.55
+      ],
+      "floor_world_y": 7.8,
+      "surface_rel_y": 0,
+      "collision_rel_y": 0,
+      "facing_normal": [
+        0,
+        1
+      ],
+      "interact_pos": [
+        77.6,
+        7.8,
+        65.13
+      ],
+      "max_actors": 3,
+      "allowed_phases": [
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00+"
+      ],
+      "notes": "二楼圆池和海吧之间的平坦干木地，保留汤池边、吧椅与观战通行；备战与战斗时不开放。",
+      "standing_mesh": "02_TeakDeck",
+      "surface_mesh": "02_TeakDeck",
+      "placement_side": "open_surface"
     }
   ]
 }

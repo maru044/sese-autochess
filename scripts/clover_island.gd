@@ -14,6 +14,8 @@ const H_INTERACTION := preload("res://scripts/island/island_h_interaction_contro
 const DAILY_SLOTS := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
 const DAILY_INTERACTION := preload("res://scripts/island/island_daily_interaction_controller.gd")
 const SPA_RECOVERY := preload("res://scripts/island/island_postbattle_spa_recovery.gd")
+const TACTILE_INTERACTION := preload("res://scripts/island/island_tactile_interaction_controller.gd")
+const AUTONOMOUS_H := preload("res://scripts/island/island_autonomous_h_controller.gd")
 const SPA_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/spa_drag"
 const ENEMY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/enemy_arrival"
 const DAILY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/daily_life"
@@ -155,6 +157,24 @@ func _attach_autochess() -> void:
 			_spa_recovery.set_external_input_lock(open or _h_interaction.assignment_active))
 		_h_interaction.assignment_changed.connect(func(active):
 			_spa_recovery.set_external_input_lock(active or terminal.is_open()))
+	var tactile := TACTILE_INTERACTION.new()
+	tactile.name = "IslandTactileInteraction"
+	add_child(tactile)
+	tactile.bind(player, residents, day_phase, [residents, controller, _battle_director, _h_interaction],
+		func() -> bool: return terminal.is_open() or _h_interaction.assignment_active or _escape_menu.is_open())
+	terminal.open_changed.connect(func(open: bool):
+		if open:
+			tactile.interrupt())
+	_h_interaction.assignment_changed.connect(func(active: bool):
+		if active:
+			tactile.interrupt())
+
+	var autonomous := AUTONOMOUS_H.new()
+	autonomous.name = "IslandAutonomousH"
+	add_child(autonomous)
+	autonomous.bind(residents, _h_interaction, tactile, day_phase, shop, player,
+		func() -> bool: return terminal.is_open() or _escape_menu.is_open())
+
 	var daily := "--daily-preview" in flags
 	var prep := "--prep-preview" in flags
 	if "--enemy-arrival-preview" in flags:
@@ -925,6 +945,11 @@ func _setup_pavilion_materials_and_collision(reef_material: ShaderMaterial) -> v
 	mat_spiral_brass.metallic = 0.86
 	mat_spiral_brass.roughness = 0.28
 
+	var mat_spiral_railing := StandardMaterial3D.new()
+	mat_spiral_railing.albedo_color = Color("#8EB4CF")
+	mat_spiral_railing.metallic = 0.0
+	mat_spiral_railing.roughness = 0.4
+
 	var mat_spiral_led := StandardMaterial3D.new()
 	mat_spiral_led.albedo_color = Color(1.0, 0.62, 0.18)
 	mat_spiral_led.emission_enabled = true
@@ -947,7 +972,10 @@ func _setup_pavilion_materials_and_collision(reef_material: ShaderMaterial) -> v
 			mesh.material_override = mat_arch_glass
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
-		elif mname.contains("Spiral_Bridge_BrassStructure") or mname.contains("Spiral_Column_Decor") or mname.contains("L2_East_Sofa_Trim") or mname.contains("L2_East_SeaBar_Brass"):
+		elif mname.contains("Spiral_Bridge_BrassStructure"):
+			mesh.material_override = mat_spiral_railing
+			continue
+		elif mname.contains("Spiral_Column_Decor") or mname.contains("L2_East_Sofa_Trim") or mname.contains("L2_East_SeaBar_Brass"):
 			mesh.material_override = mat_spiral_brass
 			continue
 		elif mname.contains("Spiral_Outer_Stringer") or mname.contains("L2_East_Grandstand_White"):

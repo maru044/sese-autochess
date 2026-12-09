@@ -30,6 +30,19 @@ const ENEMY_SEAT_LIMIT := 4
 const ENEMY_SLOT_OWNER_OFFSET := -1000
 const RESIDUAL_TIMEOUT := 95.0
 const SPA_DECK_NODE := 391
+const SPA_DRY_NODE := 390
+# These dry landing points are on the authored 0.50m teak deck, off the wet stair
+# and the shared 390→391 traffic line. There is room for the current full wave.
+const CARRIER_STANDBY := Vector3(61.65, 0.50, 74.90)
+const ENEMY_RECOVERY_STAGES := [
+	Vector3(63.15, 0.50, 73.60), Vector3(62.55, 0.50, 73.60),
+	Vector3(63.75, 0.50, 73.60), Vector3(61.95, 0.50, 73.60),
+	Vector3(64.35, 0.50, 73.95), Vector3(63.75, 0.50, 74.60),
+	Vector3(64.65, 0.50, 74.60), Vector3(61.95, 0.50, 75.65),
+	Vector3(62.25, 0.50, 74.95), Vector3(64.65, 0.50, 73.95),
+]
+const ENEMY_DECK_WAIT := 4.0
+const ENEMY_ENTRY_GAP := 0.70
 const SPA_ROUTE_NODES := [26, 25, 24, 23, 0, 1, 29, 30, 27, 31, 32, 33, 34, 35, 36, 37,
 	38, 39, 40, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387,
 	388, 389, 390, SPA_DECK_NODE]
@@ -70,6 +83,7 @@ class Hauler:
 	var idle_time := 0.0
 	var seat_time := 0.0
 	var seat_duration := 0.0
+	var seat_entry: SLOTS.TRANSITION
 	var seat_exit: SLOTS.TRANSITION
 	var grasp_offset := Vector3.ZERO
 	var grasp_time := 0.0
@@ -78,6 +92,10 @@ class Hauler:
 	var avatar: MOTION
 	var seat_token := 0
 	var retired := false
+	var standby := false
+	var revived := false
+	var dry_wait := -1.0
+	var leaving_dry := false
 	var lift_stage: Transform3D
 	var lift_start: Vector3
 	var victim_start: Vector3
@@ -115,6 +133,7 @@ var _seat_ids: Array[String] = []
 var _running := false
 var _pose_clock := 0.0
 var _seat_rng := RandomNumberGenerator.new()
+var _enemy_entry_gap := 0.0
 var _external_input_lock := false
 var _shop_interact: Callable
 
@@ -301,8 +320,15 @@ func step_logic(delta: float) -> void:
 		var remainder := fmod(_pose_clock, 1.0 / 30.0)
 		pose_delta = _pose_clock - remainder
 		_pose_clock = remainder
+	_enemy_entry_gap = maxf(0.0, _enemy_entry_gap - delta)
+	for row: Dictionary in _pending_enemies:
+		_stage_enemy_revival(row)
+	_pending_enemies.clear()
 	for id: int in bodies.keys():
-		_step_body(id, bodies[id], delta)
+		var body: Body = bodies[id]
+		if body.hauler != 0 and not _has_carrier(body.hauler, id):
+			_drop_body(id)
+		_step_body(id, body, delta)
 	for id: int in haulers.keys():
 		var hauler: Hauler = haulers.get(id)
 		if hauler != null:
@@ -384,10 +410,21 @@ func _step_hauler(hauler: Hauler, delta: float, pose_delta: float) -> void:
 	if hauler.seat_token > 0:
 		_step_enemy_seat(hauler, delta, pose_delta)
 		return
-	if hauler.carrying == 0 and not hauler.retired:
-		_claim_nearest(hauler)
-		if hauler.carrying == 0 and bodies.is_empty():
-			_retire_hauler(hauler)
+	if hauler.carrying != 0:
+		var assigned: Body = bodies.get(hauler.carrying)
+		if assigned == null or assigned.hauler != hauler.id:
+			_clear_haul_task(hauler)
+	if hauler.carrying == 0 and not hauler.revived and not hauler.leaving_dry and hauler.dry_wait < 0.0:
+		var reserve_needed := _needs_standby()
+		var may_take_work := not hauler.retired or hauler.standby or (reserve_needed and not _has_standby())
+		if may_take_work:
+			_claim_nearest(hauler)
+			if hauler.carrying != 0:
+				hauler.retired = false
+				hauler.standby = false
+			elif not hauler.retired or hauler.standby != reserve_needed:
+				_retire_hauler(hauler, reserve_needed and not _has_standby(hauler.id))
+
 	if not haulers.has(hauler.id):
 		return
 	var body: Body = bodies.get(hauler.carrying)
@@ -411,13 +448,15 @@ func _step_hauler(hauler: Hauler, delta: float, pose_delta: float) -> void:
 	_sample_hauler(hauler, walking, grip.global_position if hauling else Vector3.INF, pose_delta)
 	if body == null:
 		if hauler.retired and hauler.route_index >= hauler.route.size():
+			if hauler.standby:
+				return
 			if hauler.id > 0:
 				_home.return_spa_recovery_resident(hauler.id)
+				_resident_ids.erase(hauler.id)
 				hauler.anchor.queue_free()
 				haulers.erase(hauler.id)
-			elif not _seat_enemy(hauler):
-				_ripple(POOL_RECOVERY, Color("#8bffe1"))
-				_remove_enemy(hauler)
+			else:
+				_step_dry_enemy(hauler, delta)
 		return
 	hauler.elapsed += delta
 	match hauler.state:
@@ -663,6 +702,29 @@ func _release_carry(body: Body) -> void:
 		body.model.expression_driver.apply_closed_eyes()
 
 
+func _has_carrier(carrier_id: int, body_id: int) -> bool:
+	var carrier: Hauler = haulers.get(carrier_id)
+	return (carrier != null and carrier.carrying == body_id and not carrier.retired
+		and (carrier_id < 0 or _home.get_resident_position(carrier_id).is_finite()))
+
+
+func _needs_standby() -> bool:
+	# An assigned, player-held or not-yet-immersed body can still need a new
+	# carrier. A body already in the automatic water transfer cannot.
+	for body: Body in bodies.values():
+		if not body.transfer_from.is_finite():
+			return true
+	return false
+
+
+func _has_standby(except_id := 0) -> bool:
+	for carrier: Hauler in haulers.values():
+		if (carrier.id != except_id and carrier.standby
+				and (carrier.id < 0 or _home.get_resident_position(carrier.id).is_finite())):
+			return true
+	return false
+
+
 func _claim_nearest(hauler: Hauler) -> void:
 	var best := INF
 	var nearest := 0
@@ -785,12 +847,16 @@ func _drop_body(id: int) -> void:
 		body.model.stop_drag()
 	if body.hauler != 0:
 		var hauler: Hauler = haulers.get(body.hauler)
-		if hauler != null:
-			hauler.carrying = 0
-			hauler.state = HaulState.SEEK_CORPSE
-			hauler.route.clear()
-			hauler.route_index = 0
+		if hauler != null and hauler.carrying == id:
+			_clear_haul_task(hauler)
 		body.hauler = 0
+
+
+func _clear_haul_task(hauler: Hauler) -> void:
+	hauler.carrying = 0
+	hauler.state = HaulState.SEEK_CORPSE
+	hauler.route.clear()
+	hauler.route_index = 0
 
 
 func _revive(id: int, body: Body, hips: Vector3) -> void:
@@ -809,7 +875,70 @@ func _revive(id: int, body: Body, hips: Vector3) -> void:
 			_home.stage_spa_recovery_resident(id, POOL_ENTRY, PI, 0.0, false)
 			_pending_allies.append(id)
 	else:
-		_pending_enemies.append(row)
+		_stage_enemy_revival(row)
+
+
+func _stage_enemy_revival(row: Dictionary) -> void:
+	var id := int(row.enemy_id)
+	if haulers.has(id):
+		return
+	var revived := _add_enemy(row, _enemy_dry_stage())
+	revived.retired = true
+	revived.revived = true
+	revived.dry_wait = 0.0
+
+
+func _enemy_dry_stage() -> Vector3:
+	var farthest := -1.0
+	var result := ENEMY_RECOVERY_STAGES[0] as Vector3
+	for point: Vector3 in ENEMY_RECOVERY_STAGES:
+		var clearance := INF
+		for other: Hauler in haulers.values():
+			# Include actors headed to a dry waiting point, not only those already there.
+			var other_point := other.position
+			if other.dry_wait >= 0.0 and other.route_index < other.route.size():
+				other_point = other.route[-1]
+			clearance = minf(clearance, point.distance_squared_to(other_point))
+		if clearance >= 0.58 * 0.58:
+			return point
+		if clearance > farthest:
+			farthest = clearance
+			result = point
+	return result
+
+
+func _allied_seats_pending() -> bool:
+	return not _pending_allies.is_empty() or bodies.keys().any(func(id: int) -> bool: return id > 0)
+
+
+func _step_dry_enemy(hauler: Hauler, delta: float) -> void:
+	if hauler.leaving_dry:
+		_adopt_enemy(hauler)
+		return
+	if not _allied_seats_pending() and _enemy_entry_gap <= 0.0 and _seat_enemy(hauler, true):
+		_enemy_entry_gap = ENEMY_ENTRY_GAP
+		return
+	if hauler.dry_wait < 0.0:
+		# An exhausted carrier has just reached the entrance; move aside before
+		# waiting. Recovered enemies start at a dry point and skip this walk.
+		hauler.dry_wait = 0.0
+		_set_route(hauler, _dry_deck_route(hauler.position, _enemy_dry_stage()), HOME.WALK_SPEED)
+		return
+	hauler.dry_wait += delta
+	if hauler.dry_wait >= ENEMY_DECK_WAIT:
+		hauler.leaving_dry = true
+		_set_route(hauler, _dry_deck_route(hauler.position, _home.spa_route_point(SPA_DRY_NODE)), HOME.WALK_SPEED)
+
+
+func _dry_deck_route(from: Vector3, to: Vector3) -> PackedVector3Array:
+	# The public graph may project this deck onto the battle board above it.
+	# Pass the explicit dry mouth, never a graph-selected point on another floor.
+	var mouth := _corridor[-1]
+	var path := PackedVector3Array()
+	if not from.is_equal_approx(mouth) and not to.is_equal_approx(mouth):
+		path.append(mouth)
+	path.append(to)
+	return path
 
 
 func _seat_recovered() -> void:
@@ -824,21 +953,15 @@ func _seat_recovered() -> void:
 			if _home.seat_spa_recovery_resident(id, seat):
 				_pending_allies.erase(id)
 				break
-	if not _pending_allies.is_empty() or bodies.keys().any(func(id: int) -> bool: return id > 0):
-		return
-	for row in _pending_enemies:
-		if not _enemy_seat(row.enemy_id).is_empty():
-			var revived := _add_enemy(row, POOL_ENTRY)
-			revived.retired = true
-			_seat_enemy(revived)
-		else:
-			_ripple(POOL_RECOVERY, Color("#a4ffdf"))
-	_pending_enemies.clear()
 
 
-func _retire_hauler(hauler: Hauler) -> void:
+func _retire_hauler(hauler: Hauler, standby := false) -> void:
 	hauler.retired = true
-	_set_route(hauler, _route_out_of_pool(hauler.position, _corridor[-1]), HOME.WALK_SPEED)
+	hauler.standby = standby
+	var route := _route_out_of_pool(hauler.position, _corridor[-1])
+	if standby:
+		route.append_array(_dry_deck_route(_corridor[-1], CARRIER_STANDBY))
+	_set_route(hauler, route, HOME.WALK_SPEED)
 
 
 func _enemy_seat(id: int) -> String:
@@ -853,18 +976,25 @@ func _enemy_seat(id: int) -> String:
 	return ""
 
 
-func _seat_enemy(hauler: Hauler) -> bool:
+func _seat_enemy(hauler: Hauler, walk_in := false) -> bool:
 	var seat := _enemy_seat(hauler.id)
 	var owner := ENEMY_SLOT_OWNER_OFFSET + hauler.id
 	var token := _slots.reserve(seat, owner)
-	if token == 0 or not _slots.occupy(owner, token):
+	if token == 0:
 		return false
 	hauler.seat_token = token
 	hauler.seat_time = 0.0
 	hauler.seat_duration = _seat_rng.randf_range(24.0, 40.0)
 	var row: Dictionary = _slots.slots[seat]
-	hauler.position = SLOTS.TRANSITION.occupied_position(row)
-	hauler.yaw = float(row.facing_yaw)
+	if walk_in:
+		hauler.seat_entry = SLOTS.TRANSITION.enter(row, hauler.position, hauler.yaw)
+	else:
+		if not _slots.occupy(owner, token):
+			_slots.release(owner, token)
+			hauler.seat_token = 0
+			return false
+		hauler.position = SLOTS.TRANSITION.occupied_position(row)
+		hauler.yaw = float(row.facing_yaw)
 	hauler.anchor.global_position = hauler.position
 	hauler.anchor.global_rotation.y = hauler.yaw
 	_sample_enemy_seat(hauler, row, 0.0)
@@ -877,7 +1007,16 @@ func _step_enemy_seat(hauler: Hauler, delta: float, pose_delta: float) -> void:
 		_remove_enemy(hauler)
 		return
 	var row: Dictionary = _slots.slots[_slots.claim_slot(owner)]
-	if hauler.seat_exit == null:
+	if hauler.seat_entry != null:
+		hauler.seat_entry.step(delta)
+		hauler.position = hauler.seat_entry.position
+		hauler.yaw = hauler.seat_entry.yaw
+		hauler.anchor.global_position = hauler.position
+		hauler.anchor.global_rotation.y = hauler.yaw
+		if hauler.seat_entry.stage == null:
+			hauler.seat_entry = null
+			_slots.occupy(owner, hauler.seat_token)
+	elif hauler.seat_exit == null:
 		hauler.seat_time += delta
 		if hauler.seat_time >= hauler.seat_duration:
 			_slots.begin_exit(owner, hauler.seat_token)
@@ -891,8 +1030,7 @@ func _step_enemy_seat(hauler: Hauler, delta: float, pose_delta: float) -> void:
 		if hauler.seat_exit.stage == null:
 			_slots.release(owner, hauler.seat_token)
 			hauler.seat_token = 0
-			_home.adopt_postbattle_enemy_visitor(hauler.enemy, hauler.position, hauler.yaw, hauler.avatar)
-			_remove_enemy(hauler)
+			_adopt_enemy(hauler)
 			return
 	if pose_delta > 0.0:
 		_sample_enemy_seat(hauler, row, pose_delta)
@@ -900,7 +1038,13 @@ func _step_enemy_seat(hauler: Hauler, delta: float, pose_delta: float) -> void:
 
 func _sample_enemy_seat(hauler: Hauler, row: Dictionary, pose_delta: float) -> void:
 	if is_instance_valid(hauler.avatar):
-		hauler.avatar.sample_daily_activity(_slots, row, hauler.seat_exit, &"sit_talk", hauler.seat_time, pose_delta)
+		var transition := hauler.seat_entry if hauler.seat_entry != null else hauler.seat_exit
+		hauler.avatar.sample_daily_activity(_slots, row, transition, &"sit_talk", hauler.seat_time, pose_delta)
+
+
+func _adopt_enemy(hauler: Hauler) -> void:
+	_home.adopt_postbattle_enemy_visitor(hauler.enemy, hauler.position, hauler.yaw, hauler.avatar)
+	_remove_enemy(hauler)
 
 
 func _on_slot_vacated(id: int, token: int) -> void:
@@ -1052,6 +1196,7 @@ func _ripple(point: Vector3, tint: Color) -> void:
 func reset() -> void:
 	release_master()
 	_running = false
+	_enemy_entry_gap = 0.0
 	_hover.clear()
 	_pending_roster.clear()
 	if is_instance_valid(_home):

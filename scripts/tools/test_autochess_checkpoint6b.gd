@@ -133,13 +133,13 @@ func _check_lifecycle() -> void:
 	_check(home.get_resident_position(ids[0]).is_equal_approx(position), "borrowed home resident does not keep wandering")
 	_check(not h.start_performance(FLOOR, FLOOR_PAIR, [ids[1], ids[2]]).ok, "busy operator cannot appear in another group")
 	_check(h.start_performance(FLOOR, FLOOR_PAIR, [ids[2], ids[3]]).ok and h.get_active_group_count() == 2, "two disjoint groups can play simultaneously")
-	_check(h.start_performance(TERRACE, TERRACE_SOLO, [ids[0]]).reason == "capacity", "third group is capped")
+	_check(h.start_performance(TERRACE, TERRACE_SOLO, [ids[0]]).reason == "invalid_cast", "extra stage capacity cannot duplicate a busy operator")
 	_check(h.set_assignment_mode(true) and h.open_selector(SOFA) and h.get_selected_slots() == [ids[0], ids[1]],
 		"editing a live anchor preserves its cast")
 	_check(not h.start_performance(SOFA, OTHER_PAIR, [ids[0], ids[2]]).ok \
 		and h.get_performance_root(SOFA) == group, "failed replacement preserves the previous performance")
 	_check(h.start_performance(SOFA, OTHER_PAIR, [ids[1], ids[0]]).ok \
-		and h.get_active_group_count() == 2, "same-anchor replacement works at the group cap")
+		and h.get_active_group_count() == 2, "same-anchor replacement preserves the other group")
 	await process_frame
 	await process_frame
 	_check(not is_instance_valid(group), "replaced playback node is freed")
@@ -205,8 +205,8 @@ func _check_real_actors() -> void:
 	_tap_key(KEY_H)
 	_check(h.assignment_active and h.get_marker_position(TERRACE).is_finite(), "H opens assignment and builds the physical markers")
 	var anchors := h.catalog.list_anchors()
-	_check(anchors.size() == 26 and anchors.all(func(anchor): return h.get_marker_position(anchor.id).is_finite()),
-		"all 26 catalog anchors receive in-world markers without scene wiring")
+	_check(anchors.size() == 29 and anchors.all(func(anchor): return h.get_marker_position(anchor.id).is_finite()),
+		"all 29 catalog anchors receive in-world markers without scene wiring")
 	_check(h.open_selector(TERRACE), "selector opens with assignment active")
 	var role_popup := h.get_selector_popups()[0]
 	role_popup.popup(Rect2i(80, 80, 220, 130))

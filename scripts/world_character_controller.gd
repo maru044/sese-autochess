@@ -7,6 +7,7 @@ signal braked(travel: Vector2)
 
 const SURFACE_MOTION := preload("res://scripts/surface_motion.gd")
 const LOCOMOTION := preload("res://scripts/characters/lumine_locomotion.gd")
+const TACTILE_POSER := preload("res://scripts/characters/lumine_tactile_poser.gd")
 const MAX_WADING_SLOWDOWN := 0.14
 const WADING_RESPONSE_SECONDS := 0.16
 const DEFAULT_CAMERA_PITCH := -0.16
@@ -56,6 +57,8 @@ var _camera_target_pitch := DEFAULT_CAMERA_PITCH
 var _camera_yaw_remaining := 0.0
 var _camera_angular_velocity := Vector2.ZERO
 var _h_view: Dictionary = {}
+var _tactile_poser: TACTILE_POSER
+var _tactile_point := Vector3.INF
 
 
 func _ready() -> void:
@@ -80,6 +83,30 @@ func set_tactical_input_locked(locked: bool) -> void:
 	_camera_angular_velocity = Vector2.ZERO
 	velocity.x = 0.0
 	velocity.z = 0.0
+
+
+func autonomous_invitation_context() -> Dictionary:
+	var forward := visual.global_basis.z.slide(Vector3.UP).normalized()
+	var available := not tactical_input_locked and not dragging_camera and not corpse_dragging \
+		and not _tactile_point.is_finite() and not is_h_performance_view_active() and not daily_walk_target.is_finite() \
+		and actor.state == &"idle" and velocity.slide(Vector3.UP).length_squared() < 0.01
+	return {"position": global_position, "approach": global_position + forward * 1.2, "available": available}
+
+
+func set_tactile_contact(contact: Dictionary) -> void:
+	var reaching: bool = contact.get("active", false) and not is_h_performance_view_active()
+	_tactile_point = contact.point if reaching else Vector3.INF
+	if reaching and not is_instance_valid(_tactile_poser):
+		_tactile_poser = TACTILE_POSER.new()
+		_tactile_poser.attach_to(actor, actor._rig.semantic_bones)
+		_tactile_poser.set_process(false)
+		actor.animation_player.mixer_applied.connect(_apply_tactile_pose)
+	if is_instance_valid(_tactile_poser):
+		_tactile_poser.set_contact(contact if reaching else {"active": false})
+
+
+func _apply_tactile_pose() -> void:
+	_tactile_poser._process(get_physics_process_delta_time())
 
 
 func set_corpse_dragging(active: bool) -> void:
@@ -239,6 +266,10 @@ func _physics_process(delta: float) -> void:
 	var travel := (global_position - start).slide(Vector3.UP)
 	if travel.length_squared() > 0.00000001:
 		visual.rotation.y = atan2(travel.x, travel.z) if corpse_dragging else SHARED_MOTION.travel_yaw(visual.rotation.y, travel, delta, 12.0)
+	elif _tactile_point.is_finite() and not corpse_dragging and not tactical_input_locked:
+		var look := (_tactile_point - global_position).slide(Vector3.UP)
+		if look.length_squared() > 0.0001:
+			visual.rotation.y = lerp_angle(visual.rotation.y, atan2(look.x, look.z), 1.0 - exp(-12.0 * delta))
 	if corpse_dragging:
 		_corpse_grip_height = move_toward(_corpse_grip_height, corpse_grip_height(global_position), delta * 0.55)
 	if not was_grounded and is_on_floor():

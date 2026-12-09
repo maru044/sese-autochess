@@ -238,6 +238,17 @@ func _verify_recovery() -> void:
 		and _slots.claim_slot(SLOTS.PLAYER_ID).is_empty(), "captives can soak without taking the player's claim identity")
 	if _recovery.haulers.has(-2):
 		var captive: RECOVERY.Hauler = _recovery.haulers[-2]
+		var seat := _slots.claim_slot(RECOVERY.ENEMY_SLOT_OWNER_OFFSET - 2)
+		var reserved_before_sitting := false
+		var zero_while_entering := true
+		for i in 600:
+			if captive.seat_entry == null:
+				break
+			reserved_before_sitting = reserved_before_sitting or _slots.get_status(seat) == SLOTS.Status.RESERVED
+			zero_while_entering = zero_while_entering and captive.seat_time == 0.0
+			_watch_drag(1.0 / 60.0)
+		_check(reserved_before_sitting and zero_while_entering and captive.seat_entry == null
+			and _slots.get_status(seat) == SLOTS.Status.OCCUPIED, "walking into the pool keeps a reservation and starts no soak clock")
 		var seat_time := captive.seat_time
 		for i in 7:
 			_watch_drag(1.0 / 60.0)

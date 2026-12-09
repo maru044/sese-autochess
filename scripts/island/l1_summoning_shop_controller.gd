@@ -241,6 +241,19 @@ func get_slot_offer(index: int) -> Dictionary:
 	}
 
 
+func collect_tactile_targets(into: Dictionary) -> void:
+	for index in _slots.size():
+		var slot := _slots[index]
+		if slot.actor != null and is_tactile_target(slot.actor.node, index):
+			into[slot.actor.node] = [self, index]
+
+
+func is_tactile_target(avatar: MOTION, index: int) -> bool:
+	var slot := _slots[index]
+	return (slot.actor != null and slot.actor.node == avatar and not get_slot_offer(index).is_empty()
+		and avatar.is_visible_in_tree())
+
+
 func purchase_slot(index: int) -> bool:
 	if get_slot_offer(index).is_empty():
 		return false
@@ -1147,6 +1160,8 @@ func _update_idle(slot: Slot, delta: float, camera: Camera3D = null) -> void:
 	if not MOTION.pose_in_view(camera, slot.anchor.global_position):
 		return
 	var avatar := slot.actor.node
+	if avatar.get_meta("tactile_active", false):
+		return
 	avatar.sample_time(fmod(_idle_clock + slot.idle_phase, IDLE.length))
 	if not is_zero_approx(slot.glance_yaw):
 		var head: int = avatar.semantic_bones.Head

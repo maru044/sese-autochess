@@ -2,6 +2,8 @@ class_name IslandHInteractionController
 extends Node3D
 
 signal assignment_changed(active: bool)
+signal manual_performance_starting(anchor_id: String, operator_ids: Array)
+signal autonomous_group_stopped(anchor_id: String)
 
 const ANCHORS := preload("res://scripts/autochess/autochess_h_anchor_catalog.gd")
 const RUN_STATE := preload("res://scripts/autochess/autochess_run_state.gd")
@@ -15,7 +17,7 @@ const LUMINE_STRAPON := preload("res://scripts/characters/lumine_crystal_strapon
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const MARKER := preload("res://shaders/vfx/vfx_h_anchor_marker.gdshader")
 const REVIEW_PATH := "res://assets/animations/paired_motion_review/catalog.json"
-const MAX_ACTIVE_GROUPS := 2
+const MAX_ACTIVE_GROUPS := 4
 const MASTER_ID := 2147483647
 const MASTER_NAME := "Master (主角)"
 const PICK_RANGE := 18.0
@@ -45,6 +47,8 @@ var _player: PLAYER
 var _terminal: TERMINAL
 var _day := 0
 var _groups: Dictionary = {}
+var _autonomous_reservations: Dictionary[String, Array] = {}
+var _pair_profiles: Dictionary[String, Array] = {}
 var _busy: Dictionary = {}
 var _master_anchor := ""
 var _master_notice: Label
@@ -89,7 +93,12 @@ func bind(run_state: RUN_STATE, phase: PHASE, residents: RESIDENTS, player: PLAY
 		_packs[pack.id] = pack
 	for anchor: Dictionary in catalog.list_anchors():
 		_anchor_rows[anchor.id] = anchor
-		_anchor_counts[anchor.id] = catalog.list_compatible_animations_for_anchor(anchor.id).size()
+		var compatible := catalog.list_compatible_animations_for_anchor(anchor.id)
+		_anchor_counts[anchor.id] = compatible.size()
+		if int(anchor.max_actors) >= 2:
+			var pairs := compatible.filter(func(row): return int(row.actor_count) == 2 and row.roles.size() == 2)
+			if not pairs.is_empty():
+				_pair_profiles[anchor.id] = pairs
 	_state = run_state
 	_phase = phase
 	_residents = residents
@@ -314,7 +323,7 @@ func start_performance(anchor_id: String, anim_id: String, operator_ids: Array) 
 		return {"ok": false, "reason": "incompatible"}
 	var wants_master := MASTER_ID in operator_ids
 	var replacing_master := wants_master and not _master_anchor.is_empty() and _master_anchor != anchor_id
-	if not _groups.has(anchor_id) and not replacing_master and _groups.size() >= MAX_ACTIVE_GROUPS:
+	if (not _groups.has(anchor_id) or is_autonomous_group(anchor_id)) and not replacing_master and get_manual_group_count() >= MAX_ACTIVE_GROUPS:
 		return {"ok": false, "reason": "capacity"}
 	var profile := catalog.get_animation_profile(anim_id)
 	if operator_ids.size() != int(profile.actor_count):
@@ -349,16 +358,30 @@ func start_performance(anchor_id: String, anim_id: String, operator_ids: Array) 
 	var staged := _stage_group(pack, profile, cast, fit)
 	if staged.is_empty():
 		return {"ok": false, "reason": "asset"}
+	manual_performance_starting.emit(anchor_id, operator_ids)
 	stop_performance(anchor_id)
 	if replacing_master:
 		stop_performance(_master_anchor)
+	if _groups.size() >= MAX_ACTIVE_GROUPS:
+		for active: String in _groups.keys():
+			if is_autonomous_group(active):
+				stop_performance(active)
+				break
+	_install_performance(anchor_id, anim_id, operator_ids, members, includes_master, staged, fit, profile)
+	set_assignment_mode(false)
+	return {"ok": true, "origin": fit.origin}
+
+
+func _install_performance(anchor_id: String, anim_id: String, operator_ids: Array, members: Dictionary,
+		includes_master: bool, staged: Dictionary, fit: Dictionary, profile: Dictionary, autonomous := false) -> void:
 	if daily_slots != null:
 		daily_slots.begin_h(anchor_id)
 		if includes_master:
 			daily_slots.vacate_owner(DAILY.PLAYER_ID)
 	for id in members:
 		_busy[id] = anchor_id
-		_residents.set_h_performance_borrowed(id, true)
+		_residents.set_h_performance_borrowed(id, true, autonomous)
+	staged.autonomous = autonomous
 	staged.members = members
 	staged.slots = operator_ids.duplicate()
 	staged.animation = anim_id
@@ -368,7 +391,6 @@ func start_performance(anchor_id: String, anim_id: String, operator_ids: Array) 
 	staged.hand_point = Vector3(surface.world_origin[0], surface.floor_world_y + surface.surface_rel_y + 0.024, surface.world_origin[2])
 	staged.hand_normal = fit.standing_normal
 	_groups[anchor_id] = staged
-	set_assignment_mode(false)
 	if includes_master:
 		_master_anchor = anchor_id
 		var contact: Array = _anchor_rows[anchor_id].world_origin
@@ -376,7 +398,90 @@ func start_performance(anchor_id: String, anim_id: String, operator_ids: Array) 
 		_player.begin_h_performance_view(target)
 		if _master_notice != null:
 			_master_notice.show()
-	return {"ok": true, "origin": fit.origin}
+
+
+func get_autonomous_pair_anchors() -> Dictionary:
+	var available := {}
+	for id: String in _pair_profiles:
+		if not _anchor_available(id) or _groups.has(id) or _autonomous_reservations.has(id):
+			continue
+		if daily_slots != null and daily_slots.h_furniture_occupied(id):
+			continue
+		available[id] = autonomous_anchor_point(id)
+	return available
+
+
+func autonomous_anchor_point(id: String) -> Vector3:
+	var anchor: Dictionary = _anchor_rows.get(id, {})
+	if anchor.is_empty():
+		return Vector3.INF
+	var point: Array = anchor.interact_pos
+	return Vector3(float(point[0]), float(point[1]), float(point[2]))
+
+
+func reserve_autonomous_anchor(id: String, members: Array) -> bool:
+	if members.size() != 2 or members[0] == members[1] or not get_autonomous_pair_anchors().has(id):
+		return false
+	_autonomous_reservations[id] = members.duplicate()
+	if daily_slots != null:
+		daily_slots.begin_h(id, false)
+	return true
+
+
+func release_autonomous_anchor(id: String) -> void:
+	if not _autonomous_reservations.erase(id):
+		return
+	if daily_slots != null and not _groups.has(id):
+		daily_slots.end_h(id)
+
+
+func start_autonomous_paired_h(anchor_id: String, first: Dictionary, second: Dictionary) -> bool:
+	var ids := [int(first.instance_id), int(second.instance_id)]
+	if not _anchor_available(anchor_id) or _groups.has(anchor_id) or _groups.size() >= MAX_ACTIVE_GROUPS \
+			or _autonomous_reservations.get(anchor_id, []) != ids:
+		return false
+	for id: int in ids:
+		if _busy.has(id) or _residents.is_spa_recovery_borrowed(id):
+			return false
+	var profiles: Array = _pair_profiles[anchor_id].duplicate()
+	var cast: Array[Dictionary] = [first, second]
+	var members := {ids[0]: first.char_id, ids[1]: second.char_id}
+	while not profiles.is_empty():
+		var profile: Dictionary = profiles.pop_at(_rng.randi_range(0, profiles.size() - 1))
+		var fit := catalog.compute_group_transform(anchor_id, profile.id)
+		var stage := _stage_group(_packs.get(profile.pack_id, {}), profile, cast, fit)
+		if stage.is_empty():
+			continue
+		_install_performance(anchor_id, profile.id, ids, members, false, stage, fit, profile, true)
+		return true
+	return false
+
+
+func is_autonomous_group(anchor_id: String) -> bool:
+	return _groups.get(anchor_id, {}).get("autonomous", false)
+
+
+func is_autonomous_group_ready(anchor_id: String) -> bool:
+	return is_autonomous_group(anchor_id) and bool(_groups[anchor_id].ready)
+
+
+func stop_autonomous_group(anchor_id: String) -> void:
+	if is_autonomous_group(anchor_id):
+		stop_performance(anchor_id)
+	release_autonomous_anchor(anchor_id)
+
+
+func is_autonomous_performer(avatar: MOTION, owner: int) -> bool:
+	var anchor: String = _busy.get(owner, "")
+	return is_autonomous_group(anchor) and avatar in _groups[anchor].actors
+
+
+func get_manual_group_count() -> int:
+	var count := 0
+	for row: Dictionary in _groups.values():
+		if not row.get("autonomous", false):
+			count += 1
+	return count
 
 
 func stop_performance(anchor_id: String) -> bool:
@@ -400,6 +505,9 @@ func stop_performance(anchor_id: String) -> bool:
 		_busy.erase(id)
 		if is_instance_valid(_residents):
 			_residents.set_h_performance_borrowed(id, false)
+	if row.get("autonomous", false):
+		release_autonomous_anchor(anchor_id)
+		autonomous_group_stopped.emit(anchor_id)
 	return true
 
 
@@ -449,7 +557,7 @@ func _anchor_available(anchor_id: String) -> bool:
 func _can_cast(row: Dictionary, anchor_id: String) -> bool:
 	if _residents.is_spa_recovery_borrowed(int(row.instance_id)):
 		return false
-	if not row.busy_at.is_empty() and row.busy_at != anchor_id:
+	if not row.busy_at.is_empty() and row.busy_at != anchor_id and not is_autonomous_group(row.busy_at):
 		return false
 	return not (_phase.get_phase() in [PHASE.Phase.BATTLE_PREP, PHASE.Phase.BATTLE] and row.deployed)
 
@@ -502,6 +610,20 @@ func _stage_group(pack: Dictionary, profile: Dictionary, cast: Array[Dictionary]
 		"elapsed": 0.0, "loading_time": 0.0, "ready": false, "seamless": bool(pack.get("seamless_loop", false))}
 
 
+func collect_tactile_targets(into: Dictionary) -> void:
+	for row: Dictionary in _groups.values():
+		if not row.ready:
+			continue
+		for index in row.actors.size():
+			var avatar: MOTION = row.actors[index]
+			if row.slots[index] != MASTER_ID and is_tactile_target(avatar, 0):
+				into[avatar] = [self, int(row.slots[index])]
+
+
+func is_tactile_target(avatar: MOTION, _id: int) -> bool:
+	return avatar.ready_for_review and avatar.is_visible_in_tree() and not avatar.get_parent().is_queued_for_deletion()
+
+
 func _step_performances(delta: float) -> void:
 	for id: String in _groups.keys():
 		var row: Dictionary = _groups[id]
@@ -538,6 +660,8 @@ func _stop_battle_conflicting_performances() -> bool:
 		owned[row.instance_id] = row
 	var stopped_any := false
 	for anchor_id: String in _groups.keys():
+		if is_autonomous_group(anchor_id):
+			continue
 		var members: Dictionary = _groups[anchor_id].members
 		for id in members:
 			if not owned.has(id) or owned[id].char_id != members[id] or owned[id].deployed:
@@ -554,6 +678,8 @@ func _on_phase_changed(_old: int, next: int, _day_index: int) -> void:
 			_residents.complete_board_arrivals_immediately()
 	elif next not in [PHASE.Phase.ENEMY_ARRIVAL, PHASE.Phase.NOON_ACTIVITY]:
 		for anchor_id: String in _groups.keys():
+			if is_autonomous_group(anchor_id):
+				continue
 			var members: Dictionary = _groups[anchor_id].members
 			if members.keys().any(func(id: int) -> bool: return id > RESIDENTS.ENEMY_VISITOR_BASE):
 				stop_performance(anchor_id)
@@ -576,6 +702,8 @@ func _on_roster_changed() -> void:
 		owned[row.instance_id] = row
 	var need_board_units := _phase.get_phase() in [PHASE.Phase.BATTLE_PREP, PHASE.Phase.BATTLE]
 	for anchor_id: String in _groups.keys():
+		if is_autonomous_group(anchor_id):
+			continue
 		var members: Dictionary = _groups[anchor_id].members
 		for id in members:
 			if not owned.has(id) or owned[id].char_id != members[id] \

@@ -56,11 +56,11 @@ func set_phase(clock: String) -> void:
 	phase_elapsed = 0.0
 
 
-func step(delta: float) -> void:
+func step(delta: float, paused_owner := 0, paused_owners: Dictionary = {}) -> void:
 	phase_elapsed += delta
 	for id: String in _claims.keys():
 		var claim: Dictionary = _claims[id]
-		if claim.status == Status.RESERVED:
+		if claim.status == Status.RESERVED and int(claim.owner) != paused_owner and not paused_owners.has(claim.owner):
 			claim.ttl -= delta
 			if claim.ttl <= 0.0:
 				_evict(id)
@@ -134,8 +134,17 @@ func transfer_claim(previous: int, owner: int, token: int) -> bool:
 	return true
 
 
-func begin_h(anchor_id: String) -> void:
+func h_furniture_occupied(anchor_id: String) -> bool:
+	for id: String in _claims:
+		if anchor_id in slots[id].mutex_h_anchor_ids:
+			return true
+	return false
+
+
+func begin_h(anchor_id: String, evict := true) -> void:
 	_active_h[anchor_id] = true
+	if not evict:
+		return
 	for id: String in _claims.keys():
 		if anchor_id in slots[id].mutex_h_anchor_ids:
 			_evict(id)

@@ -5,6 +5,11 @@ const REVIEW := "res://assets/animations/paired_motion_review/catalog.json"
 const AUDIT := "res://data/autochess/h_animation_height_audit.json"
 const ISLAND := "res://scenes/clover_island.tscn"
 const EPS := 0.00008
+const OPEN_FLOOR_ADDITIONS := {
+	"l1_west_entry_open_floor": ["10:00", "11:00", "12:00", "13:00", "15:00+"],
+	"l1_open_connector_floor": ["10:00", "11:00", "12:00", "15:00+"],
+	"l2_east_terrace_open_floor": ["10:00", "11:00", "12:00", "15:00+"],
+}
 const ADDED_MATCH_COUNTS := {
 	"l1_west_garden_curved_sofa": 5,
 	"l1_west_garden_rattan_chair": 7,
@@ -94,7 +99,16 @@ func _check_cast_evidence(profiles: Array) -> void:
 
 
 func _check_compatibility(profiles: Array, anchors: Array) -> int:
-	_check(anchors.size() == 26, "villa coverage includes all 26 anchors")
+	_check(anchors.size() == 26 + OPEN_FLOOR_ADDITIONS.size(), "original villa coverage and surveyed open floors")
+	var open_floor_ids := _compatible_ids("l1_lounge_floor")
+	_check(open_floor_ids.size() == 34 and open_floor_ids == _compatible_ids("l1_courtyard_edge"),
+		"both original three-person open floors retain their exact shared profile")
+	for id: String in OPEN_FLOOR_ADDITIONS:
+		var row := _catalog.get_anchor(id)
+		_check(not row.is_empty() and row.anchor_type == "floor_open" and int(row.max_actors) == 3
+			and row.allowed_phases == OPEN_FLOOR_ADDITIONS[id] and _compatible_ids(id) == open_floor_ids,
+			"new open floor has the same 34 options with surveyed hours: " + id)
+	_check(_compatible_ids("b1_shower_floor").size() == 27, "the two-person B1 shower profile is unchanged")
 	var reverse_count := 0
 	for profile: Dictionary in profiles:
 		var eligible := _catalog.list_compatible_anchors_for_animation(profile.id, "10:00")
@@ -131,6 +145,12 @@ func _check_compatibility(profiles: Array, anchors: Array) -> int:
 		_check(valid, "symmetric fits, ordering, tolerance and capacity " + str(anchor.id))
 	_check(reverse_count == pair_count, "pair count reciprocal without orphan or empty records")
 	return pair_count
+
+
+func _compatible_ids(anchor_id: String) -> Array:
+	var ids := _catalog.list_compatible_animations_for_anchor(anchor_id).map(func(row): return row.id)
+	ids.sort()
+	return ids
 
 
 func _check_scene_positions(anchors: Array, audit: Dictionary, motions: Array, pair_count: int) -> void:
@@ -207,6 +227,11 @@ func _check_pair_geometry(structure: Node, anchors: Array, motions: Array, expec
 		var origin := _vec3(anchor.world_origin)
 		var normal := Vector3(anchor.facing_normal[0], 0.0, anchor.facing_normal[1])
 		var floor_faces := _faces(structure, anchor.standing_mesh)
+		for connected_mesh: String in anchor.get("standing_mesh_alternates", []):
+			var connected_faces := _faces(structure, connected_mesh)
+			_check(not connected_faces.is_empty(), "named continuous supporting mesh is present: " + connected_mesh)
+			# Combine explicit connected floor surfaces without mutating the shared face cache.
+			floor_faces = floor_faces + connected_faces
 		var deck_faces := _faces(structure, "02_TeakDeck") if anchor.id == "l2_terrace_sofa" else PackedVector3Array()
 		var mattress_faces := _faces(structure, anchor.surface_mesh) if anchor.anchor_type == "bed_surface" else PackedVector3Array()
 		var cushion_faces := _faces(structure, anchor.surface_mesh) if anchor.get("audit_seat_contact", false) else PackedVector3Array()

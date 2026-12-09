@@ -3347,6 +3347,7 @@
       "mutex_h_anchor_ids": [],
       "routing_node": 407,
       "standing_mesh": "02_TeakDeck",
+      "guest_phases": ["11:00"],
       "npc_only": true,
       "batch": "scenic_v1",
       "dwell_seconds": [
@@ -3384,6 +3385,7 @@
       "mutex_h_anchor_ids": [],
       "routing_node": 408,
       "standing_mesh": "02_TeakDeck",
+      "guest_phases": ["11:00"],
       "npc_only": true,
       "batch": "scenic_v1",
       "dwell_seconds": [
@@ -3421,6 +3423,7 @@
       "mutex_h_anchor_ids": [],
       "routing_node": 409,
       "standing_mesh": "02_TeakDeck",
+      "guest_phases": ["11:00"],
       "npc_only": true,
       "batch": "scenic_v1",
       "dwell_seconds": [
@@ -3606,6 +3609,7 @@
       "mutex_h_anchor_ids": [],
       "routing_node": 412,
       "standing_mesh": "02_TeakDeck",
+      "guest_phases": ["11:00"],
       "npc_only": true,
       "batch": "scenic_v1",
       "dwell_seconds": [

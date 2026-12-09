@@ -24,6 +24,7 @@ const MESH_FALLBACK_ALIASES := {
 	"sad": ["困る", "悲しい", "sad"],
 	"surprised": ["びっくり", "驚かす", "surprised"],
 	"blush": BLUSH_ALIASES,
+	"wince": ["はぅ", "恥ずかしい"],
 }
 
 static var _vmd_cache_loaded := false
@@ -150,6 +151,22 @@ func bind(character: Node3D) -> bool:
 					_controlled_slots.append({"mesh": mesh_node, "index": picked})
 		if not found_entries.is_empty():
 			_bindings[channel] = found_entries
+
+	# Fallback >_< (wince) for the 15 VRMs without はぅ/恥ずかしい: combine ウィンク２ + ウィンク２右
+	if not _bindings.has("wince"):
+		var wince_pair: Array[Dictionary] = []
+		for mesh_node in meshes:
+			var am := mesh_node.mesh as ArrayMesh
+			for bi in am.get_blend_shape_count():
+				var bn := am.get_blend_shape_name(bi)
+				if bn == "ウィンク２" or bn == "ウィンク２右" or bn == "ｳｨﾝｸ２右":
+					wince_pair.append({"mesh": mesh_node, "index": bi, "weight": 1.0})
+					var sk := "%d:%d" % [mesh_node.get_instance_id(), bi]
+					if not slot_seen.has(sk):
+						slot_seen[sk] = true
+						_controlled_slots.append({"mesh": mesh_node, "index": bi})
+		if not wince_pair.is_empty():
+			_bindings["wince"] = wince_pair
 
 	# If blink preset was still empty (e.g. Noelle VRM), synthesize blink from blinkLeft + blinkRight
 	if not _bindings.has("blink") and (_bindings.has("blinkLeft") or _bindings.has("blinkRight")):
@@ -292,6 +309,14 @@ static func _resolve_mmd_reference_track(basename: String) -> String:
 	var is_yuri := basename.contains("kunni") or basename.contains("ijiri") or basename.contains("guawase")
 	if basename.contains("onani"):
 		return "mmd_6e891982bb51_a"
+	if basename.begins_with("kk_aibu_"):
+		if basename.contains("chest"):
+			return "mmd_0a3f6ba5f5de_a"
+		if basename.contains("crotch"):
+			return "mmd_6e891982bb51_a"
+		if basename.contains("climax"):
+			return "mmd_87e004f6db53_a"
+		return "mmd_0a3f6ba5f5de_a"
 	if is_yuri:
 		return "mmd_86e40adc8f14_a" if is_b else ("mmd_7869c66910b9_a" if is_c else "mmd_0a3f6ba5f5de_a")
 	if basename.contains("fera") or basename.contains("sakiname") or basename.contains("kuwae"):

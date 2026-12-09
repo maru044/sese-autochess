@@ -91,9 +91,11 @@ func _verify_morning() -> void:
 	var wave := _board.get_enemy_wave()
 	_check(_phase.get_clock_text() == "10:00" and wave.size() == 3 and _home.get_enemy_visitors().is_empty(),
 		"10:00 publishes day one without live guests")
-	_check(_slots.slots.size() == 75 and _slots.slots.values().all(func(row: Dictionary) -> bool: return "11:00" in row.allowed_phases)
+	# Dedicated scenic-route contracts cover NPC-only slots, which can have narrower hours.
+	var furniture := _slots.slots.values().filter(func(row: Dictionary) -> bool: return not row.get("npc_only", false))
+	_check(furniture.size() == 75 and furniture.all(func(row: Dictionary) -> bool: return "11:00" in row.allowed_phases)
 		and "11:00" in ANCHORS.PHASES and _h.catalog.list_anchors().all(func(row: Dictionary) -> bool: return "11:00" in row.allowed_phases),
-		"all 75 daily slots and every H anchor support 11:00")
+		"all 75 furniture slots and every H anchor support 11:00")
 	var deadline := Time.get_ticks_msec() + 12000
 	while _board._active.size() < wave.size() + _shop.board.size() and Time.get_ticks_msec() < deadline:
 		await process_frame

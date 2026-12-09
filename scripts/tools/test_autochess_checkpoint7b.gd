@@ -63,6 +63,8 @@ func _run() -> void:
 
 func _check_paths(world: Node3D, slots: SLOTS) -> void:
 	var points := HOME.DAILY_GRAPH.duplicate()
+	for id in HOME.WAYPOINTS.size():
+		points[id] = HOME.WAYPOINTS[id]
 	for key: String in slots.routing.points:
 		var xyz: Array = slots.routing.points[key]
 		points[int(key)] = Vector3(xyz[0], xyz[1], xyz[2])

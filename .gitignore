@@ -33,6 +33,7 @@ assets/animations/paired_motion_review/motions/*.res
 assets/animations/paired_motion_review/motions/*.tres
 assets/animations/pov_aibu/*.tres
 assets/animations/execution_preview/motions/*.tres
+assets/animations/tactile_reactions/*.tres
 
 # Third-party VRM plugin (excluded to keep repository minimal)
 addons/vrm/

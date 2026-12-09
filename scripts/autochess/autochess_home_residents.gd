@@ -3,6 +3,7 @@ extends Node3D
 
 signal h_performance_borrow_changed
 signal enemy_guest_entered
+signal autonomous_control_revoked(id: int)
 
 const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
 const DAY_PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
@@ -42,10 +43,11 @@ const LEISURE_MORNING := {
 }
 const LEISURE_AFTERNOON := {
 	"lounge": 0.90, "west_garden": 1.15, "connector": 0.52, "rainforest": 1.52,
-	"northwest_walk": 0.72, "guest_suites": 0.95, "seabar": 0.62,
-	"round_pool": 0.90, "spa": 1.05, "spectator": 0.41,
+	"northwest_walk": 0.72, "guest_suites": 2.42, "seabar": 0.62,
+	"round_pool": 1.78, "spa": 1.05, "spectator": 0.41,
 }
 const OUTDOOR_REVISIT_SECONDS := 48.0
+const GUEST_PUBLIC_ZONE_WEIGHTS := {"lounge": 1.75, "west_garden": 1.07, "connector": 0.99}
 const DAILY_GRAPH := {
 	# Keep the west entrance corridor clear of the threshold planter.
 	31: Vector3(59.65, 4.0, 58.90), 32: Vector3(58.25, 4.0, 58.6),
@@ -133,9 +135,20 @@ class Resident:
 	var daily_motion := ""
 	var daily_previous := ""
 	var previous_leisure_zone := ""
+	var previous_guest_zone := ""
 	var next_scenic_at := 0.0
 	var lunch_finished := false
 	var rest_spa_finished := false
+
+
+class AutonomousWalk:
+	var destination := Vector3.INF
+	var route := PackedVector3Array()
+	var water_access := PackedVector3Array()
+	var water_steps_passed := 0
+	var route_ready := false
+	var moved := false
+	var stride := 0.0
 
 
 class Actor:
@@ -173,6 +186,8 @@ var _loading_id := 0
 var _loading_path := ""
 var _idle_sample_elapsed := 0.0
 var _battle_owns_board_actors := false
+var tactile_resident_id := 0
+var _autonomous_control: Dictionary[int, AutonomousWalk] = {}
 var _routes := AStar3D.new()
 var _point_ids: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
@@ -328,6 +343,8 @@ func _clear_enemy_visitors() -> void:
 	_enemy_arrivals.clear()
 	_arrival_delay = 0.0
 	for id in _enemy_visitors:
+		_revoke_autonomous_control(id)
+		end_tactile_hold(id)
 		_interrupt_daily(id, _residents[id])
 		_h_performance_borrowed.erase(id)
 		_residents.erase(id)
@@ -379,12 +396,15 @@ func is_h_performance_borrowed(instance_id: int) -> bool:
 	return _h_performance_borrowed.has(instance_id)
 
 
-func set_h_performance_borrowed(instance_id: int, borrowed: bool) -> void:
+func set_h_performance_borrowed(instance_id: int, borrowed: bool, autonomous := false) -> void:
 	if borrowed and not _residents.has(instance_id):
 		return
 	if borrowed == _h_performance_borrowed.has(instance_id):
 		return
 	if borrowed:
+		if not autonomous:
+			_revoke_autonomous_control(instance_id)
+		end_tactile_hold(instance_id)
 		_interrupt_daily(instance_id, _residents[instance_id])
 		_h_performance_borrowed[instance_id] = true
 	else:
@@ -410,6 +430,8 @@ func set_spa_recovery_borrowed(id: int, borrowed: bool, hide_resident := true) -
 	if resident == null or (borrowed and is_h_performance_borrowed(id)):
 		return false
 	if borrowed:
+		_revoke_autonomous_control(id)
+		end_tactile_hold(id)
 		_interrupt_daily(id, resident)
 		_spa_recovery_borrowed[id] = hide_resident
 	else:
@@ -510,6 +532,204 @@ func _spa_route_node(point: Vector3) -> int:
 	return _routes.get_closest_point(point)
 
 
+func collect_tactile_targets(into: Dictionary) -> void:
+	for id: int in _active:
+		var actor: Actor = _active[id]
+		if is_tactile_target(actor.avatar, id):
+			into[actor.avatar] = [self, id]
+
+
+func is_tactile_target(avatar: MOTION, id: int) -> bool:
+	var actor: Actor = _active.get(id)
+	var resident: Resident = _residents.get(id)
+	return (resident != null and actor != null and actor.avatar == avatar and actor.anchor.is_visible_in_tree()
+		and id not in _enemy_arrivals and not is_h_performance_borrowed(id) and not is_spa_recovery_borrowed(id)
+		and not (_phase.is_board_live_phase() and resident.cell != NO_CELL))
+
+
+func begin_tactile_hold(id: int, avatar: MOTION) -> bool:
+	if not is_tactile_target(avatar, id):
+		return false
+	var resident: Resident = _residents[id]
+	if resident.state not in [ResidentState.HOME_IDLE, ResidentState.HOME_WALK, ResidentState.DAILY_WALK, ResidentState.MARCH_TO_BOARD, ResidentState.ON_BOARD_READY]:
+		return false
+	tactile_resident_id = id
+	return true
+
+
+func face_tactile_player(id: int, point: Vector3, delta: float) -> void:
+	if id != tactile_resident_id or not _active.has(id):
+		return
+	var resident: Resident = _residents[id]
+	var direction := (point - resident.position).slide(Vector3.UP)
+	if direction.length_squared() > 0.0001:
+		resident.yaw = lerp_angle(resident.yaw, atan2(direction.x, direction.z), 1.0 - exp(-9.0 * delta))
+		_active[id].anchor.global_rotation.y = resident.yaw
+
+
+func end_tactile_hold(id: int) -> void:
+	if id == tactile_resident_id:
+		tactile_resident_id = 0
+
+
+func autonomous_roster() -> Dictionary:
+	var roster := {}
+	for id: int in _residents:
+		var resident: Resident = _residents[id]
+		var config := _shop.get_unit_config(resident.char_id)
+		var guest := _enemy_visitors.has(id)
+		var staged := not is_spa_recovery_borrowed(id) and (headless_logic_only or _active.has(id)) and id not in _enemy_arrivals
+		var ready := staged and not is_h_performance_borrowed(id) and id != tactile_resident_id
+		ready = ready and resident.entry_points.is_empty() and not resident.waiting_for_actor
+		ready = ready and resident.state not in [ResidentState.MARCH_TO_BOARD, ResidentState.ON_BOARD_READY, ResidentState.DAILY_ENTER, ResidentState.DAILY_EXIT]
+		if resident.state == ResidentState.DAILY_OCCUPY:
+			var activity: String = _daily.slots[resident.daily_id].activity_type
+			ready = ready and activity in ["sit", "dine", "stand_railing", "stand_bar", "stand_view"]
+		roster[id] = {"instance_id": id, "char_id": resident.char_id, "vrm_path": config.vrm_path,
+			"faction": "enemy" if guest else "ally", "position": resident.position,
+			"present": staged, "eligible": ready, "autonomous": _autonomous_control.has(id)}
+	return roster
+
+
+func autonomous_avatar(id: int) -> MOTION:
+	var actor: Actor = _active.get(id)
+	return actor.avatar if actor != null else null
+
+
+func autonomous_is_seated(id: int) -> bool:
+	var resident: Resident = _residents.get(id)
+	return resident != null and resident.state == ResidentState.DAILY_OCCUPY and _daily != null \
+		and _daily.slots[resident.daily_id].activity_type in ["sit", "dine"]
+
+
+func begin_autonomous_control(id: int) -> bool:
+	if not _residents.has(id) or is_spa_recovery_borrowed(id) or is_h_performance_borrowed(id) or id == tactile_resident_id:
+		return false
+	if not _autonomous_control.has(id):
+		_autonomous_control[id] = AutonomousWalk.new()
+	return true
+
+
+func end_autonomous_control(id: int) -> void:
+	var walk: AutonomousWalk = _autonomous_control.get(id)
+	if walk == null:
+		return
+	_autonomous_control.erase(id)
+	var resident: Resident = _residents.get(id)
+	if resident == null:
+		return
+	if walk.moved:
+		resident.graph_anchor = _spa_route_node(resident.position)
+		resident.route.clear()
+		resident.home_slot = -1
+		_start_idle(resident)
+		resident.idle_remaining = 0.25
+		if walk.water_steps_passed > 0 and not resident.position.is_equal_approx(walk.water_access[0]):
+			var exit := walk.water_access.slice(0, walk.water_steps_passed)
+			exit.reverse()
+			resident.entry_points.assign(exit)
+			resident.graph_anchor = _spa_route_node(walk.water_access[0])
+			resident.state = ResidentState.HOME_WALK
+			_route_to(resident, resident.graph_anchor)
+	_update_actor_pose(id, resident, 0.0)
+
+
+func _revoke_autonomous_control(id: int) -> void:
+	if _autonomous_control.has(id):
+		autonomous_control_revoked.emit(id)
+		end_autonomous_control(id)
+
+
+func autonomous_water_access(anchor: Dictionary) -> PackedVector3Array:
+	if _daily == null or anchor.get("anchor_type") not in ["pool_shallow_water", "pool_deep_edge"]:
+		return PackedVector3Array()
+	var seat := "spa_soak_01" if anchor.floor_id == "B1" else "round_pool_soak_01"
+	var points: PackedVector3Array = _daily.slots.get(seat, {}).get("pose_steps", PackedVector3Array())
+	return points.slice(0, -1)
+
+
+func set_autonomous_destination(id: int, destination: Vector3,
+		water_access: PackedVector3Array = PackedVector3Array()) -> void:
+	var walk: AutonomousWalk = _autonomous_control.get(id)
+	if walk == null or walk.destination.is_equal_approx(destination):
+		return
+	var resident: Resident = _residents[id]
+	walk.destination = destination
+	walk.water_access = water_access
+	walk.water_steps_passed = 0
+	walk.route_ready = false
+	if resident.daily_token > 0:
+		_exit_daily(id, resident)
+
+
+func step_autonomous_walk(id: int, delta: float) -> bool:
+	var walk: AutonomousWalk = _autonomous_control.get(id)
+	if walk == null or not walk.destination.is_finite() or is_h_performance_borrowed(id):
+		return false
+	var resident: Resident = _residents[id]
+	if resident.state == ResidentState.DAILY_EXIT:
+		_step_daily(id, resident, delta)
+		_update_actor_pose(id, resident, 0.0, true, delta, true)
+		return false
+	if not walk.route_ready:
+		if walk.water_access.is_empty():
+			walk.route = spa_route(resident.position, walk.destination)
+		else:
+			walk.route = spa_route(resident.position, walk.water_access[0])
+			walk.route.append_array(walk.water_access.slice(1))
+			walk.route.append(walk.destination)
+		walk.route_ready = true
+	var distance_left := WALK_SPEED * delta
+	var walked := false
+	while distance_left > 0.00001 and not walk.route.is_empty():
+		var target := walk.route[0]
+		var direction := target - resident.position
+		var length := direction.length()
+		var travel := minf(length, distance_left)
+		if length > 0.00001:
+			resident.yaw = MOTION.travel_yaw(resident.yaw, direction, travel / WALK_SPEED, 9.0)
+			resident.position += direction * (travel / length)
+			walk.stride += travel / WALK_SPEED
+			walked = true
+		distance_left -= travel
+		if travel >= length:
+			resident.position = target
+			walk.water_steps_passed = maxi(walk.water_steps_passed, walk.water_access.find(target) + 1)
+			walk.route.remove_at(0)
+	walk.moved = walk.moved or walked
+	_sample_autonomous_walk(id, walked, delta)
+	return walk.route.is_empty()
+
+
+func face_autonomous_target(id: int, point: Vector3, delta: float) -> void:
+	var resident: Resident = _residents.get(id)
+	if resident == null or not _autonomous_control.has(id):
+		return
+	var direction := (point - resident.position).slide(Vector3.UP)
+	if direction.length_squared() > 0.0001:
+		resident.yaw = lerp_angle(resident.yaw, atan2(direction.x, direction.z), 1.0 - exp(-9.0 * delta))
+	var actor: Actor = _active.get(id)
+	if actor != null:
+		actor.anchor.global_rotation.y = resident.yaw
+
+
+func _sample_autonomous_walk(id: int, walking: bool, delta: float) -> void:
+	var actor: Actor = _active.get(id)
+	if actor == null:
+		return
+	var resident: Resident = _residents[id]
+	actor.anchor.global_position = resident.position
+	actor.anchor.global_rotation.y = resident.yaw
+	var avatar := actor.avatar
+	var clip: Animation = WALK if walking else IDLE
+	if avatar.motion_resource != clip.resource_path:
+		avatar.begin_pose_blend()
+		avatar.set_motion(clip.resource_path, false, false)
+	var clock := _autonomous_control[id].stride if walking else avatar.time + delta
+	avatar.sample_time(fposmod(clock, avatar.duration))
+	avatar.apply_pose_blend(delta)
+
+
 func get_battle_actor(instance_id: int) -> Dictionary:
 	if is_h_performance_borrowed(instance_id):
 		return {}
@@ -534,11 +754,11 @@ func step_logic(delta: float) -> void:
 	if _shop == null or delta <= 0.0 or not is_finite(delta):
 		return
 	if _daily != null:
-		_daily.step(delta)
+		_daily.step(delta, tactile_resident_id, _autonomous_control)
 	_leisure_elapsed += delta
 	_step_enemy_arrivals(delta)
 	for id in _residents:
-		if id in _enemy_arrivals or is_h_performance_borrowed(id) or is_spa_recovery_borrowed(id):
+		if _autonomous_control.has(id) or id == tactile_resident_id or id in _enemy_arrivals or is_h_performance_borrowed(id) or is_spa_recovery_borrowed(id):
 			continue
 		var resident: Resident = _residents[id]
 		resident.star_pulse = maxf(0.0, resident.star_pulse - delta)
@@ -631,6 +851,7 @@ func _sync_owned(phase_changed := false) -> void:
 		if _enemy_visitors.has(id):
 			continue
 		if not owned.has(id) or _residents[id].char_id != String(owned[id].char_id):
+			_revoke_autonomous_control(id)
 			_interrupt_daily(id, _residents[id])
 			_residents.erase(id)
 			_h_performance_borrowed.erase(id)
@@ -673,6 +894,8 @@ func _preserve_bench_merges(owned: Dictionary) -> void:
 				best_star = candidate.star
 		if source == 0:
 			continue
+		_revoke_autonomous_control(source)
+		end_tactile_hold(source)
 		var resident: Resident = _residents[source]
 		if resident.daily_token > 0 and not _daily.transfer_claim(source, id, resident.daily_token):
 			_interrupt_daily(source, resident)
@@ -704,12 +927,18 @@ func _spawn_resident(id: int, char_id: String) -> Resident:
 
 
 func _on_phase_changed(_old_phase: int, new_phase: int, _day_index: int) -> void:
+	tactile_resident_id = 0
+	if new_phase == DAY_PHASE.Phase.BATTLE:
+		for id: int in _autonomous_control.keys():
+			_revoke_autonomous_control(id)
 	if _daily != null:
 		_daily.set_phase(_phase.get_clock_text())
 		for id: int in _residents:
 			var resident: Resident = _residents[id]
 			resident.rest_spa_finished = false
-			if resident.daily_token > 0 and _daily.phase not in _daily.slots[resident.daily_id].allowed_phases:
+			var row: Dictionary = _daily.slots.get(resident.daily_id, {})
+			if resident.daily_token > 0 and (_daily.phase not in row.allowed_phases
+					or (_enemy_visitors.has(id) and row.get("npc_only", false) and not _guest_can_use_scenic(row))):
 				_exit_daily(id, resident)
 			elif resident.state == ResidentState.HOME_IDLE:
 				resident.idle_remaining = 0.4 + fmod(float(id) * 1.13, 4.0)
@@ -723,7 +952,7 @@ func _on_phase_changed(_old_phase: int, new_phase: int, _day_index: int) -> void
 
 func _schedule_mixed_lunch() -> void:
 	for id: int in _residents:
-		if is_h_performance_borrowed(id):
+		if _autonomous_control.has(id) or is_h_performance_borrowed(id):
 			continue
 		var resident: Resident = _residents[id]
 		_interrupt_daily(id, resident)
@@ -740,6 +969,7 @@ func _reconcile_assignment(id: int, resident: Resident, cell_changed: bool) -> v
 	var must_deploy := _phase.is_board_live_phase() and resident.cell != NO_CELL
 	var is_deploying := resident.state in [ResidentState.MARCH_TO_BOARD, ResidentState.ON_BOARD_READY]
 	if must_deploy and (not is_deploying or cell_changed):
+		_revoke_autonomous_control(id)
 		_interrupt_daily(id, resident)
 		_board_view.set_unit_arrived_on_board(_plan_id(id), false)
 		resident.home_slot = -1
@@ -904,6 +1134,9 @@ func _daily_reservation_seconds(from: Vector3, route: Array[Vector3], row: Dicti
 func _daily_transaction(operation: StringName, result: Dictionary) -> void:
 	if not result.ok or operation not in [&"start_new_run", &"advance_to_next_day"]:
 		return
+	tactile_resident_id = 0
+	for id: int in _autonomous_control.keys():
+		_revoke_autonomous_control(id)
 	_clear_enemy_visitors()
 	if _daily != null:
 		_daily.clear_claims()
@@ -937,8 +1170,12 @@ func assign_daily_slot(id: int, slot_id: String, stage_at_approach := false) -> 
 			or (_enemy_visitors.has(id) and slot_id == DAILY.PLAYER_LUNCH_SEAT)):
 		return false
 	var row: Dictionary = _daily.slots[slot_id]
-	if row.get("npc_only", false) and (_enemy_visitors.has(id) or is_spa_recovery_borrowed(id)):
+	var guest := _enemy_visitors.has(id)
+	if guest and _daily.phase == "11:00" and (row.floor_id != "L1" or not GUEST_PUBLIC_ZONE_WEIGHTS.has(row.zone_id)):
 		return false
+	if row.get("npc_only", false):
+		if is_spa_recovery_borrowed(id) or (guest and (stage_at_approach or not _guest_can_use_scenic(row))):
+			return false
 	var route: Array[Vector3] = []
 	if not stage_at_approach:
 		route = _route_points(resident, int(row.routing_node), row.approach_pos)
@@ -965,6 +1202,8 @@ func assign_daily_slot(id: int, slot_id: String, stage_at_approach := false) -> 
 func _choose_daily_slot(id: int, resident: Resident) -> bool:
 	if _daily == null:
 		return false
+	if _daily.phase == "11:00" and _enemy_visitors.has(id):
+		return _choose_guest_public_slot(id, resident)
 	if _daily.phase in ["10:00", "11:00", "15:00+"] and not _enemy_visitors.has(id):
 		return _choose_leisure_slot(id, resident, _daily.phase == "15:00+")
 	var best_slot := ""
@@ -1017,6 +1256,75 @@ func _choose_daily_slot(id: int, resident: Resident) -> bool:
 			resident.idle_remaining = maxf(0.05, 8.0 - _daily.phase_elapsed)
 			return true
 	return not best_slot.is_empty() and assign_daily_slot(id, best_slot)
+
+
+func _guest_can_use_scenic(row: Dictionary) -> bool:
+	return (_daily.phase == "11:00" and row.floor_id == "L1"
+		and GUEST_PUBLIC_ZONE_WEIGHTS.has(row.zone_id) and "11:00" in row.get("guest_phases", []))
+
+
+func _choose_guest_public_slot(id: int, resident: Resident) -> bool:
+	# Each venue gets one draw, rather than weighting by the number of chairs.
+	# Count people on their way as well as present to spread the arrival wave.
+	var area_claims := {}
+	var visitor_claims := {}
+	for other: int in _residents:
+		if id == other:
+			continue
+		var claim: Dictionary = _daily.slots.get(_daily.claim_slot(other), {})
+		if claim.is_empty() or not GUEST_PUBLIC_ZONE_WEIGHTS.has(claim.zone_id):
+			continue
+		var zone: String = claim.zone_id
+		area_claims[zone] = int(area_claims.get(zone, 0)) + 1
+		if _enemy_visitors.has(other):
+			visitor_claims[zone] = int(visitor_claims.get(zone, 0)) + 1
+	var options := {}
+	for slot: String in _daily.slots:
+		var row: Dictionary = _daily.slots[slot]
+		var zone: String = row.zone_id
+		var scenic: bool = row.get("npc_only", false)
+		if row.floor_id != "L1" or not GUEST_PUBLIC_ZONE_WEIGHTS.has(zone) or not _daily.available(slot, id):
+			continue
+		if scenic and (not _guest_can_use_scenic(row) or _leisure_elapsed < resident.next_scenic_at):
+			continue
+		var route := _route_points(resident, int(row.routing_node), row.approach_pos)
+		var seconds := _walk_route_seconds(resident.position, route)
+		var score := -seconds * 0.38 + _rng.randf_range(0.0, 4.0)
+		if slot == resident.daily_previous:
+			score -= 10.0
+		var candidates: Dictionary = options.get_or_add(zone, {})
+		var activity := "scenic" if scenic else ("seat" if row.activity_type == "sit" else "rail")
+		if not candidates.has(activity) or score > float(candidates[activity].score):
+			candidates[activity] = {"id": slot, "score": score, "seconds": seconds}
+	var weight_total := 0.0
+	var picks := {}
+	for zone: String in GUEST_PUBLIC_ZONE_WEIGHTS:
+		if not options.has(zone):
+			continue
+		var candidates: Dictionary = options[zone]
+		# Retain ordinary sitting; a standing landmark shares the room and
+		# is not a replacement for all seats or an assigned sightseeing tour.
+		var candidate: Dictionary = candidates.get("seat", candidates.get("rail", {}))
+		if candidates.has("scenic") and (candidate.is_empty() or _rng.randf() < 0.53):
+			candidate = candidates.scenic
+		elif candidates.has("rail") and _rng.randf() < 0.23:
+			candidate = candidates.rail
+		var weight := float(GUEST_PUBLIC_ZONE_WEIGHTS[zone]) / (1.0 + float(candidate.seconds) / 17.0)
+		weight /= 1.0 + 0.33 * float(area_claims.get(zone, 0)) + 0.63 * float(visitor_claims.get(zone, 0))
+		if resident.previous_guest_zone == zone:
+			weight *= 0.35
+		weight_total += weight
+		picks[zone] = {"slot": candidate.id, "weight": weight}
+	if weight_total <= 0.0:
+		return false
+	var chosen := ""
+	var draw := _rng.randf_range(0.0, weight_total)
+	for zone: String in picks:
+		chosen = picks[zone].slot
+		draw -= float(picks[zone].weight)
+		if draw <= 0.0:
+			break
+	return not chosen.is_empty() and assign_daily_slot(id, chosen)
 
 
 func _guest_can_take_lunch_seat(id: int) -> bool:
@@ -1142,6 +1450,8 @@ func _step_daily(id: int, resident: Resident, delta: float) -> void:
 		if _daily.phase in ["10:00", "11:00", "15:00+"] and not _enemy_visitors.has(id):
 			resident.previous_leisure_zone = _leisure_zone(row)
 			_leisure_last_visit[resident.previous_leisure_zone] = _leisure_elapsed
+		elif _daily.phase == "11:00" and _enemy_visitors.has(id):
+			resident.previous_guest_zone = row.zone_id
 		if row.activity_type == "stand_view":
 			var timing: Array = row.dwell_seconds
 			resident.daily_duration = _rng.randf_range(float(timing[0]), float(timing[1]))
@@ -1215,7 +1525,10 @@ func _process(delta: float) -> void:
 		_update_actor_pose(id, resident, pose_step, MOTION.pose_in_view(camera, resident.position), delta)
 
 
-func _update_actor_pose(id: int, resident: Resident, idle_delta: float, sample_pose := true, delta := 0.0) -> void:
+func _update_actor_pose(id: int, resident: Resident, idle_delta: float, sample_pose := true, delta := 0.0,
+		allow_autonomous := false) -> void:
+	if id == tactile_resident_id or (_autonomous_control.has(id) and not allow_autonomous):
+		return
 	var actor: Actor = _active.get(id)
 	if actor == null or is_h_performance_borrowed(id) or is_spa_recovery_borrowed(id):
 		return
@@ -1343,6 +1656,8 @@ func _hide_weapon(actor: Actor) -> void:
 
 
 func _release_actor(id: int) -> void:
+	_revoke_autonomous_control(id)
+	end_tactile_hold(id)
 	var actor: Actor = _active.get(id)
 	if actor == null:
 		return

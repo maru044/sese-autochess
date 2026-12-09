@@ -2,6 +2,7 @@ class_name AutochessBattle3DDirector
 extends Node3D
 
 signal post_battle_roster_ready(roster: Dictionary)
+signal tactile_pause_ended
 
 const ENGINE := preload("res://scripts/autochess/autochess_battle_engine.gd")
 const CATALOG := preload("res://scripts/autochess/autochess_catalog.gd")
@@ -173,9 +174,24 @@ func set_top_right_hud(control: Control) -> void:
 		_stats_panel.set_top_avoid_control(control)
 
 
+func collect_tactile_targets(into: Dictionary) -> void:
+	if state != State.AWAITING_NEXT_TICK:
+		return
+	for fighter: Fighter in _fighters.values():
+		if fighter.avatar != null and is_tactile_target(fighter.avatar, fighter.id):
+			into[fighter.avatar] = [self, fighter.id]
+
+
+func is_tactile_target(avatar: MOTION, id: int) -> bool:
+	var fighter: Fighter = _fighters.get(id)
+	return (state == State.AWAITING_NEXT_TICK and fighter != null and fighter.avatar == avatar
+		and not fighter.downed and fighter.fall_elapsed < 0.0 and avatar.is_visible_in_tree())
+
+
 func next_tick() -> bool:
 	if state != State.AWAITING_NEXT_TICK:
 		return false
+	tactile_pause_ended.emit()
 	_tick_script = _engine.step_tick()
 	_age = 0.0
 	_trail_time = 0.0
@@ -214,6 +230,7 @@ func _pose_toggle_text() -> String:
 func resolve_remaining() -> void:
 	if state == State.INACTIVE or state == State.REPORT:
 		return
+	tactile_pause_ended.emit()
 	_stats.ingest_tick(_tick_script)
 	while not _engine.finished:
 		_stats.ingest_tick(_engine.step_tick())
@@ -1611,6 +1628,7 @@ func _show_report() -> void:
 
 
 func _cleanup() -> void:
+	tactile_pause_ended.emit()
 	_clear_execution()
 	_recovery_transport.clear()
 	for fighter: Fighter in _fighters.values():
