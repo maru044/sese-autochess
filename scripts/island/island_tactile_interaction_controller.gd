@@ -2,6 +2,7 @@ extends Node3D
 
 signal resident_contact_requested(id: int)
 signal resident_contact_held(id: int, delta: float)
+signal speech_contact_cue(kind: String, avatar: Node3D, source: Node, owner_id: int)
 ## Owns villa picking, the cursor, and the single active or sticky contact.
 
 const TACTILE := preload("res://scripts/characters/tactile_interaction_component.gd")
@@ -24,6 +25,8 @@ class Target:
 	var component: TACTILE
 	var area_ids := PackedInt64Array()
 	var saved_playback: Dictionary = {}
+	var speech_held_seconds := 0.0
+	var speech_hold_cued := false
 
 
 var _player: PLAYER
@@ -104,6 +107,7 @@ func _sync_targets() -> void:
 		component.set_process_unhandled_input(false)
 		component.setup(avatar, avatar.skeleton)
 		target.component = component
+		component.tactile_climax_started.connect(_on_speech_climax.bind(target))
 		for area: Area3D in component.targets:
 			var area_id := area.get_instance_id()
 			target.area_ids.append(area_id)
@@ -252,6 +256,11 @@ func _press_at(pointer: Vector2, camera: Camera3D) -> bool:
 	return true
 
 
+func _on_speech_climax(target: Target) -> void:
+	if _current == target:
+		speech_contact_cue.emit("tactile_climax", target.avatar, target.source, target.owner_id)
+
+
 func _release_button() -> void:
 	if _current == null or _current.component.held < 0:
 		return
@@ -286,8 +295,13 @@ func _process(delta: float) -> void:
 		_home.face_tactile_player(target.owner_id, _player.global_position, delta)
 	component.step_external(delta, _pointer, _pointer_travel)
 	var resident_id := get_contact_resident_id()
-	if resident_id != 0 and component.held >= 0:
-		resident_contact_held.emit(resident_id, delta)
+	if component.held >= 0:
+		if resident_id != 0:
+			resident_contact_held.emit(resident_id, delta)
+		target.speech_held_seconds += delta
+		if not target.speech_hold_cued and target.speech_held_seconds >= 1.2:
+			target.speech_hold_cued = true
+			speech_contact_cue.emit("tactile_hold", target.avatar, target.source, target.owner_id)
 	_pointer_travel = 0.0
 	_player.set_tactile_contact(component.get_active_contact_point())
 
@@ -297,6 +311,8 @@ func interrupt() -> void:
 		return
 	var target := _current
 	_current = null
+	target.speech_held_seconds = 0.0
+	target.speech_hold_cued = false
 	_sticky_remaining = 0.0
 	_pointer_travel = 0.0
 	if is_instance_valid(target.component):

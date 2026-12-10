@@ -1042,6 +1042,54 @@ func _step_enemy_seat(hauler: Hauler, delta: float, pose_delta: float) -> void:
 		_sample_enemy_seat(hauler, row, pose_delta)
 
 
+func collect_speech_spa_seats(into: Array[Dictionary]) -> void:
+	for hauler: Hauler in haulers.values():
+		if hauler.id >= 0 or hauler.seat_token <= 0 or hauler.seat_entry != null or hauler.seat_exit != null:
+			continue
+		var owner := ENEMY_SLOT_OWNER_OFFSET + hauler.id
+		if not _slots.has_claim(owner, hauler.seat_token) or _slots.get_status(_slots.claim_slot(owner)) != SLOTS.Status.OCCUPIED:
+			continue
+		if not is_instance_valid(hauler.avatar) or not hauler.avatar.is_visible_in_tree():
+			continue
+		var char_id: String = hauler.enemy.char_id
+		var config := _shop.get_unit_config(char_id)
+		into.append({"actor_id": str(HOME.enemy_visitor_id(hauler.id)), "char_id": char_id,
+			"name": config.get("display_name", char_id), "faction": "enemy", "avatar": hauler.avatar,
+			"zone_id": "b1_spa", "spa_seated": true})
+
+
+func collect_speech_haulers(into: Array[Dictionary]) -> void:
+	for hauler: Hauler in haulers.values():
+		if hauler.carrying == 0 or hauler.state not in [HaulState.DRAG_TO_SPA, HaulState.CARRY_TO_SPA]:
+			continue
+		var body: Body = bodies.get(hauler.carrying)
+		if body == null or not is_instance_valid(body.model):
+			continue
+		var avatar := _carrier_avatar(hauler)
+		if not is_instance_valid(avatar) or not avatar.is_visible_in_tree():
+			continue
+		var is_ally := hauler.id > 0
+		var char_id := ""
+		var display_name := ""
+		if is_ally:
+			var actor_row := _home.speech_actor(hauler.id)
+			if actor_row.is_empty():
+				continue
+			char_id = String(actor_row.char_id)
+			display_name = String(actor_row.name)
+		else:
+			char_id = String(hauler.enemy.get("char_id", ""))
+			display_name = String(_shop.get_unit_config(char_id).get("display_name", char_id))
+		var mode := "princess" if body.transport == EXECUTION.PRINCESS else ("ots" if body.transport == EXECUTION.OTS else "drag")
+		into.append({
+			"actor_id": str(hauler.id) if is_ally else str(HOME.enemy_visitor_id(hauler.id)),
+			"char_id": char_id, "name": display_name, "faction": "ally" if is_ally else "enemy",
+			"avatar": avatar, "zone_id": "b1_spa",
+			"transport": mode, "target_char_id": body.model.current_character_id,
+			"target_name": body.name, "cross_faction": is_ally != (hauler.carrying > 0),
+		})
+
+
 func _sample_enemy_seat(hauler: Hauler, row: Dictionary, pose_delta: float) -> void:
 	if is_instance_valid(hauler.avatar):
 		var transition := hauler.seat_entry if hauler.seat_entry != null else hauler.seat_exit

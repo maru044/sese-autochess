@@ -16,6 +16,7 @@ const DAILY_INTERACTION := preload("res://scripts/island/island_daily_interactio
 const SPA_RECOVERY := preload("res://scripts/island/island_postbattle_spa_recovery.gd")
 const TACTILE_INTERACTION := preload("res://scripts/island/island_tactile_interaction_controller.gd")
 const AUTONOMOUS_H := preload("res://scripts/island/island_autonomous_h_controller.gd")
+const SPEECH_BUBBLES := preload("res://scripts/island/island_speech_bubble_controller.gd")
 const SPA_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/spa_drag"
 const ENEMY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/enemy_arrival"
 const DAILY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/daily_life"
@@ -174,6 +175,15 @@ func _attach_autochess() -> void:
 	add_child(autonomous)
 	autonomous.bind(residents, _h_interaction, tactile, day_phase, shop, player,
 		func() -> bool: return terminal.is_open() or _escape_menu.is_open())
+
+	var speech := SPEECH_BUBBLES.new()
+	speech.name = "IslandSpeechBubbles"
+	add_child(speech)
+	speech.bind(residents, autonomous, _h_interaction, tactile, _spa_recovery, player, day_phase, shop,
+		func() -> bool: return terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active)
+	terminal.open_changed.connect(func(open: bool):
+		if open:
+			speech.clear_all())
 
 	var daily := "--daily-preview" in flags
 	var prep := "--prep-preview" in flags

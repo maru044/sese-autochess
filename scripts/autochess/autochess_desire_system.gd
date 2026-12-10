@@ -235,6 +235,10 @@ func _try_pair(actor: ActorState, partner: ActorState, positions: Dictionary, an
 			continue
 		var point: Vector3 = anchors[id]
 		var distance := first.distance_to(point) + second.distance_to(point)
+		if absf(first.y - point.y) > 1.8:
+			distance += 18.0
+		if absf(second.y - point.y) > 1.8:
+			distance += 18.0
 		if distance < best:
 			best = distance
 			chosen = id

@@ -525,9 +525,9 @@ func spa_route_point(id: int) -> Vector3:
 
 func _spa_route_node(point: Vector3) -> int:
 	var local := _courtyard.to_local(point) + L1_ORIGIN
-	if local.y < 3.76 and Rect2(59.0, 59.65, 14.5, 14.1).has_point(Vector2(local.x, local.z)):
+	if local.y >= 2.2 and local.y < 3.76 and Rect2(59.0, 59.65, 14.5, 14.1).has_point(Vector2(local.x, local.z)):
 		return BOARD_GATE
-	if local.y < 1.0 and local.x >= 62.75 and local.z >= 74.25:
+	if local.y < 1.0:
 		return 391
 	return _routes.get_closest_point(point)
 
@@ -572,6 +572,32 @@ func end_tactile_hold(id: int) -> void:
 		tactile_resident_id = 0
 
 
+func speech_actor(id: int) -> Dictionary:
+	var resident: Resident = _residents.get(id)
+	var actor: Actor = _active.get(id)
+	if resident == null or actor == null or not actor.avatar.is_visible_in_tree():
+		return {}
+	var config := _shop.get_unit_config(resident.char_id)
+	var daily: Dictionary = _daily.slots.get(resident.daily_id, {}) if _daily != null else {}
+	var is_dining: bool = resident.state == ResidentState.DAILY_OCCUPY and daily.get("activity_type") == "dine"
+	var pool_recovery := _spa_recovery_seated.has(id) and resident.state == ResidentState.DAILY_OCCUPY
+	var can_watch := resident.state in [ResidentState.HOME_IDLE, ResidentState.HOME_WALK, ResidentState.DAILY_WALK] \
+		and not _autonomous_control.has(id) and not is_spa_recovery_borrowed(id) and id != tactile_resident_id
+	return {"actor_id": str(id), "char_id": resident.char_id, "name": config.get("display_name", resident.char_id),
+		"faction": "enemy" if _enemy_visitors.has(id) else "ally", "avatar": actor.avatar,
+		"class_id": String(config.get("class_id", "")),
+		"on_board": resident.state == ResidentState.ON_BOARD_READY,
+		"zone_id": daily.get("zone_id", "l1_hall" if resident.position.y >= 3.0 and resident.position.y < 6.0 else ""),
+		"bystander": can_watch, "dining": is_dining, "spa_seated": pool_recovery}
+
+
+func collect_speech_residents(into: Array[Dictionary]) -> void:
+	for id: int in _active:
+		var row := speech_actor(id)
+		if not row.is_empty():
+			into.append(row)
+
+
 func autonomous_roster() -> Dictionary:
 	var roster := {}
 	for id: int in _residents:
@@ -599,7 +625,13 @@ func autonomous_avatar(id: int) -> MOTION:
 func autonomous_is_seated(id: int) -> bool:
 	var resident: Resident = _residents.get(id)
 	return resident != null and resident.state == ResidentState.DAILY_OCCUPY and _daily != null \
-		and _daily.slots[resident.daily_id].activity_type in ["sit", "dine"]
+		and _daily.slots[resident.daily_id].activity_type in ["sit", "dine", "pool_sit", "lie"]
+
+
+func autonomous_is_occupying_furniture(id: int) -> bool:
+	var resident: Resident = _residents.get(id)
+	return resident != null and resident.state == ResidentState.DAILY_OCCUPY and _daily != null \
+		and _daily.slots.has(resident.daily_id)
 
 
 func begin_autonomous_control(id: int) -> bool:

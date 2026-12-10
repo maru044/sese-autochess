@@ -7,6 +7,7 @@ extends Node3D
 signal tactile_started(zone_kind: String)
 signal tactile_updated(zone_kind: String, arousal: float, stage_label: String)
 signal tactile_ended()
+signal tactile_climax_started
 
 const PICK_LAYER := 1 << 19 # Layer 20 (dedicated tactile raycast layer)
 const CHEST_HIT_RADIUS := 0.068
@@ -465,6 +466,7 @@ func _update_reaction_clip(kind: String) -> void:
 		_climax_timer = CLIMAX_DURATION
 		arousal = 0.45
 		_switch_actor_clip(CLIP_CLIMAX_START, "高潮轻颤", 0.0, 0.14)
+		tactile_climax_started.emit()
 		return
 
 	var is_crotch := kind == "crotch"

@@ -1,4 +1,7 @@
 extends Node3D
+
+signal speech_activity_started(kind: String, resident_id: int, event_uid: String)
+signal speech_activity_ended(event_uid: String)
 ## Bridges the real-time simulation to resident locomotion and the existing H stage.
 
 const DESIRE := preload("res://scripts/autochess/autochess_desire_system.gd")
@@ -22,6 +25,7 @@ class ActorPresentation:
 	var original_horizontal := false
 	var seat_hips := Vector3.INF
 	var destination := Vector3.INF
+	var speech_uid := ""
 
 
 class Pair:
@@ -40,6 +44,7 @@ var _ui_blocked: Callable
 var _identity: Dictionary[int, String] = {}
 var _performances: Dictionary[int, ActorPresentation] = {}
 var _pairs: Dictionary[String, Pair] = {}
+var _speech_serial := 0
 
 
 func bind(home: HOME, interactions: H, tactile: TACTILE, phase: PHASE, shop: SHOP,
@@ -156,14 +161,17 @@ func _reconcile_presentations(roster: Dictionary) -> void:
 
 
 func _start_presentation(id: int, performance: ActorPresentation, state: int) -> void:
+	_end_speech_activity(performance)
 	_restore_motion_policy(performance)
 	performance.state = state
+	performance.seat_hips = Vector3.INF
 	performance.destination = Vector3.INF
 	var avatar := performance.avatar
 	if not is_instance_valid(avatar):
 		return
 	if state == DESIRE.State.ENDURE_PAUSE:
 		play_endure_reaction(id)
+		_start_speech_activity("endure_pause", id, performance)
 	elif state == DESIRE.State.SOLO_MASTURBATE:
 		var seated := _home.autonomous_is_seated(id)
 		performance.seat_hips = avatar._daily_bone_world("Hips") if seated else Vector3.INF
@@ -173,13 +181,30 @@ func _start_presentation(id: int, performance: ActorPresentation, state: int) ->
 		avatar.translation_policy = "shared_world"
 		avatar.horizontal_motion_enabled = false
 		avatar.set_motion(SEATED_SOLO if seated else STANDING_SOLO, false, false)
+		_start_speech_activity("solo_masturbate", id, performance)
+
+
+func _start_speech_activity(kind: String, id: int, performance: ActorPresentation) -> void:
+	_speech_serial += 1
+	performance.speech_uid = "resident:%d:%d" % [id, _speech_serial]
+	speech_activity_started.emit(kind, id, performance.speech_uid)
+
+
+func _end_speech_activity(performance: ActorPresentation) -> void:
+	if not performance.speech_uid.is_empty():
+		speech_activity_ended.emit(performance.speech_uid)
+		performance.speech_uid = ""
 
 
 func play_endure_reaction(resident: int) -> void:
 	# The hold and facial pulse are also the entry point for a future dedicated endure clip.
 	var performance := _performances[resident]
 	var avatar := performance.avatar
-	if not _home.autonomous_is_seated(resident) and avatar.motion_resource != HOME.IDLE.resource_path:
+	if _home.autonomous_is_occupying_furniture(resident):
+		performance.seat_hips = avatar._daily_bone_world("Hips")
+		return
+	performance.seat_hips = Vector3.INF
+	if avatar.motion_resource != HOME.IDLE.resource_path:
 		avatar.begin_pose_blend()
 		avatar.set_motion(HOME.IDLE.resource_path, false, false)
 
@@ -189,6 +214,9 @@ func _sample_endure(actor: DESIRE.ActorState, performance: ActorPresentation, de
 	if not is_instance_valid(avatar):
 		return
 	avatar.sample_time(avatar.time)
+	if performance.seat_hips.is_finite():
+		avatar.character.global_position += performance.seat_hips - avatar._daily_bone_world("Hips")
+		avatar.skeleton.force_update_all_bone_transforms()
 	avatar.apply_pose_blend(delta)
 	var fraction := clampf(1.0 - actor.state_timer / DESIRE.ENDURE_TIME, 0.0, 1.0)
 	var pulse := sin(PI * fraction)
@@ -223,7 +251,9 @@ func _step_approach(id: int, performance: ActorPresentation, master: Dictionary,
 		performance.destination = target
 		_home.set_autonomous_destination(id, target)
 	if _home.step_autonomous_walk(id, delta):
-		desire.mark_player_reached(str(id))
+		if not desire.actors[str(id)].invitation_reached:
+			desire.mark_player_reached(str(id))
+			_start_speech_activity("approach_player", id, performance)
 		_home.face_autonomous_target(id, master.position, delta)
 
 
@@ -292,6 +322,7 @@ func _end_performance(id: int) -> void:
 	if performance == null:
 		return
 	_performances.erase(id)
+	_end_speech_activity(performance)
 	_restore_motion_policy(performance)
 	if is_instance_valid(_home):
 		_home.end_autonomous_control(id)

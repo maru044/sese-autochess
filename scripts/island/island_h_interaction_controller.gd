@@ -4,6 +4,8 @@ extends Node3D
 signal assignment_changed(active: bool)
 signal manual_performance_starting(anchor_id: String, operator_ids: Array)
 signal autonomous_group_stopped(anchor_id: String)
+signal speech_performance_started(event_uid: String, speakers: Array[Dictionary], category: String, zone_id: String)
+signal speech_performance_ended(event_uid: String)
 
 const ANCHORS := preload("res://scripts/autochess/autochess_h_anchor_catalog.gd")
 const RUN_STATE := preload("res://scripts/autochess/autochess_run_state.gd")
@@ -14,10 +16,14 @@ const PLAYER := preload("res://scripts/world_character_controller.gd")
 const TERMINAL := preload("res://scripts/autochess/autochess_tactical_terminal.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const LUMINE_STRAPON := preload("res://scripts/characters/lumine_crystal_strapon.gd")
+const GROUND_CONTACT := preload("res://scripts/autochess/autochess_battle_ground_contact.gd")
 const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const MARKER := preload("res://shaders/vfx/vfx_h_anchor_marker.gdshader")
 const REVIEW_PATH := "res://assets/animations/paired_motion_review/catalog.json"
 const MAX_ACTIVE_GROUPS := 4
+const SURFACE_CLEARANCE := 0.004
+const PLANE_ANCHOR_TYPES := ["floor_open", "bed_surface"]
+const SUSPENDED_STANDING_H_IDS := ["mmd_c63e75bc7057_all", "kk_ekiben_all"]
 const MASTER_ID := 2147483647
 const MASTER_NAME := "Master (主角)"
 const PICK_RANGE := 18.0
@@ -386,6 +392,8 @@ func _install_performance(anchor_id: String, anim_id: String, operator_ids: Arra
 	staged.slots = operator_ids.duplicate()
 	staged.animation = anim_id
 	var surface: Dictionary = _anchor_rows[anchor_id]
+	staged.anchor_type = str(surface.anchor_type)
+	staged.surface_y = float(surface.floor_world_y) + float(surface.surface_rel_y)
 	staged.hand_slot = int(profile.get("hand_contact_slot", -1))
 	staged.hand_depth = float(profile.get("hand_contact_depth_m", 0.0))
 	staged.hand_point = Vector3(surface.world_origin[0], surface.floor_world_y + surface.surface_rel_y + 0.024, surface.world_origin[2])
@@ -489,6 +497,7 @@ func stop_performance(anchor_id: String) -> bool:
 		return false
 	var row: Dictionary = _groups[anchor_id]
 	_groups.erase(anchor_id)
+	speech_performance_ended.emit(_speech_uid(row.group))
 	if daily_slots != null:
 		daily_slots.end_h(anchor_id)
 	if _master_anchor == anchor_id:
@@ -580,6 +589,7 @@ func _stage_group(pack: Dictionary, profile: Dictionary, cast: Array[Dictionary]
 	group.hide()
 	add_child(group, true)
 	group.global_transform = fit.transform
+	var lock_pelvis_ref: bool = cast.size() >= 2 and (str(profile.get("contact_type", "")) != "floor_standing" or str(profile.get("id", "")) in SUSPENDED_STANDING_H_IDS)
 	var actors: Array[MOTION] = []
 	if not logic_only:
 		for i in cast.size():
@@ -594,6 +604,7 @@ func _stage_group(pack: Dictionary, profile: Dictionary, cast: Array[Dictionary]
 			avatar.preview_model = model
 			avatar.motion_resource = role.motion
 			avatar.translation_policy = "shared_world"
+			avatar.align_pelvis_to_reference_height = lock_pelvis_ref
 			avatar.environment_collision_enabled = not fit.disable_furniture_collision
 			var offset: Array = role.get("presentation_offset", [0, 0, 0])
 			avatar.position = Vector3(offset[0], offset[1], offset[2])
@@ -605,7 +616,7 @@ func _stage_group(pack: Dictionary, profile: Dictionary, cast: Array[Dictionary]
 			if LUMINE_STRAPON.is_lumine_profile(cast[i].char_id, cast[i].vrm_path):
 				LUMINE_STRAPON.attach(avatar, true)
 			actors.append(avatar)
-	return {"group": group, "actors": actors, "duration": float(pack.duration),
+	return {"group": group, "actors": actors, "speech_cast": cast, "duration": float(pack.duration),
 		"category": str(profile.get("category", "")),
 		"elapsed": 0.0, "loading_time": 0.0, "ready": false, "seamless": bool(pack.get("seamless_loop", false))}
 
@@ -624,6 +635,54 @@ func is_tactile_target(avatar: MOTION, _id: int) -> bool:
 	return avatar.ready_for_review and avatar.is_visible_in_tree() and not avatar.get_parent().is_queued_for_deletion()
 
 
+func _fit_plane_surface(row: Dictionary) -> void:
+	if row.actors.is_empty() or not (str(row.get("anchor_type", "")) in PLANE_ANCHOR_TYPES):
+		return
+	var skins: Array[GROUND_CONTACT] = []
+	for actor: MOTION in row.actors:
+		if is_instance_valid(actor) and actor.skeleton != null:
+			skins.append(GROUND_CONTACT.new(actor))
+	if skins.is_empty():
+		return
+	var dur: float = maxf(0.0, float(row.get("duration", 0.0)))
+	var samples := 5 if dur > 0.01 else 1
+	var min_y := INF
+	for k in samples:
+		var t := dur * float(k) / float(samples)
+		for i in row.actors.size():
+			var actor: MOTION = row.actors[i]
+			if not is_instance_valid(actor) or actor.skeleton == null:
+				continue
+			actor.sample_time(t)
+			actor.skeleton.force_update_all_bone_transforms()
+			min_y = minf(min_y, skins[i].lowest_y())
+	if is_finite(min_y):
+		var target_y := float(row.get("surface_y", 0.0)) + SURFACE_CLEARANCE
+		row.group.global_position.y += target_y - min_y
+	for actor: MOTION in row.actors:
+		if is_instance_valid(actor):
+			actor.sample_time(0.0)
+
+
+func _speech_uid(group: Node3D) -> String:
+	return "stage:%d" % group.get_instance_id()
+
+
+func _publish_speech_performance(id: String, row: Dictionary) -> void:
+	var speakers: Array[Dictionary] = []
+	var zone: String = _anchor_rows[id].zone_id
+	for i in row.actors.size():
+		var cast: Dictionary = row.speech_cast[i]
+		var owner := int(row.slots[i])
+		var config := _state.shop.get_unit_config(cast.char_id) if owner != MASTER_ID else {}
+		speakers.append({"actor_id": str(owner), "char_id": String(cast.char_id), "avatar": row.actors[i],
+			"name": "主人" if owner == MASTER_ID else config.get("display_name", cast.char_id),
+			"faction": "enemy" if owner > RESIDENTS.ENEMY_VISITOR_BASE and owner != MASTER_ID else "ally",
+			"zone_id": zone})
+	if not speakers.is_empty():
+		speech_performance_started.emit(_speech_uid(row.group), speakers, row.category, zone)
+
+
 func _step_performances(delta: float) -> void:
 	for id: String in _groups.keys():
 		var row: Dictionary = _groups[id]
@@ -635,7 +694,9 @@ func _step_performances(delta: float) -> void:
 					push_warning("H performance actor initialization timed out: " + id)
 				continue
 			row.ready = true
+			_fit_plane_surface(row)
 			row.group.show()
+			_publish_speech_performance(id, row)
 		var next: float = row.elapsed + delta
 		row.elapsed = fmod(next, row.duration)
 		for actor: MOTION in row.actors:

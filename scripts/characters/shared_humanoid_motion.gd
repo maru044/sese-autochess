@@ -13,6 +13,7 @@ signal initialized
 @export_file("*.json") var profile_resource := ""
 @export var auto_play := false
 @export_enum("height_scaled", "shared_world") var translation_policy := "height_scaled"
+@export var align_pelvis_to_reference_height := false
 @export var horizontal_motion_enabled := true
 @export_flags_3d_physics var environment_mask: int = 1
 @export var environment_collision_enabled: bool = true:
@@ -47,6 +48,7 @@ var rest_world: Array[Transform3D] = []
 var parents: Array[int] = []
 var bone_order: Array[int] = []
 var target_height := 1.0
+var _reference_height := 0.0
 var translation_scale := 1.0
 var pelvis := -1
 var body_root := -1
@@ -143,7 +145,8 @@ func _ready() -> void:
 	semantic_bones.BodyRoot = body_root
 	target_height = absf(rest_world[pelvis].origin.y)
 	assert(target_height > .1)
-	translation_scale = target_height / float(motion.get_meta("reference_height")) if translation_policy == "height_scaled" else 1.0
+	_reference_height = float(motion.get_meta("reference_height", 0.0))
+	translation_scale = target_height / _reference_height if translation_policy == "height_scaled" else 1.0
 	for track in motion.get_track_count():
 		var semantic := String(motion.track_get_path(track).get_subname(0))
 		if motion.track_get_type(track) == Animation.TYPE_ROTATION_3D:
@@ -250,7 +253,10 @@ func sample_time(value: float) -> void:
 	var displacement := motion.position_track_interpolate(translation_track, time) * translation_scale
 	if not horizontal_motion_enabled:
 		displacement = Vector3(0.0, displacement.y, 0.0)
-	var desired_pelvis := rest_world[pelvis].origin + displacement
+	var base_pelvis := rest_world[pelvis].origin
+	if align_pelvis_to_reference_height and translation_policy == "shared_world" and _reference_height > 0.1:
+		base_pelvis.y = _reference_height
+	var desired_pelvis := base_pelvis + displacement
 	root_displacement = desired_pelvis - _current_transforms[pelvis].origin
 	character.position = _model_origin + _skeleton_in_actor.basis * root_displacement
 	if forearm_contact_lift_m > 0.0:
@@ -616,7 +622,8 @@ func set_motion(res_path: String, reset_physics := true, apply_initial_pose := t
 	motion = new_motion
 	duration = motion.length
 	time = 0.0
-	translation_scale = target_height / float(motion.get_meta("reference_height")) if translation_policy == "height_scaled" else 1.0
+	_reference_height = float(motion.get_meta("reference_height", 0.0))
+	translation_scale = target_height / _reference_height if translation_policy == "height_scaled" else 1.0
 	rotation_tracks.clear()
 	translation_track = -1
 	for track in motion.get_track_count():
