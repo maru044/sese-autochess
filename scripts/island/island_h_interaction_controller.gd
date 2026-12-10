@@ -393,6 +393,7 @@ func _install_performance(anchor_id: String, anim_id: String, operator_ids: Arra
 	staged.animation = anim_id
 	var surface: Dictionary = _anchor_rows[anchor_id]
 	staged.anchor_type = str(surface.anchor_type)
+	staged.support_mode = str(profile.get("support_mode", ""))
 	staged.surface_y = float(surface.floor_world_y) + float(surface.surface_rel_y)
 	staged.hand_slot = int(profile.get("hand_contact_slot", -1))
 	staged.hand_depth = float(profile.get("hand_contact_depth_m", 0.0))
@@ -637,6 +638,8 @@ func is_tactile_target(avatar: MOTION, _id: int) -> bool:
 
 func _fit_plane_surface(row: Dictionary) -> void:
 	if row.actors.is_empty() or not (str(row.get("anchor_type", "")) in PLANE_ANCHOR_TYPES):
+		return
+	if not (str(row.get("support_mode", "")) in ["floor_plane", "transferable_plane"]):
 		return
 	var skins: Array[GROUND_CONTACT] = []
 	for actor: MOTION in row.actors:

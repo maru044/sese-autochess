@@ -68,7 +68,7 @@ var _phase: PHASE
 var _shop: SHOP
 var _ui_blocked: Callable
 var _events: Dictionary[String, SpeechEvent] = {}
-var _speakers: Dictionary[int, MOTION] = {}
+var _speakers: Dictionary = {}
 var _views: Dictionary[int, BubbleView] = {}
 var _reactions: Dictionary[String, Reaction] = {}
 var _layer: CanvasLayer
@@ -423,11 +423,12 @@ func _project_views(delta: float) -> void:
 	for bubble: Dictionary in director.active_bubbles:
 		var id := int(bubble.bubble_id)
 		active_ids[id] = true
-		var avatar: MOTION = _speakers.get(id)
-		if not _in_view(avatar):
+		var raw_avatar: Variant = _speakers.get(id)
+		if not is_instance_valid(raw_avatar) or not _in_view(raw_avatar):
 			if _views.has(id):
 				_views[id].hide()
 			continue
+		var avatar := raw_avatar as MOTION
 		var view: BubbleView = _views.get(id)
 		if view == null:
 			view = _build_view(bubble)
