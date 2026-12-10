@@ -545,7 +545,10 @@ func _start_carry(hauler: Hauler, body: Body) -> bool:
 	hauler.state = HaulState.LIFT_CORPSE
 	hauler.elapsed = 0.0
 	if carrier != null:
-		EXECUTION.switch_pose(carrier, EXECUTION.path(EXECUTION.LIFT), true, body.transport == EXECUTION.PRINCESS, 0.28)
+		if body.transport == EXECUTION.PRINCESS:
+			EXECUTION.switch_pose(carrier, EXECUTION.path(EXECUTION.LIFT), true, true, 0.28)
+		elif carrier.motion_resource != HOME.IDLE.resource_path:
+			EXECUTION.switch_pose(carrier, HOME.IDLE.resource_path, false, false, 0.22)
 	if not headless_logic_only:
 		body.model.character_instance.transform = Transform3D.IDENTITY
 		_create_carry_actor(body, true)
@@ -587,7 +590,8 @@ func _step_carry(hauler: Hauler, body: Body, delta: float, pose_delta: float) ->
 	var weight := smoothstep(0.0, CARRY_MOUNT_TIME, hauler.elapsed)
 	if carrier != null and body.carry_actor != null and pose_delta > 0.0:
 		carrier.sample_time(fposmod(hauler.stride, carrier.duration))
-		EXECUTION.apply_carry_upper_body(carrier, hauler.carry_upper)
+		if not hauler.carry_upper.is_empty():
+			EXECUTION.apply_carry_upper_body(carrier, hauler.carry_upper)
 		carrier.apply_pose_blend(pose_delta)
 		carrier.character.quaternion = hauler.carrier_rotation.slerp(Quaternion.IDENTITY, weight)
 		body.carry_actor.sample_time(fposmod(hauler.elapsed, body.carry_actor.duration))
@@ -618,7 +622,7 @@ func _step_carry_lift(hauler: Hauler, body: Body, carrier: MOTION, delta: float)
 	if hauler.id > 0:
 		_home.stage_spa_recovery_resident(hauler.id, hauler.position, hauler.yaw, 0.0, false, Vector3.INF, 0.0)
 	if carrier != null:
-		carrier.sample_time(time if paired else carrier.duration)
+		carrier.sample_time(time if paired else fposmod(time, carrier.duration))
 		carrier.apply_pose_blend(delta)
 	if body.carry_actor != null:
 		body.model.global_transform = stage if paired else hauler.anchor.global_transform
@@ -659,8 +663,10 @@ func _begin_carry_walk(hauler: Hauler, body: Body, carrier: MOTION, held := fals
 			hauler.carry_upper = EXECUTION.carry_upper_body(carrier)
 			EXECUTION.restore_battle_pose(carrier, frame, from)
 			carrier.expression_driver.apply_weights(face)
-		else:
+		elif body.transport == EXECUTION.PRINCESS:
 			hauler.carry_upper = EXECUTION.carry_upper_body(carrier)
+		else:
+			hauler.carry_upper.clear()
 		EXECUTION.switch_pose(carrier, HOME.WALK.resource_path, false, false, CARRY_MOUNT_TIME)
 		if body.carry_actor != null:
 			body.carry_fit = CARRY_CONTACT.new(carrier, body.carry_actor, body.transport == EXECUTION.PRINCESS)

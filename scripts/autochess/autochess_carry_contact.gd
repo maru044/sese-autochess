@@ -3,8 +3,11 @@ extends RefCounted
 
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const SKIN := preload("res://scripts/autochess/autochess_battle_ground_contact.gd")
-const FOREARM_FRACTION := 0.87
+const FOREARM_FRACTION := 0.98
 const CHEST_CLEARANCE := 0.008
+const WAIST_CRADLE_RATIO := -0.45
+const TORSO_MAX_RADIUS := 0.045
+const THIGH_MAX_RADIUS := 0.045
 const TORSO := ["Hips", "Spine", "Chest", "UpperChest"]
 
 var carrier: MOTION
@@ -43,7 +46,7 @@ func shoulder() -> Vector3:
 func torso_surface() -> Vector3:
 	var chest := victim._daily_bone_world("Chest") if victim.semantic_bones.has("Chest") else victim._daily_bone_world("Spine")
 	var point := chest.lerp(victim._daily_bone_world("Spine"), 0.45)
-	point.y = _torso.lowest_y()
+	point.y = maxf(_torso.lowest_y(), point.y - TORSO_MAX_RADIUS)
 	return point
 
 
@@ -51,7 +54,7 @@ func thigh_surface() -> Vector3:
 	var point := (victim._daily_bone_world("LeftUpperLeg") + victim._daily_bone_world("RightUpperLeg")) * 0.5
 	var knees := (victim._daily_bone_world("LeftLowerLeg") + victim._daily_bone_world("RightLowerLeg")) * 0.5
 	point = point.lerp(knees, 0.25)
-	point.y = _thighs.lowest_y()
+	point.y = maxf(_thighs.lowest_y(), point.y - THIGH_MAX_RADIUS)
 	return point
 
 
@@ -76,18 +79,34 @@ func target_hips(forward: Vector3) -> Vector3:
 	var torso := torso_surface()
 	var thigh := thigh_surface()
 	var right := Vector3.UP.cross(forward)
-	var upper_arm := carrier._daily_bone_world("RightUpperArm")
-	var arms := (_arm_contact("Right") + _arm_contact("Left")) * 0.5
-	var shift := Vector3.UP * (arms.y - (torso.y + thigh.y) * 0.5)
-	shift += right * (upper_arm - torso).dot(right)
-	shift += forward * (CHEST_CLEARANCE - chest_clearance(forward))
+	var mid_shoulder := (carrier._daily_bone_world("RightUpperArm") + carrier._daily_bone_world("LeftUpperArm")) * 0.5
+	var carrier_hips_y := carrier._daily_bone_world("Hips").y
+	var carrier_chest_y := carrier._daily_bone_world("Chest").y if carrier.semantic_bones.has("Chest") else carrier._daily_bone_world("Spine").y
+	var horiz_shift := right * (mid_shoulder - (torso + thigh) * 0.5).dot(right) \
+		+ forward * (CHEST_CLEARANCE - chest_clearance(forward))
+	var cradle_y := lerpf(carrier_hips_y, carrier_chest_y, WAIST_CRADLE_RATIO)
+	var min_y := maxf(
+		_min_support_y("Right", torso + horiz_shift) + _arm_padding("Right") + ((torso.y + thigh.y) * 0.5 - torso.y),
+		_min_support_y("Left", thigh + horiz_shift) + _arm_padding("Left") + ((torso.y + thigh.y) * 0.5 - thigh.y))
+	cradle_y = maxf(cradle_y, min_y)
+	var shift := horiz_shift + Vector3.UP * (cradle_y - (torso.y + thigh.y) * 0.5)
 	return hips + shift
+
+
+func _min_support_y(side: String, target: Vector3) -> float:
+	var sh := carrier._daily_bone_world(side + "UpperArm")
+	var el := carrier._daily_bone_world(side + "LowerArm")
+	var ha := carrier._daily_bone_world(side + "Hand")
+	var max_reach := sh.distance_to(el) + el.distance_to(ha) * FOREARM_FRACTION - 0.012
+	var horiz := (target - sh).slide(Vector3.UP).length()
+	var max_drop := sqrt(maxf(0.0, max_reach * max_reach - horiz * horiz))
+	return sh.y - max_drop
 
 
 func fit_arms(forward: Vector3, weight: float) -> void:
 	if _pelvis != null:
 		var waist := pelvis_surface()
-		carrier.fit_forearm_support("Right", waist + forward * 0.09 - Vector3.UP * 0.05, FOREARM_FRACTION, weight)
+		carrier.fit_forearm_support("Right", waist + forward * 0.15 - Vector3.UP * 0.13, FOREARM_FRACTION, weight)
 		return
 	carrier.fit_forearm_support("Right", torso_surface() - Vector3.UP * _arm_padding("Right"), FOREARM_FRACTION, weight)
 	carrier.fit_forearm_support("Left", thigh_surface() - Vector3.UP * _arm_padding("Left"), FOREARM_FRACTION, weight)

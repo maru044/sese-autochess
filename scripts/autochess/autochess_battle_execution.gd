@@ -18,7 +18,7 @@ const PAIR_LIMIT := 2
 const ALIGN_TIME := 0.30
 
 const INDIRECT := [&"dot", &"detonate", &"splash", &"death_splash", &"turret", &"hp_cost"]
-const CARRY_BONES := ["Spine", "Chest", "UpperChest", "LeftShoulder", "RightShoulder"]
+const CARRY_BONES := []
 var _rng := RandomNumberGenerator.new()
 var _used := {}
 var _last := {}

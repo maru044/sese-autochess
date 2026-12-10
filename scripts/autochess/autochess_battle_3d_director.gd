@@ -1321,7 +1321,8 @@ func _complete_pair() -> void:
 	var pair := _execution_pair
 	var attacker: Fighter = _fighters[pair.killer]
 	var victim: Fighter = _fighters[pair.victim]
-	_recovery_transport[pair.victim] = EXECUTION.OTS if pair.back and not pair.final else EXECUTION.PRINCESS
+	var use_ots: bool = not pair.final and (pair.back or _execution._rng.randf() < 0.30)
+	_recovery_transport[pair.victim] = EXECUTION.OTS if use_ots else EXECUTION.PRINCESS
 	_execution_banner.hide()
 	if pair.final:
 		attacker.anchor.global_transform = pair.stage
