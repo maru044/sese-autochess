@@ -3,6 +3,7 @@ extends RefCounted
 ## Simulation and reservations. The villa supplies presence, proximity and arrival events.
 
 signal endurance_passed(actor_id: String)
+signal pair_walk_timed_out(actor_id: String, partner_id: String)
 
 enum State { IDLE, ENDURE_PAUSE, APPROACH_PLAYER, SOLO_MASTURBATE, PAIR_WALK_TO_ANCHOR, PAIRED_H, SAGE }
 
@@ -173,7 +174,9 @@ func _advance_clock(actor: ActorState, delta: float, solo_id: String) -> void:
 					if actor.state == State.PAIRED_H:
 						_finish_pair(actor)
 					else:
+						var timed_partner := actor.partner_id
 						interrupt(actor.actor_id)
+						pair_walk_timed_out.emit(actor.actor_id, timed_partner)
 		State.APPROACH_PLAYER:
 			actor.state_timer -= delta
 
@@ -322,3 +325,58 @@ func _enter(actor: ActorState, state: State, seconds: float) -> void:
 	actor.state_timer = seconds
 	actor.pending_attracted_by = ""
 	actor.invitation_reached = false
+
+
+func get_actor_snapshot(actor_id: String) -> Dictionary:
+	var actor: ActorState = actors.get(actor_id)
+	if actor == null:
+		return {
+			"desire": 0.0,
+			"state": State.IDLE,
+			"is_sage": false,
+			"sage_timer": 0.0,
+			"partner_id": "",
+			"anchor_id": "",
+		}
+	return {
+		"desire": actor.desire,
+		"state": actor.state,
+		"is_sage": actor.state == State.SAGE,
+		"sage_timer": actor.sage_timer,
+		"partner_id": actor.partner_id,
+		"anchor_id": actor.anchor_id,
+	}
+
+
+func add_desire(actor_id: String, delta_amount: float, cap := 96.0) -> float:
+	var actor: ActorState = actors.get(actor_id)
+	if actor == null:
+		return 0.0
+	if actor.state == State.SAGE:
+		actor.sage_timer = 0.0
+		_idle(actor)
+	var upper := maxf(actor.desire, cap) if delta_amount > 0.0 else 96.0
+	actor.desire = clampf(actor.desire + delta_amount, 0.0, upper)
+	return actor.desire
+
+
+func clear_sage(actor_id: String) -> bool:
+	var actor: ActorState = actors.get(actor_id)
+	if actor == null or actor.state != State.SAGE:
+		return false
+	actor.sage_timer = 0.0
+	_idle(actor)
+	return true
+
+
+func force_solo_masturbate(actor_id: String, duration := 26.0) -> bool:
+	var actor: ActorState = actors.get(actor_id)
+	if actor == null:
+		return false
+	if actor.state in [State.PAIR_WALK_TO_ANCHOR, State.PAIRED_H]:
+		interrupt(actor_id)
+	if actor.state == State.SAGE:
+		actor.sage_timer = 0.0
+	actor.desire = maxf(actor.desire, 72.0)
+	_enter(actor, State.SOLO_MASTURBATE, duration)
+	return true

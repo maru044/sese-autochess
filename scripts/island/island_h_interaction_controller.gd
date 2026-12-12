@@ -21,6 +21,9 @@ const MTOON := preload("res://scripts/characters/mtoon_materials.gd")
 const MARKER := preload("res://shaders/vfx/vfx_h_anchor_marker.gdshader")
 const REVIEW_PATH := "res://assets/animations/paired_motion_review/catalog.json"
 const MAX_ACTIVE_GROUPS := 4
+const SIGNALS := preload("res://scripts/autochess/autochess_signal_magazine_logic.gd")
+const SIGNAL_ANCHOR := "__signal_adhoc__"
+const OCCUPIED_SEAT_FIT_ALLOWANCE := 0.025
 const SURFACE_CLEARANCE := 0.004
 const PLANE_ANCHOR_TYPES := ["floor_open", "bed_surface"]
 const SUSPENDED_STANDING_H_IDS := ["mmd_c63e75bc7057_all", "kk_ekiben_all"]
@@ -146,6 +149,9 @@ func set_assignment_mode(active: bool) -> bool:
 	if assignment_active == active:
 		return true
 	assignment_active = active
+	if active:
+		for id: String in _f_walks.keys():
+			_cancel_f_stage_walk(id)
 	if not logic_only:
 		if active:
 			_prior_mouse_mode = Input.mouse_mode
@@ -258,7 +264,7 @@ func _guest_role(profile: Dictionary, index: int) -> bool:
 
 
 func _fits_cast_role(row: Dictionary, profile: Dictionary, index: int) -> bool:
-	return not row.get("enemy_guest", false) or _guest_role(profile, index)
+	return not row.get("enemy_guest", false) or profile.get("category", "") == "yuri" or _guest_role(profile, index)
 
 
 func _can_use_master(profile: Dictionary) -> bool:
@@ -277,7 +283,7 @@ func get_cast_options(anchor_id: String) -> Array[Dictionary]:
 	if _state == null:
 		return []
 	var result := _state.get_purchased_operators()
-	if _phase.get_phase() in [PHASE.Phase.ENEMY_ARRIVAL, PHASE.Phase.NOON_ACTIVITY]:
+	if _phase.get_phase() in [PHASE.Phase.ENEMY_ARRIVAL, PHASE.Phase.NOON_ACTIVITY, PHASE.Phase.POST_BATTLE_REST]:
 		result.append_array(_residents.get_enemy_visitors(true))
 	for row in result:
 		row.busy_at = String(_busy.get(row.instance_id, ""))
@@ -321,15 +327,31 @@ func swap_slots(first := 0, second := 1) -> bool:
 	return true
 
 
+var _f_walks: Dictionary = {}
+
+
 func start_performance(anchor_id: String, anim_id: String, operator_ids: Array) -> Dictionary:
-	if not _anchor_available(anchor_id):
+	var prepared := _prepare_performance(anchor_id, anim_id, operator_ids)
+	if not prepared.ok:
+		return prepared
+	_commit_performance(anchor_id, anim_id, operator_ids, prepared)
+	return {"ok": true, "origin": prepared.fit.origin}
+
+
+func _has_manual_capacity(anchor_id: String, replacing_master: bool) -> bool:
+	var manual_count := get_manual_group_count() + _f_walks.size() - int(_f_walks.has(anchor_id))
+	return (_groups.has(anchor_id) and not is_autonomous_group(anchor_id)) or replacing_master or manual_count < MAX_ACTIVE_GROUPS
+
+
+func _prepare_performance(anchor_id: String, anim_id: String, operator_ids: Array, synthetic_fit: Dictionary = {}) -> Dictionary:
+	if not can_assign() or (synthetic_fit.is_empty() and not _anchor_available(anchor_id)):
 		return {"ok": false, "reason": "phase_or_anchor"}
-	var fit := catalog.compute_group_transform(anchor_id, anim_id)
+	var fit := catalog.compute_group_transform(anchor_id, anim_id) if synthetic_fit.is_empty() else synthetic_fit
 	if fit.is_empty():
 		return {"ok": false, "reason": "incompatible"}
 	var wants_master := MASTER_ID in operator_ids
 	var replacing_master := wants_master and not _master_anchor.is_empty() and _master_anchor != anchor_id
-	if (not _groups.has(anchor_id) or is_autonomous_group(anchor_id)) and not replacing_master and get_manual_group_count() >= MAX_ACTIVE_GROUPS:
+	if not _has_manual_capacity(anchor_id, replacing_master):
 		return {"ok": false, "reason": "capacity"}
 	var profile := catalog.get_animation_profile(anim_id)
 	if operator_ids.size() != int(profile.actor_count):
@@ -364,25 +386,35 @@ func start_performance(anchor_id: String, anim_id: String, operator_ids: Array) 
 	var staged := _stage_group(pack, profile, cast, fit)
 	if staged.is_empty():
 		return {"ok": false, "reason": "asset"}
+	return {"ok": true, "staged": staged, "profile": profile, "fit": fit, "members": members,
+		"includes_master": includes_master, "replacing_master": replacing_master}
+
+
+func _commit_performance(anchor_id: String, anim_id: String, operator_ids: Array, prepared: Dictionary) -> void:
+	_cancel_f_stage_walk(anchor_id)
 	manual_performance_starting.emit(anchor_id, operator_ids)
 	stop_performance(anchor_id)
-	if replacing_master:
+	if prepared.replacing_master and not _master_anchor.is_empty():
 		stop_performance(_master_anchor)
 	if _groups.size() >= MAX_ACTIVE_GROUPS:
 		for active: String in _groups.keys():
 			if is_autonomous_group(active):
 				stop_performance(active)
 				break
-	_install_performance(anchor_id, anim_id, operator_ids, members, includes_master, staged, fit, profile)
+	if prepared.has("signal_surface"):
+		_anchor_rows[anchor_id] = prepared.signal_surface
+	_install_performance(anchor_id, anim_id, operator_ids, prepared.members, prepared.includes_master,
+		prepared.staged, prepared.fit, prepared.profile)
 	set_assignment_mode(false)
-	return {"ok": true, "origin": fit.origin}
 
 
 func _install_performance(anchor_id: String, anim_id: String, operator_ids: Array, members: Dictionary,
 		includes_master: bool, staged: Dictionary, fit: Dictionary, profile: Dictionary, autonomous := false) -> void:
 	if daily_slots != null:
-		daily_slots.begin_h(anchor_id)
-		if includes_master:
+		daily_slots.begin_h(anchor_id, not staged.get("signal_service", false))
+		for mutex: String in staged.get("signal_mutexes", []):
+			daily_slots.begin_h(mutex, false)
+		if includes_master and not staged.get("preserve_seat", false):
 			daily_slots.vacate_owner(DAILY.PLAYER_ID)
 	for id in members:
 		_busy[id] = anchor_id
@@ -393,6 +425,7 @@ func _install_performance(anchor_id: String, anim_id: String, operator_ids: Arra
 	staged.animation = anim_id
 	var surface: Dictionary = _anchor_rows[anchor_id]
 	staged.anchor_type = str(surface.anchor_type)
+	staged.zone_id = str(surface.zone_id)
 	staged.support_mode = str(profile.get("support_mode", ""))
 	staged.surface_y = float(surface.floor_world_y) + float(surface.surface_rel_y)
 	staged.hand_slot = int(profile.get("hand_contact_slot", -1))
@@ -412,7 +445,7 @@ func _install_performance(anchor_id: String, anim_id: String, operator_ids: Arra
 func get_autonomous_pair_anchors() -> Dictionary:
 	var available := {}
 	for id: String in _pair_profiles:
-		if not _anchor_available(id) or _groups.has(id) or _autonomous_reservations.has(id):
+		if not _anchor_available(id) or _groups.has(id) or _autonomous_reservations.has(id) or _f_walks.has(id):
 			continue
 		if daily_slots != null and daily_slots.h_furniture_occupied(id):
 			continue
@@ -501,6 +534,10 @@ func stop_performance(anchor_id: String) -> bool:
 	speech_performance_ended.emit(_speech_uid(row.group))
 	if daily_slots != null:
 		daily_slots.end_h(anchor_id)
+		for mutex: String in row.get("signal_mutexes", []):
+			daily_slots.end_h(mutex)
+	if anchor_id == SIGNAL_ANCHOR:
+		_anchor_rows.erase(anchor_id)
 	if _master_anchor == anchor_id:
 		_master_anchor = ""
 		if is_instance_valid(_player):
@@ -522,15 +559,24 @@ func stop_performance(anchor_id: String) -> bool:
 
 
 func stop_all_performances() -> void:
+	for anchor_id: String in _f_walks.keys():
+		_cancel_f_stage_walk(anchor_id)
 	for anchor_id: String in _groups.keys():
 		stop_performance(anchor_id)
 
 
 func stop_priority_performance() -> bool:
+	for anchor_id: String in _f_walks.keys():
+		if _f_walks[anchor_id].prepared.includes_master:
+			_cancel_f_stage_walk(anchor_id)
+			return true
 	if not _master_anchor.is_empty():
 		return stop_performance(_master_anchor)
 	if _groups.is_empty():
-		return false
+		if _f_walks.is_empty():
+			return false
+		_cancel_f_stage_walk(_f_walks.keys()[0])
+		return true
 	var player_position := _player.global_position if is_instance_valid(_player) else global_position
 	var nearest := ""
 	var nearest_distance := INF
@@ -549,6 +595,371 @@ func get_performance_root(anchor_id: String) -> Node3D:
 
 func get_active_group_count() -> int:
 	return _groups.size()
+
+
+func signal_cast_available(anim_id: String, id: int, anchor_id := SIGNAL_ANCHOR) -> bool:
+	var profile := catalog.get_animation_profile(anim_id)
+	if not _valid_signal_profile(anim_id, profile):
+		return false
+	var master_slot := int(profile.default_master_slot)
+	for row: Dictionary in get_cast_options(anchor_id):
+		if int(row.instance_id) != id or not row.available:
+			continue
+		for index in int(profile.actor_count):
+			if index != master_slot and _fits_cast_role(row, profile, index):
+				return true
+	return false
+
+
+func master_service_committed() -> bool:
+	return not _master_anchor.is_empty() or _f_walks.values().any(func(walk: Dictionary) -> bool:
+		return bool(walk.prepared.includes_master))
+
+
+func can_reserve_signal_stage(anchor_id := SIGNAL_ANCHOR) -> bool:
+	return (can_assign() and not master_service_committed() and _has_manual_capacity(anchor_id, false)
+		and not _groups.has(anchor_id) and not _autonomous_reservations.has(anchor_id) and not _f_walks.has(anchor_id))
+
+
+func _signal_stage_space_free(center: Vector3) -> bool:
+	for group: Dictionary in _groups.values():
+		if is_instance_valid(group.group):
+			var offset: Vector3 = group.group.global_position - center
+			if absf(offset.y) < 0.75 and offset.slide(Vector3.UP).length() < 1.55:
+				return false
+	return true
+
+
+func signal_seat_fits(anim_id: String, seat: Dictionary) -> bool:
+	var profile := catalog.get_animation_profile(anim_id)
+	return (_valid_signal_profile(anim_id, profile) and not seat.is_empty() and profile.support_mode == "fixed_height"
+		and ("chair_seat" in profile.allowed_anchor_types or "sofa_seat" in profile.allowed_anchor_types)
+		and absf(float(seat.height) - float(profile.reference_surface_y)) <= float(profile.height_tolerance_m) + OCCUPIED_SEAT_FIT_ALLOWANCE)
+
+
+func nearest_signal_floor(anim_id: String, from: Vector3, validate := Callable()) -> Dictionary:
+	var best := {}
+	var distance := INF
+	for id: String in _anchor_rows:
+		var anchor: Dictionary = _anchor_rows[id]
+		if anchor.anchor_type != "floor_open" or not _anchor_available(id) or not can_reserve_signal_stage(id):
+			continue
+		if daily_slots != null and daily_slots.h_furniture_occupied(id):
+			continue
+		var fit := catalog.compute_group_transform(id, anim_id)
+		if fit.is_empty():
+			continue
+		var point := autonomous_anchor_point(id)
+		if absf(point.y - from.y) > 0.72:
+			continue
+		var score := from.distance_to(point)
+		if score < distance and score <= SIGNALS.NEAR_RADIUS and _signal_stage_space_free(fit.origin):
+			if validate.is_valid() and not bool(validate.call(fit.origin, fit.standing_normal)):
+				continue
+			distance = score
+			best = {"id": id, "point": point, "origin": fit.origin, "forward": fit.standing_normal}
+	return best
+
+
+func _valid_signal_profile(anim_id: String, profile: Dictionary) -> bool:
+	return (anim_id in SIGNALS.all_signal_animation_ids() and not profile.is_empty()
+		and profile.category in ["oral", "intimate_daily", "threesome"] and int(profile.actor_count) in [2, 3]
+		and int(profile.default_master_slot) >= 0 and int(profile.default_master_slot) < int(profile.actor_count))
+
+
+func start_adhoc_master_service(anim_id: String, partner_ids: Array, origin: Vector3, yaw: float,
+		seat: Dictionary = {}, authored_anchor := "") -> Dictionary:
+	var profile := catalog.get_animation_profile(anim_id)
+	if not _valid_signal_profile(anim_id, profile) or partner_ids.size() != int(profile.actor_count) - 1:
+		return {"ok": false, "reason": "invalid_signal_cast"}
+	var anchor_id := SIGNAL_ANCHOR if authored_anchor.is_empty() else authored_anchor
+	if not is_instance_valid(_player) or not can_reserve_signal_stage(anchor_id):
+		return {"ok": false, "reason": "stage_busy"}
+	if not seat.is_empty() and (not signal_seat_fits(anim_id, seat) or daily_slots == null
+			or not daily_slots.has_claim(DAILY.PLAYER_ID, int(seat.token))
+			or daily_slots.claim_slot(DAILY.PLAYER_ID) != seat.slot_id
+			or daily_slots.get_status(seat.slot_id) != DAILY.Status.OCCUPIED):
+		return {"ok": false, "reason": "seat_changed"}
+	if seat.is_empty() and profile.support_mode == "fixed_height":
+		return {"ok": false, "reason": "seat_required"}
+
+	var slots := partner_ids.duplicate()
+	slots.insert(int(profile.default_master_slot), MASTER_ID)
+	var surface := {}
+	var fit := {}
+	var mutexes: Array = seat.get("mutex", [])
+	if authored_anchor.is_empty():
+		if not _signal_stage_space_free(origin):
+			return {"ok": false, "reason": "occupied_space"}
+		var forward := Vector3(sin(yaw), 0.0, cos(yaw))
+		var floor_id := "B1" if origin.y < 2.2 else ("L2" if origin.y >= 6.5 else "L1")
+		var zone := str(seat.get("zone_id", _residents.follower_location_zone_at(origin)))
+		var height := float(seat.get("height", 0.0))
+		if daily_slots != null and not daily_slots.signal_furniture_available(origin, mutexes, str(seat.get("slot_id", ""))):
+			return {"ok": false, "reason": "occupied_space"}
+		var reference: Array = profile.reference_facing_xz
+		var turn := yaw - atan2(float(reference[0]), float(reference[1])) + deg_to_rad(float(profile.get("yaw_offset_deg", 0.0)))
+		var basis := Basis(Vector3.UP, turn)
+		var contact: Array = profile.reference_contact_xz
+		var delta_y := height - float(profile.reference_surface_y) if not seat.is_empty() and not profile.get("keep_ground_height", false) else 0.0
+		var root := origin + Vector3.UP * (float(profile.root_y_offset) + delta_y)
+		root += forward * float(profile.get("anchor_inset_m", 0.0)) - basis * Vector3(float(contact[0]), 0.0, float(contact[1]))
+		fit = {"transform": Transform3D(basis, root), "origin": root, "standing_normal": forward,
+			"disable_furniture_collision": not seat.is_empty()}
+		surface = {"id": anchor_id, "name": "即时信号", "zone_id": zone if not zone.is_empty() else "l1_lounge",
+			"floor_id": floor_id, "anchor_type": "floor_open" if seat.is_empty() else "chair_seat",
+			"world_origin": [origin.x, origin.y, origin.z], "interact_pos": [origin.x, origin.y, origin.z],
+			"floor_world_y": origin.y, "surface_rel_y": height, "collision_rel_y": height,
+			"facing_normal": [forward.x, forward.z], "max_actors": int(profile.actor_count),
+			"allowed_phases": [_phase.get_clock_text()]}
+	elif (not seat.is_empty() or _anchor_rows.get(anchor_id, {}).get("anchor_type") != "floor_open"
+			or (daily_slots != null and daily_slots.h_furniture_occupied(anchor_id))):
+		return {"ok": false, "reason": "incompatible"}
+
+	var prepared := _prepare_performance(anchor_id, anim_id, slots, fit)
+	if not prepared.ok:
+		return prepared
+	prepared.staged.signal_service = true
+	prepared.staged.preserve_seat = not seat.is_empty()
+	prepared.staged.signal_mutexes = mutexes
+	if not surface.is_empty():
+		prepared.signal_surface = surface
+	_commit_performance(anchor_id, anim_id, slots, prepared)
+	return {"ok": true, "anchor_id": anchor_id, "anim_id": anim_id, "origin": prepared.fit.origin}
+
+
+func is_signal_performance(anchor_id: String) -> bool:
+	return bool(_groups.get(anchor_id, {}).get("signal_service", false))
+
+
+func find_actor_group(instance_id: int) -> Dictionary:
+	for anchor_id: String in _groups:
+		var group: Dictionary = _groups[anchor_id]
+		var slots: Array = group.get("slots", [])
+		if instance_id in slots:
+			var actor_index := slots.find(instance_id)
+			var root: Node3D = group.group
+			var position := root.global_position
+			if actor_index < group.actors.size():
+				var avatar: MOTION = group.actors[actor_index]
+				if is_instance_valid(avatar):
+					position = avatar.global_position
+			var profile := catalog.get_animation_profile(str(group.get("animation", "")))
+			var top := int(profile.get("default_master_slot", -1))
+			return {
+				"anchor_id": anchor_id, "stage_id": root.get_instance_id(), "position": position,
+				"ready": bool(group.ready), "can_replace_top": slots.size() == 2 and top >= 0 and top < 2,
+				"animation": str(group.get("animation", "")),
+				"slots": slots.duplicate(),
+				"autonomous": bool(group.get("autonomous", false)),
+				"includes_master": MASTER_ID in slots,
+			}
+	return {}
+
+
+func replace_top_with_master(anchor_id: String, expected_stage := 0) -> Dictionary:
+	if not _groups.has(anchor_id):
+		return {"ok": false, "reason": "no_active_group"}
+	var group: Dictionary = _groups[anchor_id]
+	if (expected_stage != 0 and group.group.get_instance_id() != expected_stage) or not group.ready:
+		return {"ok": false, "reason": "stage_changed"}
+	var anim_id := str(group.get("animation", ""))
+	var slots: Array = group.get("slots", []).duplicate()
+	var profile := catalog.get_animation_profile(anim_id)
+	var top_slot := int(profile.get("default_master_slot", -1))
+	if slots.size() != 2 or MASTER_ID in slots or top_slot < 0 or top_slot >= slots.size():
+		return {"ok": false, "reason": "invalid_slots"}
+	var replaced_id := int(slots[top_slot])
+	slots[top_slot] = MASTER_ID
+	var prepared := _prepare_performance(anchor_id, anim_id, slots)
+	if not prepared.ok:
+		return prepared
+	prepared.staged.elapsed = group.elapsed
+	for actor: MOTION in prepared.staged.actors:
+		actor.sample_time(float(group.elapsed))
+	_commit_performance(anchor_id, anim_id, slots, prepared)
+	return {"ok": true, "replaced_id": replaced_id, "anchor_id": anchor_id, "anim_id": anim_id}
+
+
+func find_nearest_anchor_for_categories(from_pos: Vector3, categories: Array, actor_count := 2,
+		require_master_support := true, participants: Array[int] = []) -> Dictionary:
+	var best_anchor := ""
+	var best_animations: Array[Dictionary] = []
+	var best_score := INF
+	for anchor_id: String in _anchor_rows:
+		if not _anchor_available(anchor_id) or _groups.has(anchor_id) or _autonomous_reservations.has(anchor_id) or _f_walks.has(anchor_id):
+			continue
+		if daily_slots != null and daily_slots.h_furniture_occupied(anchor_id):
+			continue
+		var actions := catalog.list_compatible_animations_for_anchor(anchor_id)
+		var matched: Array[Dictionary] = []
+		var options := {}
+		for row: Dictionary in get_cast_options(anchor_id):
+			if row.available:
+				options[int(row.instance_id)] = row
+		if not participants.all(func(id: int) -> bool: return options.has(id)):
+			continue
+		for act: Dictionary in actions:
+			if int(act.get("actor_count", 0)) != actor_count:
+				continue
+			if str(act.get("category", "")) not in categories:
+				continue
+			var profile := catalog.get_animation_profile(str(act.id))
+			var top := int(profile.get("default_master_slot", -1))
+			if top < 0 and str(profile.category) == "yuri":
+				top = 1
+			if require_master_support and (not _can_use_master(profile) or top < 0 or top >= actor_count):
+				continue
+			var slots: Array = participants.duplicate()
+			if require_master_support and participants.size() == actor_count - 1:
+				slots.insert(top, MASTER_ID)
+			if slots.size() == 2 and not require_master_support and not _cast_roles_match(slots, options, profile):
+				slots.reverse()
+			if slots.size() == actor_count and not _cast_roles_match(slots, options, profile):
+				continue
+			matched.append({"anim_id": str(act.id), "slots": slots})
+		if matched.is_empty():
+			continue
+		var pt := autonomous_anchor_point(anchor_id)
+		var floor_penalty := 0.0 if absf(pt.y - from_pos.y) < 1.8 else 18.0
+		var score := Vector2(pt.x - from_pos.x, pt.z - from_pos.z).length() + floor_penalty
+		if not participants.is_empty() and absf(pt.y - from_pos.y) >= 1.8:
+			for id: int in participants:
+				score += _residents.spa_route(_residents.get_resident_position(id), pt).size() * 0.15
+		if score < best_score:
+			best_score = score
+			best_anchor = anchor_id
+			best_animations = matched
+	if best_anchor.is_empty():
+		return {}
+	best_animations.shuffle()
+	if not require_master_support:
+		best_animations.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return catalog.get_animation_profile(a.anim_id).category == "yuri" 				and catalog.get_animation_profile(b.anim_id).category != "yuri")
+	return {
+		"anchor_id": best_anchor, "anim_id": best_animations[0].anim_id,
+		"point": autonomous_anchor_point(best_anchor), "choices": best_animations,
+	}
+
+
+func _cast_roles_match(slots: Array, options: Dictionary, profile: Dictionary) -> bool:
+	for index in slots.size():
+		var id: int = slots[index]
+		if id != MASTER_ID and (not options.has(id) or not _fits_cast_role(options[id], profile, index)):
+			return false
+	return true
+
+
+func start_master_f_h(resident_id: int, categories: Array, from_pos: Vector3) -> Dictionary:
+	return _start_f_performance(find_nearest_anchor_for_categories(from_pos, categories, 2, true, [resident_id]))
+
+
+func start_yuri_pair_h(first_id: int, second_id: int, from_pos: Vector3) -> Dictionary:
+	if first_id == second_id:
+		return {"ok": false, "reason": "invalid_cast"}
+	var pick := find_nearest_anchor_for_categories(from_pos, ["yuri", "oral", "foreplay", "intimate_daily"], 2, false, [first_id, second_id])
+	return _start_f_performance(pick)
+
+
+func _start_f_performance(pick: Dictionary) -> Dictionary:
+	if pick.is_empty():
+		return {"ok": false, "reason": "no_compatible_anchor"}
+	var result := {"ok": false, "reason": "no_compatible_animation"}
+	var anchor_id: String = pick.anchor_id
+	for choice: Dictionary in pick.choices:
+		var anim_id: String = choice.anim_id
+		var slots: Array = choice.slots
+		var ids := slots.filter(func(id: int) -> bool: return id != MASTER_ID)
+		if not ids.all(_residents.can_walk_to_f_stage):
+			return {"ok": false, "reason": "cast_unavailable"}
+		result = _prepare_performance(anchor_id, anim_id, slots)
+		if not result.ok:
+			continue
+		if _queue_f_stage_walk(anchor_id, anim_id, slots, result):
+			return {"ok": true, "anchor_id": anchor_id, "anim_id": anim_id}
+		return {"ok": false, "reason": "cast_unavailable"}
+	return result
+
+
+func _queue_f_stage_walk(id: String, anim: String, slots: Array, prepared: Dictionary) -> bool:
+	var master_busy := _f_walks.values().any(func(walk: Dictionary) -> bool: return walk.prepared.includes_master)
+	if prepared.includes_master and (master_busy or _player.daily_walk_target.is_finite() or _player.corpse_dragging):
+		prepared.staged.group.queue_free()
+		return false
+	manual_performance_starting.emit(id, slots)
+	var acquired: Array[int] = []
+	for member: int in prepared.members:
+		if not _residents.begin_f_stage_walk(member):
+			for owner: int in acquired:
+				_residents.end_autonomous_control(owner, RESIDENTS.CONTROL_F_STAGE)
+			prepared.staged.group.queue_free()
+			return false
+		acquired.append(member)
+
+	var point := autonomous_anchor_point(id)
+	var water := _residents.autonomous_water_access(_anchor_rows[id])
+	var side := Vector3.RIGHT
+	var slot_index := 0
+	for member: int in acquired:
+		var goal := point + side * (-0.34 if slot_index == 0 else 0.34)
+		_residents.set_autonomous_destination(member, goal, water, RESIDENTS.CONTROL_F_STAGE)
+		slot_index += 1
+	var master_route := PackedVector3Array()
+	if prepared.includes_master:
+		if daily_slots != null:
+			daily_slots.vacate_owner(DAILY.PLAYER_ID)
+		var dry_point := water[0] if not water.is_empty() else point + side * 0.42
+		master_route = _residents.spa_route(_player.global_position, dry_point)
+		_player.daily_walk_target = master_route[0]
+
+	if daily_slots != null:
+		daily_slots.begin_h(id, false)
+	_f_walks[id] = {"anim": anim, "slots": slots, "prepared": prepared, "members": acquired,
+		"master_route": master_route, "master_goal": master_route[-1] if not master_route.is_empty() else Vector3.INF,
+		"remaining": 25.0}
+	return true
+
+
+func _step_f_stage_walks(delta: float) -> void:
+	for id: String in _f_walks.keys():
+		var walk: Dictionary = _f_walks[id]
+		walk.remaining -= delta
+		if walk.remaining <= 0.0 or not _anchor_available(id) or not walk.members.all(func(actor: int) -> bool:
+			return _residents.owns_resident_control(actor, RESIDENTS.CONTROL_F_STAGE) and _residents.tactile_resident_id != actor):
+			_cancel_f_stage_walk(id)
+			continue
+		var arrived := true
+		for member: int in walk.members:
+			arrived = _residents.step_autonomous_walk(member, delta, RESIDENTS.CONTROL_F_STAGE) and arrived
+		var route: PackedVector3Array = walk.master_route
+		if walk.prepared.includes_master:
+			while not route.is_empty() and _player.global_position.distance_to(route[0]) < 0.30:
+				route.remove_at(0)
+			walk.master_route = route
+			_player.daily_walk_target = route[0] if not route.is_empty() else Vector3.INF
+			if route.is_empty() and _player.global_position.distance_to(walk.master_goal) > 1.3:
+				_cancel_f_stage_walk(id)
+				continue
+		if not arrived or not route.is_empty():
+			continue
+		_f_walks.erase(id)
+		_commit_performance(id, str(walk.anim), walk.slots, walk.prepared)
+
+
+func _cancel_f_stage_walk(id: String) -> void:
+	if not _f_walks.has(id):
+		return
+	var walk: Dictionary = _f_walks[id]
+	_f_walks.erase(id)
+	if walk.prepared.includes_master and is_instance_valid(_player):
+		_player.daily_walk_target = Vector3.INF
+	if is_instance_valid(_residents):
+		for actor: int in walk.members:
+			_residents.end_autonomous_control(actor, RESIDENTS.CONTROL_F_STAGE)
+	if is_instance_valid(walk.prepared.staged.group):
+		walk.prepared.staged.group.queue_free()
+	if daily_slots != null:
+		daily_slots.end_h(id)
 
 
 func get_marker_position(anchor_id: String) -> Vector3:
@@ -671,9 +1082,9 @@ func _speech_uid(group: Node3D) -> String:
 	return "stage:%d" % group.get_instance_id()
 
 
-func _publish_speech_performance(id: String, row: Dictionary) -> void:
+func _publish_speech_performance(_id: String, row: Dictionary) -> void:
 	var speakers: Array[Dictionary] = []
-	var zone: String = _anchor_rows[id].zone_id
+	var zone: String = row.zone_id
 	for i in row.actors.size():
 		var cast: Dictionary = row.speech_cast[i]
 		var owner := int(row.slots[i])
@@ -713,6 +1124,10 @@ func _step_performances(delta: float) -> void:
 				support_actor.fit_palm_to_surface(side, row.hand_point, row.hand_normal, row.hand_depth)
 			support_actor.skeleton.force_update_all_bone_transforms()
 		var h_cat: String = str(row.get("category", ""))
+		if row.get("signal_service", false) and row.animation == "kk_munemomare_tekoki_all":
+			continue
+		if row.get("signal_service", false) and row.animation == "kk_fera_and_tekoki_all":
+			h_cat = "oral"
 		for actor: MOTION in row.actors:
 			if LUMINE_STRAPON.is_visible_on(actor):
 				LUMINE_STRAPON.update_soft_aim(actor, row.actors, delta, h_cat)
@@ -736,11 +1151,13 @@ func _stop_battle_conflicting_performances() -> bool:
 
 
 func _on_phase_changed(_old: int, next: int, _day_index: int) -> void:
+	for id: String in _f_walks.keys():
+		_cancel_f_stage_walk(id)
 	if next in [PHASE.Phase.BATTLE_PREP, PHASE.Phase.BATTLE]:
 		var stopped_deployed := _stop_battle_conflicting_performances()
 		if stopped_deployed and next == PHASE.Phase.BATTLE and is_instance_valid(_residents):
 			_residents.complete_board_arrivals_immediately()
-	elif next not in [PHASE.Phase.ENEMY_ARRIVAL, PHASE.Phase.NOON_ACTIVITY]:
+	elif next not in [PHASE.Phase.ENEMY_ARRIVAL, PHASE.Phase.NOON_ACTIVITY, PHASE.Phase.POST_BATTLE_REST]:
 		for anchor_id: String in _groups.keys():
 			if is_autonomous_group(anchor_id):
 				continue
@@ -784,6 +1201,10 @@ func _on_transaction(operation: StringName, result: Dictionary) -> void:
 
 
 func _on_terminal_changed(open: bool) -> void:
+	if open:
+		for id: String in _f_walks.keys():
+			if _f_walks[id].prepared.includes_master:
+				_cancel_f_stage_walk(id)
 	if open and assignment_active:
 		set_assignment_mode(false)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -821,6 +1242,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if not _f_walks.is_empty():
+		_step_f_stage_walks(delta)
 	if not _groups.is_empty():
 		_step_performances(delta)
 	if assignment_active and not logic_only:

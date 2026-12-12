@@ -196,6 +196,13 @@ func has_contact_session() -> bool:
 	return _current != null
 
 
+func get_resident_contact_progress() -> Dictionary:
+	var id := get_contact_resident_id()
+	if id <= 0 or not is_instance_valid(_current.component):
+		return {}
+	return {"id": id, "arousal": _current.component.arousal, "climax": _current.component._climax_timer > 0.1}
+
+
 func get_contact_resident_id() -> int:
 	if _current != null and (_current.source == _home or _current.source is PERFORMANCES):
 		return _current.owner_id

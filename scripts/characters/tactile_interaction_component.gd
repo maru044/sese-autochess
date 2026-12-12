@@ -503,15 +503,20 @@ func _pulse_wince_if_needed() -> void:
 		return
 	var drv: Object = actor.expression_driver
 	var wince := 0.0
+	var surprised := 0.0
+	var active_touch := held >= 0
 	if _climax_timer > (CLIMAX_DURATION - 1.3):
 		var u := (CLIMAX_DURATION - _climax_timer) / 1.3
 		wince = sin(clampf(u, 0.0, 1.0) * PI) * 0.92
-	elif held >= 0 and _hold_time < 0.45:
-		wince = sin(clampf(_hold_time / 0.45, 0.0, 1.0) * PI) * 0.85
+	elif active_touch and _hold_time < 0.45:
+		var u := _hold_time / 0.45
+		surprised = sin(clampf(u, 0.0, 1.0) * PI) * 0.28
 	if externally_driven:
 		_restore_external_face()
-	if wince > 0.02 and drv.has_method("apply_weights"):
-		var blush := clampf(arousal * 0.8 + 0.25, 0.0, 0.85)
+	if not drv.has_method("apply_weights"):
+		return
+	if wince > 0.02:
+		var blush := clampf(arousal * 0.8 + 0.35, 0.0, 0.88)
 		if externally_driven:
 			_base_face = drv.get_last_weights()
 			_overlaid_face = _base_face.duplicate()
@@ -520,6 +525,14 @@ func _pulse_wince_if_needed() -> void:
 			drv.apply_weights(_overlaid_face)
 		else:
 			drv.apply_weights({"wince": wince, "blush": blush})
+	elif externally_driven and active_touch:
+		var blush := clampf(arousal * 0.8 + 0.38, 0.0, 0.85)
+		_base_face = drv.get_last_weights()
+		_overlaid_face = _base_face.duplicate()
+		_overlaid_face["blush"] = maxf(blush, float(_base_face.get("blush", 0.0)))
+		if surprised > 0.02:
+			_overlaid_face["surprised"] = maxf(surprised, float(_base_face.get("surprised", 0.0)))
+		drv.apply_weights(_overlaid_face)
 
 
 func _restore_external_face() -> void:

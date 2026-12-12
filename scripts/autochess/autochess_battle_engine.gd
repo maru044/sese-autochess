@@ -36,6 +36,7 @@ var _last_tick: Dictionary = {}
 var _skills := SKILLS.new()
 var _extended_rules := true
 var smart_retargeting := true
+var enemy_stat_multiplier := 1.0
 var _player_factions: Dictionary = {}
 var _enemy_factions: Dictionary = {}
 var _first_death_tick := 0
@@ -286,6 +287,10 @@ func _build_unit(row: Variant, side: StringName) -> Dictionary:
 	if data.is_empty() or id == 0 or star not in [1, 2, 3] or not _valid_cell(cell) or (cell.y < 5) != (side == &"player"):
 		return {}
 	var unit := scaled_stats(data, star)
+	if side == &"enemy":
+		# Apply difficulty once, after star/cost scaling and before team bonuses.
+		unit.max_hp = maxf(1.0, float(unit.max_hp) * enemy_stat_multiplier)
+		unit.atk = maxf(1.0, float(unit.atk) * enemy_stat_multiplier)
 	var skill := _catalog.get_skill(data.char_id) if _extended_rules else {}
 	unit.merge({
 		"id": id, "char_id": data.char_id, "class_id": data.class_id, "faction_id": data.faction_id,

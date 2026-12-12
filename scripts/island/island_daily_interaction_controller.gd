@@ -6,6 +6,7 @@ const PLAYER := preload("res://scripts/world_character_controller.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const TRANSITION := SLOTS.TRANSITION
 const RANGE_M := 2.6
+const SIGNAL_WAVE_TIME := 0.64
 const ANGLE_COS := 0.819152
 
 enum State { IDLE, APPROACH, ENTER, OCCUPY, EXIT }
@@ -28,6 +29,7 @@ var _logic_only := false
 var _flash: MeshInstance3D
 var _flash_material: StandardMaterial3D
 var _flash_tween: Tween
+var _signal_wave_remaining := 0.0
 
 
 func bind(player: PLAYER, slots: SLOTS, logic_only := false) -> void:
@@ -35,6 +37,7 @@ func bind(player: PLAYER, slots: SLOTS, logic_only := false) -> void:
 	_slots = slots
 	_logic_only = logic_only
 	_slots.vacate_requested.connect(_on_vacate)
+	player.signal_wave_requested.connect(_on_signal_wave)
 
 
 func choose_slot(position: Vector3, camera_direction: Vector3, body_direction: Vector3, check_sight := false) -> Dictionary:
@@ -138,6 +141,25 @@ func check_phase() -> void:
 		try_exit()
 
 
+func occupied_signal_seat() -> Dictionary:
+	if state != State.OCCUPY or _slot.get("activity_type") not in ["sit", "dine"] or not _slots.has_claim(SLOTS.PLAYER_ID, _token):
+		return {}
+	var support: Vector3 = _slot.seat_pos
+	var floor_y: float = _slot.get("support_floor_y", _slot.approach_pos.y)
+	return {"slot_id": _slot.slot_id, "token": _token, "position": Vector3(support.x, floor_y, support.z),
+		"height": support.y - floor_y, "yaw": float(_slot.facing_yaw), "zone_id": str(_slot.zone_id),
+		"floor_id": str(_slot.floor_id), "mutex": _slot.mutex_h_anchor_ids.duplicate()}
+
+
+func _on_signal_wave() -> void:
+	if not occupied_signal_seat().is_empty():
+		_signal_wave_remaining = SIGNAL_WAVE_TIME
+
+
+func clear_signal_wave() -> void:
+	_signal_wave_remaining = 0.0
+
+
 func has_activity() -> bool:
 	return state != State.IDLE
 
@@ -156,6 +178,7 @@ func try_exit() -> bool:
 
 
 func interrupt() -> void:
+	clear_signal_wave()
 	if state == State.IDLE:
 		return
 	if state != State.APPROACH and is_instance_valid(_player):
@@ -184,6 +207,8 @@ func interrupt() -> void:
 
 func _on_vacate(owner: int, token: int) -> void:
 	if owner == SLOTS.PLAYER_ID and token == _token:
+		if is_instance_valid(_player) and _player.is_h_performance_view_active():
+			_player.end_h_performance_view()
 		interrupt()
 
 
@@ -209,8 +234,9 @@ func _process(delta: float) -> void:
 
 
 func step_logic(delta: float) -> void:
-	if state == State.IDLE:
+	if state == State.IDLE or not is_instance_valid(_player) or _player.is_h_performance_view_active():
 		return
+	_signal_wave_remaining = maxf(0.0, _signal_wave_remaining - delta)
 	_elapsed += delta
 	if state == State.APPROACH:
 		var target := _approach_route[_approach_index]
@@ -258,6 +284,23 @@ func _sample_pose(delta: float) -> void:
 		_player.visual.add_child(_sampler)
 		_sampler.begin_pose_blend()
 	_sampler.sample_daily_activity(_slots, _slot, _transition, occupation, _elapsed, delta)
+	if _signal_wave_remaining > 0.0 and state == State.OCCUPY:
+		_sample_signal_wave()
+
+
+func _sample_signal_wave() -> void:
+	var rig := _sampler.skeleton
+	var bones := _sampler.semantic_bones
+	var upper: int = bones.RightUpperArm
+	var lower: int = bones.RightLowerArm
+	var hand: int = bones.RightHand
+	var t := 1.0 - _signal_wave_remaining / SIGNAL_WAVE_TIME
+	var amount := sin(PI * t)
+	var shoulder := rig.to_global(rig.get_bone_global_pose(upper).origin)
+	var frame := _player.visual.global_basis.orthonormalized()
+	var swing := sin(TAU * 2.0 * t) * 0.055
+	var target := shoulder + frame * Vector3(-0.16 + swing, 0.15, 0.18)
+	MOTION._fit_arm_segment(rig, upper, lower, hand, rig.to_local(target), 1.0, amount * 0.78)
 
 
 func _pulse(point: Vector3, tint: Color) -> void:

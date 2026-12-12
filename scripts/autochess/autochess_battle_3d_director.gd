@@ -47,7 +47,10 @@ const AOE := Color("#c697ff")
 enum State { INACTIVE, LOADING, AWAITING_NEXT_TICK, MOVING, ACTING, EXECUTION_RESOLVE, REPORT }
 
 
+const EXHIBIT := preload("res://scripts/autochess/autochess_actor_exhibit.gd")
+
 class Fighter:
+	var exhibit: EXHIBIT
 	var id := 0
 	var character: StringName
 	var allied := true
@@ -118,6 +121,7 @@ var _held_carry: Vector2i
 var _execution_banner: PanelContainer
 var _execution_text: Label
 var _fighters: Dictionary = {}
+var f_ui_blocked: Callable
 var _initial: Array[Dictionary] = []
 var _tick_script: Dictionary = {}
 var showcase_enabled := not OS.get_cmdline_user_args().has("--battle-vfx-stock")
@@ -178,7 +182,7 @@ func collect_tactile_targets(into: Dictionary) -> void:
 	if state != State.AWAITING_NEXT_TICK:
 		return
 	for fighter: Fighter in _fighters.values():
-		if fighter.avatar != null and is_tactile_target(fighter.avatar, fighter.id):
+		if is_instance_valid(fighter.avatar) and not fighter.avatar.get_meta("f_exhibit_active", false) and is_tactile_target(fighter.avatar, fighter.id):
 			into[fighter.avatar] = [self, fighter.id]
 
 
@@ -188,10 +192,42 @@ func is_tactile_target(avatar: MOTION, id: int) -> bool:
 		and not fighter.downed and fighter.fall_elapsed < 0.0 and avatar.is_visible_in_tree())
 
 
+func collect_f_interaction_units() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if state != State.AWAITING_NEXT_TICK:
+		return result
+	for unit: Dictionary in _engine.get_units():
+		var fighter: Fighter = _fighters.get(unit.id)
+		if not unit.alive or fighter == null or not is_instance_valid(fighter.avatar) or not is_tactile_target(fighter.avatar, fighter.id):
+			continue
+		result.append({"instance_id": fighter.id, "char_id": fighter.character, "star": int(unit.star),
+			"faction": "ally" if fighter.allied else "enemy", "position": fighter.anchor.global_position,
+			"identity": fighter.avatar.get_instance_id(), "stats": unit})
+	return result
+
+
+func start_board_exhibit(id: int, duration: float) -> bool:
+	var fighter: Fighter = _fighters.get(id)
+	if fighter == null or not is_instance_valid(fighter.avatar) or not is_tactile_target(fighter.avatar, id):
+		return false
+	if fighter.exhibit == null:
+		fighter.exhibit = EXHIBIT.new()
+	fighter.pending_pose = -1.0
+	return fighter.exhibit.start(fighter.avatar, duration)
+
+
+func _end_board_exhibits() -> void:
+	for fighter: Fighter in _fighters.values():
+		if fighter.exhibit != null:
+			fighter.exhibit.stop()
+			fighter.exhibit = null
+
+
 func next_tick() -> bool:
 	if state != State.AWAITING_NEXT_TICK:
 		return false
 	tactile_pause_ended.emit()
+	_end_board_exhibits()
 	_tick_script = _engine.step_tick()
 	_age = 0.0
 	_trail_time = 0.0
@@ -231,6 +267,7 @@ func resolve_remaining() -> void:
 	if state == State.INACTIVE or state == State.REPORT:
 		return
 	tactile_pause_ended.emit()
+	_end_board_exhibits()
 	_stats.ingest_tick(_tick_script)
 	while not _engine.finished:
 		_stats.ingest_tick(_engine.step_tick())
@@ -295,7 +332,12 @@ func _start_battle() -> void:
 	_held_carry = Vector2i.ZERO
 	_day_index = _shop.day
 	var enemies := _board.get_enemy_wave()
-	if enemies.is_empty() or not _engine.start_battle(_shop.board, enemies, 140 if preview else -1, _shop.gold):
+	var ai := _board.get_ai_opponent()
+	_engine.enemy_stat_multiplier = ai.get_stat_multiplier() if ai != null else 1.0
+	var battle_seed := 140 if preview else -1
+	if ai != null:
+		battle_seed = hash([_shop._rng.seed, _day_index, &"autochess_pve_v1"])
+	if enemies.is_empty() or not _engine.start_battle(_shop.board, enemies, battle_seed, _shop.gold):
 		push_error("Could not start PVE battle: " + _engine.last_error)
 		return
 	_shop.battle_roster_locked = true
@@ -1402,6 +1444,10 @@ func _update_falls(delta: float) -> void:
 func _sample_idle(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	for fighter: Fighter in _fighters.values():
+		if fighter.exhibit != null:
+			if fighter.exhibit.step(delta):
+				continue
+			fighter.exhibit = null
 		if (fighter.avatar == null or fighter.avatar.motion_resource != IDLE.resource_path
 				or _execution_pair.get("killer") == fighter.id):
 			continue
@@ -1559,7 +1605,11 @@ func _settle() -> Dictionary:
 	var result := _engine.get_battle_status()
 	if result.is_empty() or not result.finished:
 		return {"ok": false}
-	return _shop.record_battle_outcome(_day_index, result.won, result.enemies_defeated, result.bounty_gold, result.faction_rewards)
+	var settled := _shop.record_battle_outcome(_day_index, result.won, result.enemies_defeated, result.bounty_gold, result.faction_rewards)
+	var ai := _board.get_ai_opponent()
+	if ai != null and settled.ok and settled.get("applied", false):
+		ai.record_battle_result(_day_index, result.won, int(result.player_deaths))
+	return settled
 
 
 func _publish_recovery_roster() -> void:
@@ -1597,6 +1647,9 @@ func _publish_recovery_roster() -> void:
 
 
 func _show_report() -> void:
+	if _board != null and _board.get_ai_opponent() != null:
+		# Commit both ledgers together once the real fight finishes.
+		_settle()
 	_publish_recovery_roster()
 	_effects.clear_markers()
 	_effects.showcase.clear()
@@ -1630,6 +1683,7 @@ func _show_report() -> void:
 
 func _cleanup() -> void:
 	tactile_pause_ended.emit()
+	_end_board_exhibits()
 	_clear_execution()
 	_recovery_transport.clear()
 	for fighter: Fighter in _fighters.values():
@@ -1674,6 +1728,8 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if f_ui_blocked.is_valid() and f_ui_blocked.call():
+		return
 	if state != State.EXECUTION_RESOLVE or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
@@ -1682,6 +1738,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if f_ui_blocked.is_valid() and f_ui_blocked.call():
+		return
 	if state == State.INACTIVE or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode

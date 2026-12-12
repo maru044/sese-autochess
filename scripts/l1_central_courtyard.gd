@@ -164,7 +164,7 @@ func set_board_highlights(occupied_cells: Array[Vector2i], selected_cell: Vector
 		_write_board_cell(cell, TILE_OCCUPIED)
 	_write_board_cell(selected_cell, TILE_SELECTED)
 	_tile_state_tex.update(_tile_state_image)
-	var active := deploy_mode or not occupied_cells.is_empty() or not range_cells.is_empty()
+	var active := deploy_mode or selected_cell.x >= 0 or not occupied_cells.is_empty() or not range_cells.is_empty()
 	_board_material.set_shader_parameter("board_fx_strength", 0.85 if active else 0.0)
 
 

@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "default_difficulty": "standard",
+  "difficulties": [
+    {
+      "id": "casual",
+      "name": "轻松",
+      "description": "基础运营",
+      "interest_floor": 0,
+      "max_refreshes": 1,
+      "pursue_stars": false,
+      "prioritize_level": false,
+      "bonus_daily_gold": 0,
+      "bonus_free_refreshes": 0,
+      "bonus_daily_exp": 0,
+      "stat_multiplier": 0.88
+    },
+    {
+      "id": "standard",
+      "name": "标准",
+      "description": "均衡运营",
+      "interest_floor": 10,
+      "max_refreshes": 3,
+      "pursue_stars": true,
+      "prioritize_level": false,
+      "bonus_daily_gold": 0,
+      "bonus_free_refreshes": 0,
+      "bonus_daily_exp": 0,
+      "stat_multiplier": 1
+    },
+    {
+      "id": "hard",
+      "name": "困难",
+      "description": "精明运营",
+      "interest_floor": 15,
+      "max_refreshes": 5,
+      "pursue_stars": true,
+      "prioritize_level": true,
+      "bonus_daily_gold": 2,
+      "bonus_free_refreshes": 1,
+      "bonus_daily_exp": 0,
+      "stat_multiplier": 1.1
+    },
+    {
+      "id": "nightmare",
+      "name": "噩梦",
+      "description": "极致运营",
+      "interest_floor": 18,
+      "max_refreshes": 7,
+      "pursue_stars": true,
+      "prioritize_level": true,
+      "bonus_daily_gold": 4,
+      "bonus_free_refreshes": 2,
+      "bonus_daily_exp": 2,
+      "stat_multiplier": 1.22
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "bastion",
+      "name": "铁壁狙击",
+      "preferred_classes": [
+        "defender",
+        "sniper",
+        "support"
+      ],
+      "roll_aggressiveness": 0.85,
+      "level_priority": 1,
+      "interest_floor": 10
+    },
+    {
+      "id": "arcane",
+      "name": "奥术轰炸",
+      "preferred_classes": [
+        "caster",
+        "defender",
+        "support"
+      ],
+      "roll_aggressiveness": 1.08,
+      "level_priority": 0.95,
+      "interest_floor": 10
+    },
+    {
+      "id": "vanguard",
+      "name": "近卫突击",
+      "preferred_classes": [
+        "warrior",
+        "striker"
+      ],
+      "roll_aggressiveness": 1.22,
+      "level_priority": 0.83,
+      "interest_floor": 5
+    },
+    {
+      "id": "fast_eight",
+      "name": "速八高费",
+      "preferred_classes": [],
+      "roll_aggressiveness": 0.65,
+      "level_priority": 1.4,
+      "interest_floor": 15
+    },
+    {
+      "id": "flex",
+      "name": "随缘拼盘",
+      "preferred_classes": [],
+      "roll_aggressiveness": 1,
+      "level_priority": 1,
+      "interest_floor": 10
+    }
+  ]
+}

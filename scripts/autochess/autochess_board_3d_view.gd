@@ -1,6 +1,7 @@
 extends Node3D
 
 signal projection_visibility_changed
+signal enemy_difficulty_changed
 
 @export var headless_logic_only := false
 
@@ -11,11 +12,13 @@ const DAY_PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
 const PLAN_SHADER := preload("res://shaders/render/autochess_plan_crystal.gdshader")
 const IDLE := preload("res://assets/animations/koikatsu_battle/locomotion/shared_world_A01.tres")
 const ENGINE := preload("res://scripts/autochess/autochess_battle_engine.gd")
+const AI := preload("res://scripts/autochess/autochess_ai_opponent.gd")
 const ARRIVAL_SHADER := preload("res://shaders/render/shop_summon_volume.gdshader")
 const CACHE_LIMIT := 20
 const PARKED_LIMIT := 2
 const IDLE_STEP := 1.0 / 30.0
 const NO_CELL := Vector2i(-1, -1)
+const CARRY_LOGIC := preload("res://scripts/autochess/autochess_board_carry_logic.gd")
 
 
 class Piece:
@@ -33,6 +36,7 @@ var _day_phase: DAY_PHASE
 var _arrived_cells: Dictionary = {}
 var _ring_meshes: Dictionary[bool, TorusMesh] = {}
 var _engine := ENGINE.new()
+var _ai_opponent: AI
 var _wave_day := -1
 var _enemy_wave: Array[Dictionary] = []
 var _enemy_cells: Dictionary[Vector2i, Dictionary] = {}
@@ -49,17 +53,78 @@ var _selected := NO_CELL
 var _deploy_mode := false
 var _idle_elapsed := 0.0
 var _idle_clock := 0.0
+var _carried_projection := 0
+var _carry_drop := NO_CELL
+var _carry_range: Array[Vector2i] = []
 
 
-func bind(shop: SHOP, courtyard: COURTYARD, day_phase: DAY_PHASE = null) -> void:
+func bind(shop: SHOP, courtyard: COURTYARD, day_phase: DAY_PHASE = null, opponent: AI = null) -> void:
 	_shop = shop
 	_courtyard = courtyard
 	_day_phase = day_phase
+	if opponent != null:
+		_ai_opponent = opponent
+	_initialize_opponent_if_needed()
 	_shop.board_changed.connect(_sync_board)
 	_shop.transaction_finished.connect(_on_transaction)
 	if _day_phase != null:
 		_day_phase.phase_changed.connect(_on_phase_changed)
 	_sync_board()
+
+
+func set_ai_opponent(opponent: AI) -> void:
+	_ai_opponent = opponent
+	_clear_enemy_wave()
+	if _shop != null:
+		_initialize_opponent_if_needed()
+		_sync_board()
+		projection_visibility_changed.emit()
+
+
+func get_ai_opponent() -> AI:
+	return _ai_opponent
+
+
+func is_enemy_intel_hidden() -> bool:
+	return _ai_opponent != null and (_shop == null or _day_phase == null
+		or _day_phase.get_phase() < DAY_PHASE.Phase.ENEMY_ARRIVAL
+		or _ai_opponent.decided_day != _shop.day)
+
+
+func set_ai_difficulty(id: String) -> bool:
+	if _ai_opponent == null or not _ai_opponent.set_difficulty(id):
+		return false
+	refresh_enemy_difficulty()
+	return true
+
+
+func refresh_enemy_difficulty() -> void:
+	_refresh_wave()
+	if _courtyard != null:
+		_update_highlights()
+	enemy_difficulty_changed.emit()
+
+
+func _initialize_opponent_if_needed() -> void:
+	if _ai_opponent == null or _shop == null or _shop.day <= 0:
+		return
+	var ai_shop := _ai_opponent.get_shop()
+	if ai_shop == null or ai_shop.day <= 0:
+		_start_new_opponent()
+
+
+func _start_new_opponent() -> void:
+	# Seed, not advancing RNG state: player's rolls never change the AI stream.
+	var result := _ai_opponent.start_new_run(_shop._rng.seed, _ai_opponent.get_difficulty_id())
+	if not result.get("ok", false):
+		push_error("Could not start the isolated autochess opponent.")
+
+
+func _clear_enemy_wave() -> void:
+	_wave_day = -1
+	_enemy_wave.clear()
+	_enemy_cells.clear()
+	_enemy_stats.clear()
 
 
 func set_unit_arrived_on_board(instance_id: int, arrived: bool) -> void:
@@ -85,10 +150,64 @@ func clear_arrived_units() -> void:
 	projection_visibility_changed.emit()
 
 
+func cell_to_world(cell: Vector2i) -> Vector3:
+	if not is_instance_valid(_courtyard) or not CARRY_LOGIC.is_board_cell(cell):
+		return Vector3.INF
+	return _courtyard.grid_to_world(cell.x, cell.y)
+
+
+func world_to_cell(point: Vector3) -> Vector2i:
+	var origin := cell_to_world(Vector2i.ZERO)
+	if not origin.is_finite():
+		return NO_CELL
+	return CARRY_LOGIC.world_to_cell(point, origin,
+		cell_to_world(Vector2i.RIGHT) - origin, cell_to_world(Vector2i.DOWN) - origin)
+
+
+func get_carry_projection(instance_id: int) -> Dictionary:
+	if instance_id <= 0 or not is_plan_visible_for(instance_id):
+		return {}
+	var piece: Piece = _active.get(instance_id)
+	if piece == null:
+		var row: Dictionary = _wanted[instance_id]
+		var character := String(row.char_id)
+		piece = _find_cached(character, false)
+		if piece == null:
+			var path: String = _shop.get_unit_config(character).vrm_path
+			piece = _create_piece(character, load(path) as PackedScene, false)
+		if piece == null:
+			return {}
+		_activate(piece, row)
+	return {"avatar": piece.avatar, "anchor": piece.anchor}
+
+
+func set_carried_projection(instance_id: int) -> void:
+	if _carried_projection == instance_id:
+		return
+	var previous := _carried_projection
+	_carried_projection = instance_id
+	_update_piece_visibility(previous)
+	_update_piece_visibility(instance_id)
+	_update_highlights()
+	projection_visibility_changed.emit()
+
+
+func set_carry_drop_preview(cell: Vector2i, ranges: Array[Vector2i]) -> void:
+	if _carry_drop == cell and _carry_range == ranges:
+		return
+	_carry_drop = cell
+	_carry_range = ranges
+	_update_highlights()
+
+
+func clear_carry_drop_preview() -> void:
+	set_carry_drop_preview(NO_CELL, [])
+
+
 func is_plan_visible_for(instance_id: int) -> bool:
-	if not _wanted.has(instance_id):
+	if instance_id == _carried_projection or not _wanted.has(instance_id):
 		return false
-	if instance_id < 0 and _day_phase != null and _day_phase.get_phase() == DAY_PHASE.Phase.BATTLE:
+	if instance_id < 0 and (is_enemy_intel_hidden() or (_day_phase != null and _day_phase.get_phase() == DAY_PHASE.Phase.BATTLE)):
 		return false
 	if _day_phase == null or _day_phase.is_plan_projection_phase():
 		return true
@@ -120,26 +239,49 @@ func get_inspection_range(cell: Vector2i) -> Array[Vector2i]:
 
 
 func _refresh_wave() -> void:
-	if _shop == null or _day_phase == null or _wave_day == _shop.day:
+	if _shop == null or _day_phase == null:
 		return
-	_wave_day = _shop.day
-	_enemy_wave = _engine.get_wave(_wave_day)
+	var multiplier := 1.0
+	if _ai_opponent != null:
+		if is_enemy_intel_hidden():
+			_clear_enemy_wave()
+			return
+		multiplier = _ai_opponent.get_stat_multiplier()
+	if _wave_day == _shop.day and is_equal_approx(_engine.enemy_stat_multiplier, multiplier):
+		return
+	if _wave_day != _shop.day:
+		_wave_day = _shop.day
+		if _ai_opponent == null:
+			_enemy_wave = _engine.get_wave(_wave_day)
+		else:
+			# Scouting/lookups must never run the AI, even in a late-phase UI.
+			_enemy_wave = _ai_opponent.get_locked_wave_for_day(_wave_day).duplicate(true)
+		_enemy_cells.clear()
+		for row in _enemy_wave:
+			_enemy_cells[_cell_of(row)] = row
+	_engine.enemy_stat_multiplier = multiplier
 	_enemy_stats = _engine.preview_enemy_stats(_enemy_wave)
-	_enemy_cells.clear()
-	for row in _enemy_wave:
-		_enemy_cells[_cell_of(row)] = row
 
 
 func _on_transaction(operation: StringName, result: Dictionary) -> void:
-	if result.ok and operation in [&"start_new_run", &"advance_to_next_day"]:
-		_sync_board()
+	if not result.ok or operation not in [&"start_new_run", &"advance_to_next_day"]:
+		return
+	if _ai_opponent != null:
+		_clear_enemy_wave()
+		if operation == &"start_new_run":
+			_start_new_opponent()
+		if _day_phase != null:
+			_day_phase.reset_to_morning(_shop.day)
+	_sync_board()
 
 
 func _cell_of(unit: Dictionary) -> Vector2i:
 	return Vector2i(unit.x, unit.y)
 
 
-func _on_phase_changed(_old_phase: int, new_phase: int, _day_index: int) -> void:
+func _on_phase_changed(old_phase: int, new_phase: int, _day_index: int) -> void:
+	if _ai_opponent != null and old_phase < DAY_PHASE.Phase.ENEMY_ARRIVAL and new_phase >= DAY_PHASE.Phase.ENEMY_ARRIVAL:
+		_ai_opponent.decide_day(_shop.day)
 	if _day_phase.is_plan_projection_phase():
 		clear_arrived_units()
 	_clear_arrival_pulses()
@@ -244,9 +386,13 @@ func _update_piece_visibility(id: int) -> void:
 func _update_highlights() -> void:
 	var occupied: Array[Vector2i] = []
 	for unit in _shop.board:
-		occupied.append(Vector2i(unit.x, unit.y))
-	var ranges := get_inspection_range(_selected)
-	_courtyard.set_board_highlights(occupied, _selected, ranges, _deploy_mode)
+		var cell := _cell_of(unit)
+		if unit.instance_id != _carried_projection and (_carry_drop == NO_CELL or cell not in _carry_range):
+			occupied.append(cell)
+	if _carry_drop != NO_CELL:
+		_courtyard.set_board_highlights(occupied, _carry_drop, _carry_range, false)
+	else:
+		_courtyard.set_board_highlights(occupied, _selected, get_inspection_range(_selected), _deploy_mode)
 
 
 func _process(delta: float) -> void:
@@ -275,7 +421,7 @@ func _poll_load() -> void:
 		var id := _loading_id
 		_loading_path = ""
 		_loading_id = 0
-		if is_plan_visible_for(id):
+		if is_plan_visible_for(id) and not _active.has(id):
 			var row: Dictionary = _wanted[id]
 			var char_id := String(row.char_id)
 			if path != String(_shop.get_unit_config(char_id).vrm_path):

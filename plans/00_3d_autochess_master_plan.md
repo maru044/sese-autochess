@@ -1,13 +1,13 @@
 # 3D 自由漫游自走棋：总体策划与开发计划
 
-> **状态**：核心方向持续完善中（v0.5 已完成 88 条有效恋活战斗动作清洗与现有移动库记录）  
+> **状态**：检查点 01–17A 全部落地通过（v0.6 已完成纯云端 LLM 对话端口移植，下一步推进检查点 17B：F 键角色互动系统）  
 > **参考资料**：[docs/游戏规则.txt](../docs/游戏规则.txt)（仅作设定与数值参考，3D 版按实景第三人称交互做全新修正与设计）  
 > **资产清点文档**：[01_asset_inventory.md](01_asset_inventory.md)（49 位现成 VRM + 88 条有效恋活女性战斗动作 + 现有工程移动/日常库 `A01~A25` + 20 套已转好 Godot `.tres` 的恋活 H 动作）  
 > **Codex 提取任务书**：[02_codex_battle_motion_extraction_spec.md](02_codex_battle_motion_extraction_spec.md) + 精确 139 条动作清单 [koikatsu_female_battle_139.csv](koikatsu_female_battle_139.csv)  
 > **现成 H 动作清单**：[03_h_animations_catalog.md](03_h_animations_catalog.md)（主测试场景保留 **60 套**：40 套恋活 RX22 + 20 套公开 MMD；另 4 套单人 POV 爱抚已独立归档至 `assets/animations/pov_aibu/`）  
 > **阶段一首个实施计划**：[04_shop_refresh_shader_and_prototype.md](04_shop_refresh_shader_and_prototype.md)（L1 五格商店右侧刷新台按 `E` 随机刷 10 位 VRM + 樱粉爱心溶解着色器）  
 > **自走棋核心玩法与数值总设计**：[05_autochess_gameplay_and_balance_design.md](05_autochess_gameplay_and_balance_design.md)（48 枚 `8×6` 首发锁定矩阵 + 1,800 场模拟验证的 `10~15 Tick` 战斗规则与相位影步 + `Lv.3 -> Lv.9` 经济升本曲线）  
-> **分阶段检查点计划（归档于 `plans/checkpoints/`）**：[检查点 01（数据层与商店）](checkpoints/06_checkpoint1_data_and_shop.md) ✅ ｜ [检查点 02（Tab 终端与 3D 棋盘）](checkpoints/07_checkpoint2_terminal_and_board.md) ✅ ｜ [检查点 03（日常家园行动、方案 D 海玻璃计划投影与 13:00 自动就位）](checkpoints/08_checkpoint3_daily_residents_and_plan_projection.md) ✅ ｜ [检查点 04（14:00 手动步进 Tick 战斗原型与固定占位敌方）](checkpoints/09_checkpoint4_battle_prototype.md) ✅ ｜ [检查点 05A（8 大阵营羁绊、8 大技能积木与操作舒适度升级）](checkpoints/10_checkpoint5a_factions_archetypes_and_qol.md) ✅ ｜ [检查点 05B（全 48 位干员技能补齐与 3D 技能视觉提示）](checkpoints/11_checkpoint5b_full_48_skills_and_3d_cues.md) ✅ ｜ [检查点 06A（48 人武器动作全映射与 6 类核心 Shader 特效）](checkpoints/12_checkpoint6a_weapon_motions_and_core_vfx.md) ✅ ｜ [检查点 06B（四叶草别墅实景 H 互动系统：H 键指派模式 + 分类选单 + 已购干员演播）](checkpoints/13_checkpoint6b_villa_h_interaction_system.md) ✅ ｜ [检查点 07A（第一批日常动作、多槽位共享家具、NPC 自动生活与主控 Q 键智能日常）](checkpoints/14_checkpoint7a_daily_motions_and_first_batch_life.md) ✅ ｜ [检查点 07B（L2 观战沙发落座修复 + 二楼客房睡卧/落座 + 泳池/SPA 普通泡水）](checkpoints/15_checkpoint7b_suites_pools_and_sofa_fix.md) ✅ ｜ [检查点 08（战后物理布娃娃拖尸与 B1 复活 SPA 入池复苏）](checkpoints/16_checkpoint8_postbattle_ragdoll_drag_to_spa.md) ✅ ｜ [检查点 09（10:00 敌方绯红投影侦察 + 11:00 敌方实体降临与日常融入）](checkpoints/17_checkpoint9_morning_enemy_projection_and_arrival.md) ✅ ｜ [检查点 10（14:00 战斗战术统计面板与技能大收益分析）](checkpoints/18_checkpoint10_battle_tactical_stats_panel.md) ✅ ｜ [检查点 11（12 类高精度情趣玩具武装与敌我主题换色系统）](checkpoints/19_checkpoint11_toy_weapon_arsenal.md) ✅ ｜ [检查点 12（全员 VRM 1.0 表情系统与 MMD 原片 Morph 导出）](checkpoints/20_checkpoint12_vrm_facial_expressions.md) ✅ ｜ [检查点 13（战斗处决、倒地喘息与战后 SPA 搬运）](checkpoints/21_checkpoint13_battle_executions_and_deaths.md) ✅ ｜ [检查点 14（商店站台自然走下与敌方正门步行入园）](checkpoints/22_checkpoint14_natural_shop_walkoff_and_front_door_arrival.md) ✅ ｜ [检查点 15（全员随时揉胸揉胯下互动与原地粘滞）](checkpoints/23_checkpoint15_villa_tactile_fondling.md) ✅ ｜ [检查点 16（全员实时性欲、忍耐判定与自发日常 H 生态）](checkpoints/24_checkpoint16_autonomous_desire_and_daily_h.md) ✅ ｜ [检查点 17A（别墅角色自发悬浮气泡与路过旁观反应）](checkpoints/25_checkpoint17a_villa_speech_bubbles.md) ✅\
+> **分阶段检查点计划（归档于 `plans/checkpoints/`）**：[检查点 01（数据层与商店）](checkpoints/06_checkpoint1_data_and_shop.md) ✅ ｜ [检查点 02（Tab 终端与 3D 棋盘）](checkpoints/07_checkpoint2_terminal_and_board.md) ✅ ｜ [检查点 03（日常家园行动、方案 D 海玻璃计划投影与 13:00 自动就位）](checkpoints/08_checkpoint3_daily_residents_and_plan_projection.md) ✅ ｜ [检查点 04（14:00 手动步进 Tick 战斗原型与固定占位敌方）](checkpoints/09_checkpoint4_battle_prototype.md) ✅ ｜ [检查点 05A（8 大阵营羁绊、8 大技能积木与操作舒适度升级）](checkpoints/10_checkpoint5a_factions_archetypes_and_qol.md) ✅ ｜ [检查点 05B（全 48 位干员技能补齐与 3D 技能视觉提示）](checkpoints/11_checkpoint5b_full_48_skills_and_3d_cues.md) ✅ ｜ [检查点 06A（48 人武器动作全映射与 6 类核心 Shader 特效）](checkpoints/12_checkpoint6a_weapon_motions_and_core_vfx.md) ✅ ｜ [检查点 06B（四叶草别墅实景 H 互动系统：H 键指派模式 + 分类选单 + 已购干员演播）](checkpoints/13_checkpoint6b_villa_h_interaction_system.md) ✅ ｜ [检查点 07A（第一批日常动作、多槽位共享家具、NPC 自动生活与主控 Q 键智能日常）](checkpoints/14_checkpoint7a_daily_motions_and_first_batch_life.md) ✅ ｜ [检查点 07B（L2 观战沙发落座修复 + 二楼客房睡卧/落座 + 泳池/SPA 普通泡水）](checkpoints/15_checkpoint7b_suites_pools_and_sofa_fix.md) ✅ ｜ [检查点 08（战后物理布娃娃拖尸与 B1 复活 SPA 入池复苏）](checkpoints/16_checkpoint8_postbattle_ragdoll_drag_to_spa.md) ✅ ｜ [检查点 09（10:00 敌方绯红投影侦察 + 11:00 敌方实体降临与日常融入）](checkpoints/17_checkpoint9_morning_enemy_projection_and_arrival.md) ✅ ｜ [检查点 10（14:00 战斗战术统计面板与技能大收益分析）](checkpoints/18_checkpoint10_battle_tactical_stats_panel.md) ✅ ｜ [检查点 11（12 类高精度情趣玩具武装与敌我主题换色系统）](checkpoints/19_checkpoint11_toy_weapon_arsenal.md) ✅ ｜ [检查点 12（全员 VRM 1.0 表情系统与 MMD 原片 Morph 导出）](checkpoints/20_checkpoint12_vrm_facial_expressions.md) ✅ ｜ [检查点 13（战斗处决、倒地喘息与战后 SPA 搬运）](checkpoints/21_checkpoint13_battle_executions_and_deaths.md) ✅ ｜ [检查点 14（商店站台自然走下与敌方正门步行入园）](checkpoints/22_checkpoint14_natural_shop_walkoff_and_front_door_arrival.md) ✅ ｜ [检查点 15（全员随时揉胸揉胯下互动与原地粘滞）](checkpoints/23_checkpoint15_villa_tactile_fondling.md) ✅ ｜ [检查点 16（全员实时性欲、忍耐判定与自发日常 H 生态）](checkpoints/24_checkpoint16_autonomous_desire_and_daily_h.md) ✅ ｜ [检查点 17A（别墅角色自发悬浮气泡与路过旁观反应）](checkpoints/25_checkpoint17a_villa_speech_bubbles.md) ✅ ｜ [检查点 17B（F 键角色互动菜单、分级 H 检定、双人跟随与 LLM 对话）](checkpoints/26_checkpoint17b_f_interaction_and_llm.md) ✅ ｜ [检查点 18（3D 棋盘按 Q 肩扛搬运棋子与空格速选上场）](checkpoints/27_checkpoint18_board_q_carry_and_deploy.md) ✅ ｜ [检查点 19（鼠标中键快捷信号弹匣与挥手招唤侍奉）](checkpoints/28_checkpoint19_middle_click_signal_magazine.md) ✅
 > **当前场景基础**：四叶草海岛别墅 3D 场景已竣工（B1 复活 SPA / L1 五格召唤商店、休息大厅、海景餐厅、西侧花园、中央 10×10 磨砂海玻璃棋盘 / 螺旋楼梯与玻璃微拱桥 / L2 东侧一级沙发观战台与临海吧台圆池、南向雨林花园、4 间共享套房、西北观景连廊）
 
 ---
@@ -47,12 +47,12 @@
 
 | 时段 / 阶段 | 对应别墅空间 | 核心玩法与交互 |
 | :--- | :--- | :--- |
-| **10:00｜商店购买与敌情侦察** | L1 五格召唤商店（`SummoningShop`）+ 中央棋盘 | 右侧刷新台刷卡、站台按 `E` 购买；棋盘敌方半场与 `Tab` 终端同步展示今日敌方绯红琉璃投影与敌情 |
-| **11:00｜敌方降临与赛前热身** | 中央棋盘 + L1 休息大厅 / 西花园 / 窗廊 | 绯红降临光柱将今日敌方投影实体化为真人 VRM 入园，融入全馆日常并开放客座 H 验货 |
-| **12:00｜中午活动（战术午餐）** | L1 全海景餐厅（`PanoramicDining`）/ 休息大厅 | 敌我双方真人共同前往 12 把餐椅同桌用餐与日常互动 |
-| **13:00｜战前准备** | L1 休息大厅 / 中央棋盘 / L2 观战沙发 | 备战席整理与布阵调整；敌我参战干员同步走上棋盘两边取代红/蓝琉璃计划投影 |
-| **14:00｜自走棋战斗** | L1 中央 `10×10` 棋盘（`CentralCourtyard`）+ L2 东侧沙发看台 | 手动步进 Tick 制真 3D 战斗（暂定约 `10s`/Tick、约 `10` Tick/局，每 Tick 结算后不自动续播，留出自由交互空余） |
-| **15:00+｜拖尸复活与休息** | 棋盘 -> B1 海面复活 SPA 池（`B1_Spa`）+ L2 共享套房 / 花园 | 敌我阵亡物理布娃娃由存活干员/俘虏/Master 拖入 B1 SPA 池复苏泡池，次日 `10:00` 彻底重置 |
+| **10:00｜商店购买与敌情侦察** | L1 五格召唤商店（`SummoningShop`）+ 中央棋盘 | 右侧刷新台刷卡、站台按 `E` 购买后角色自然走下站台（三合一瞬间升星）；棋盘敌方半场与 `Tab` 终端同步展示今日敌方绯红琉璃投影与敌情 |
+| **11:00｜敌方降临与赛前热身** | 正门入口 -> L1 休息大厅 / 西花园 / 窗廊 | 今日敌方真人 VRM 从正门步行入园，融入全馆日常、实时性欲与自发悬浮气泡互动，并开放客座 H 与揉胸把玩 |
+| **12:00｜中午活动（战术午餐）** | L1 全海景餐厅（`PanoramicDining`）/ 休息大厅 | 敌我双方真人共同前往 12 把餐椅同桌用餐与日常互动（伴随自发气泡与实时性欲波动） |
+| **13:00｜战前准备** | L1 休息大厅 / 中央棋盘 / L2 观战沙发 | 备战席整理与布阵调整；敌我参战干员同步走上棋盘两边取代红/蓝琉璃计划投影，并触发战前互呛与元对话气泡 |
+| **14:00｜自走棋战斗** | L1 中央 `10×10` 棋盘（`CentralCourtyard`）+ L2 东侧沙发看台 | 手动步进 Tick 制真 3D 战斗（含 48 人武器动作、玩具武装、处决与倒地喘息、战术统计面板；每 Tick 间隙可走上棋盘自由观赏与揉胸把玩） |
+| **15:00+｜拖尸复活与休息** | 棋盘 -> B1 海面复活 SPA 池（`B1_Spa`）+ L2 共享套房 / 花园 | 阵亡躯壳通过公主抱、肩扛或拖拽送入 B1 SPA 池无损复苏（附带搬运吐槽气泡），随后全员泡池、日常休息与自发 H，次日 `10:00` 重置 |
 
 ---
 
@@ -63,19 +63,16 @@
 - [x] **模块 01：第三人称漫游交互与 2D 战术终端布阵（核心已敲定）**
   - 已定：商店右侧实体刷新台刷卡 + 5 个站台真 3D 角色按 `E` 购买 + 随时按 `Tab` 呼出随身 2D 战术终端排布 `10×10` 棋面与管理出售 + 3D 棋盘实时联动亮灯与落位。
   - 待补小细节：备战席容量上限、站台按 `E` 时的 3D/HUD 浮窗字段、以及阶段切换触发方式（终端内“结束本时段”按钮 vs 场景交互点）。
-- [ ] **模块 02：手动步进 Tick 演出与「Tick 间隙棋子交互」机制**
-  - 单 Tick 约 `10s`（暂定）内的 3D 动作编排（位移、转身、普攻/技能演出、受击与血盾结算）以及玩家触发「下一 Tick」的交互方式（快捷键 / 控制台按钮 / 可选自动连播开关）。
-  - **重点**：每个 Tick 结算停顿期间，玩家走到棋盘上按 `E` 与存活/战败棋子交互时，会触发哪些具体交互内容？（如查看状态、切换姿势/动作、对话、临时指令等）。
-  - 是否保留 `Rewind` 时光回溯与 `spawn` 调试控制台，以及是否需要导出战斗日志。
-- [ ] **模块 03：中午活动 & 战后复活休息的玩法内容**
-  - 中午活动阶段在餐厅/大厅里具体有哪些可玩或可观赏的互动？
-  - 战后复活与休息阶段，战败角色如何前往 B1 复活 SPA 池，以及是否搭配时段光影变化（上午明亮 -> 中午烈日 -> 14:00 午后 -> 战后黄昏/夜灯）？
-- [ ] **模块 04：VRM 棋子动画、特效与性能管线**
-  - 通用人形骨骼动画重定向方案（让所有导入的 VRM 模型共享一套战斗与日常动画库）。
-  - 战场上同时存在多名 VRM 角色时的性能控制（如 MToon 材质复用、阴影/骨骼更新优化）。
-- [ ] **模块 05：代码架构与分阶段开发里程碑**
-  - 纯逻辑层（`DayPhaseManager`、`ShopSystem`、`TickBattleEngine`）与 3D 表现层（`ShopPedestalView`、`Chessboard3DView`、`VrmUnitActor`）解耦方案。
-  - MVP 第一阶段落地清单（先跑通 1~2 个现成 VRM 模型从“刷新台 -> 站台按 E 买人 -> 棋盘部署 -> Tick 战斗 -> 结算交互”的完整最小闭环）。
+- [x] **模块 02：手动步进 Tick 演出与「Tick 间隙棋子交互」（检查点 04 / 05B / 06A / 10 / 11 / 13 / 15 已落地）**
+  - 已落地：14:00 手动步进/自动连播 Tick 战斗、48 人技能与 3D 特效、战术统计面板、战斗处决与倒地喘息、间隙随时揉胸/揉胯下把玩。
+  - 后续可选：`Rewind` 时光回溯、调试控制台与战局日志导出。
+- [x] **模块 03：中午活动、战后复活休息与别墅活人生态（检查点 07A / 07B / 08 / 13 / 16 / 17A 已落地）**
+  - 已落地：12:00 餐厅同桌聚餐、15:00 公主抱/肩扛/拖拽送往 B1 SPA 池复苏、全员实时性欲与忍耐自慰/双人日常 H、全场景自发悬浮气泡（含战前互呛、搬运吐槽与第四面墙 bug 反应）。
+  - 后续可选：随每日时段推进的动态光影变化（上午明亮 -> 中午烈日 -> 午后 -> 黄昏/夜灯）。
+- [x] **模块 04：VRM 棋子动画、特效与表情管线（检查点 06A / 11 / 12 / 15 已落地）**
+  - 已落地：共享人形骨骼动画重定向、48 人武器动作、12 类情趣玩具武装、VRM 1.0 表情驱动（含 MMD 原片 Morph 导出与触控睁眼/高潮闭眼表情）。
+- [x] **模块 05：代码架构与分阶段开发里程碑（检查点 01–17A 完整闭环已落地）**
+  - 纯逻辑层与 3D 表现层解耦架构及全套 headless 回归测试体系已稳定运行。
 - [x] **待打磨专项：日常移动路径与骨骼平滑混帧（07A / 07B / 08 视觉修复，已完成）**
   - **骨骼 Crossfade 平滑混帧**：为 `SharedHumanoidMotion` 补齐 `0.18 ~ 0.25 s` 骨骼四元数 `slerp` + 根位平滑混帧，消除 `walk / sit_enter / sit_idle / sit_talk / sit_exit / lie_sleep / idle` 之间 0 帧硬切抽搐。
   - **三类家具分拍入场与退场**：
@@ -85,11 +82,19 @@
   - **NPC 末端避障路点细化**：加密绕餐桌、绕大厅/花园沙发、进套房门洞的 `AStar3D` 末端连接，消除 NPC 最后一段直线穿家具现象。
 - [ ] **支线创意备忘：海玻璃计划投影共感把玩（后期支线，待后续讨论细节）**
   - 利用日常时段（`10:00` / `12:00`）棋盘上静止的 **方案 D 海玻璃琉璃计划投影** 与 L1 开放大厅中自由活动的真人干员之间的空间对应关系，允许玩家在棋盘边把玩不会动的投影棋子（触碰处泛起樱粉涟漪），同时让几步之外客厅里的真人本尊同步产生克制的共感反应（停步夹腿、偏头轻哼、眼神微瞟，以及可选画中画表情特写或姬友围观安抚）。具体指令层级、镜头呈现与日常互动细节留待主线跑通后再展开设计。
+- [ ] **模块 06：F 键角色互动与 LLM 系统提示词后置适配（随游戏程序同步完善）**
+  - **已落地基础（纯云端 OpenAI 兼容端口）**：已从 Prism Route 移植 `scripts/ai/`（`chat_transport.gd`、`game_llm_client.gd`、`llm_panel.gd`、`assistant_prompts.gd`、`assistant_tool_registry.gd`）、`scripts/ui/title_api_settings.gd`、纸纹 UI 样式与 7 份通用世界书；已明确剔除旧项目 `游戏规则介绍.md`、离线 `local_airp` 词库以及旧 NPC `personas/` 文件。
+  - **后置改造清单（随 F 键交互与玩法程序边开发边补齐）**：
+    1. `assets/ai/worldbook/游戏规则介绍.md`：按《色色自走棋》正式规则、别墅空间与每日六时段节律重新撰写；
+    2. `assets/ai/worldbook/角色与场景.md`：随游戏运行时接口落地，逐步替换旧项目快感决斗占位符，接入自走棋真实状态（阵营/职业/星级、己方/对手身份、当前天数与时段、所在楼层区域、当前活动/跟随/H 搭档与点位、性欲与贤者状态、今日战绩记忆、近期把玩记忆等）；
+    3. `assets/ai/assistant/助手职责.md` 与 `工具使用.md`：待确定自走棋助手通道定位与开放工具后再行改写，清除旧项目房车/建造/传送规则；
+    4. 角色 `personas/*.md`：待游戏规则与互动系统定型后，按自走棋设定重新定制，不直接复用旧项目角色卡。
 
 ---
 
 ## 四、 变更记录
 
+- **2026-12-11（v0.6）**：完成纯云端 OpenAI 兼容 LLM 对话端口移植（保留通用 7 份世界书，剔除旧 `游戏规则介绍.md`、离线 `local_airp` 与旧 NPC `personas/`），并在主计划登记「模块 06」后置改造清单：`游戏规则介绍.md`、`角色与场景.md`、`助手职责.md`/`工具使用.md` 以及新版角色 `personas` 将随 F 键互动与游戏程序同步推进。
 - **2026-12-03（v0.5）**：实测确认恋活 51 条 `女 カットイン` 均为 `0.167s` 单帧静态姿势，已从测试库与清单中剔除，保留全部 **88 条 `3.87s ~ 8.33s` 完整多帧战斗动作**；同时明确记录**待机、行走、跑步、跳跃（起跳/滞空/落地）继续统一沿用现有工程动作库**（`assets/characters/motion_review/A01, A05, A06, A18, A19, A20, A25.tres`），并已同步更新 `battle_motion_sandbox.tscn` 动作清单。
 - **2026-12-03（v0.4）**：敲定排布棋面与出售棋子方案：保留商店右侧实体台负责刷新、站台按 `E` 购买，并新增按 **`Tab`** 随时呼出的随身 2D 战术终端（支持 `10×10` 棋盘布阵、备战席与出售管理，并与 3D 棋盘实时联动落位及格子亮灯）。
 - **2026-12-03（v0.3）**：补全每日完整时刻表（`10:00` 商店购买与热身 -> `12:00` 中午活动 -> `13:00` 战前准备 -> `14:00` 自走棋战斗 -> `15:00+` 结算、复活与休息），并明确战斗采用「长演出手动步进 Tick 制」（暂定约 `10s`/Tick、平均约 `10` Tick/局，每 Tick 结算后不自动进入下一 Tick，留出自由交互空余）。

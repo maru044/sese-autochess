@@ -5,6 +5,7 @@ const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
 
 enum Phase { MORNING_SHOP, ENEMY_ARRIVAL, NOON_ACTIVITY, BATTLE_PREP, BATTLE, POST_BATTLE_REST }
 
+signal phase_changing(next: int)
 signal phase_changed(old_phase: int, new_phase: int, day_index: int)
 signal advance_availability_changed
 
@@ -44,6 +45,7 @@ func set_phase(phase: int) -> int:
 	if phase < Phase.MORNING_SHOP or phase > Phase.POST_BATTLE_REST or phase == _phase:
 		return _phase
 	var old := _phase
+	phase_changing.emit(phase)
 	_phase = phase
 	phase_changed.emit(old, _phase, _day_index)
 	return _phase

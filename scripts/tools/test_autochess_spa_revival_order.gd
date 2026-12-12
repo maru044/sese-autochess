@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_staggered()
 	_test_no_seat()
 	_test_cap()
+	_test_drained_and_pending()
 	_fixture.queue_free()
 	await process_frame
 	await process_frame
@@ -147,3 +148,42 @@ func _test_cap() -> void:
 	_expect(continuous, "all six arrivals stay live without gaps or duplicates, including the two above the seating cap")
 	_expect(peak == RECOVERY.ENEMY_SEAT_LIMIT, "at most four enemy seats; free seats were actually used")
 	_finish_case(ids)
+
+func _test_drained_and_pending() -> void:
+	_begin_case([], true)
+	var claims := {}
+	for seat: String in _recovery._seat_ids:
+		var owner := 11000 + claims.size()
+		var token := _slots.reserve(seat, owner)
+		if token > 0:
+			_slots.occupy(owner, token)
+			claims[owner] = token
+	_immerse(aid)
+	_step(12)
+	_expect(_recovery.bodies.is_empty() and _recovery.haulers.is_empty()
+		and aid in _recovery._pending_allies, "last body can be gone while an ally still needs a seat")
+	var first: int = claims.keys()[0]
+	_slots.release(first, claims[first]) # Ordinary release does not signal a vacancy.
+	claims.erase(first)
+	_step(1)
+	var seat := _home.get_daily_slot(aid)
+	_expect(not seat.is_empty() and _recovery._pending_allies.is_empty()
+		and not _home.spa_recovery_has_priority, "an ordinary vacancy finishes the pending allied handoff")
+	_recovery._pose_clock = 0.009
+	_recovery._hover = {"id": aid}
+	for i in 600:
+		_recovery.step_logic(1.0 / 60.0)
+	_expect(_recovery._pose_clock == 0.009 and _recovery._hover.is_empty()
+		and _recovery._running and _recovery.is_physics_processing(), "600 drained ticks do no pose work or aim and keep scheduling")
+	_expect(_home.get_daily_slot(aid) == seat and _slots.get_status(seat) == SLOTS.Status.OCCUPIED
+		and aid in _recovery._resident_ids, "quiescence does not reset the allied bather or its phase ledger")
+	for owner: int in claims:
+		_slots.release(owner, claims[owner])
+	var later := _row(-61, "noelle", START)
+	_recovery._pending_enemies.append(later) # Same inbox used for a failed ragdoll setup.
+	_step(1)
+	_expect(_mode_count(-61) == 1 and _recovery._pending_enemies.is_empty(), "queued fallback wakes without rebuilding the coordinator")
+	_step(2000)
+	_expect(_mode_count(-61) == 1 and _recovery.haulers.is_empty()
+		and _seat_claim(-61).is_empty(), "guest completes bath, vacates and hands off exactly once")
+	_finish_case([-61])

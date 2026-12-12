@@ -2,6 +2,7 @@ extends Node3D
 
 signal speech_activity_started(kind: String, resident_id: int, event_uid: String)
 signal speech_activity_ended(event_uid: String)
+signal speech_bug_cue(kind: String, id: int, target_name: String)
 ## Bridges the real-time simulation to resident locomotion and the existing H stage.
 
 const DESIRE := preload("res://scripts/autochess/autochess_desire_system.gd")
@@ -57,6 +58,7 @@ func bind(home: HOME, interactions: H, tactile: TACTILE, phase: PHASE, shop: SHO
 	_ui_blocked = ui_blocked
 	process_priority = 6
 	_home.autonomous_control_revoked.connect(interrupt_actor)
+	desire.pair_walk_timed_out.connect(_on_pair_walk_timed_out)
 	_h.manual_performance_starting.connect(_on_manual_performance)
 	_h.assignment_changed.connect(_on_assignment)
 	_h.autonomous_group_stopped.connect(_on_stage_stopped)
@@ -87,7 +89,7 @@ func step_logic(delta: float) -> void:
 			continue
 		var key := str(id)
 		positions[key] = row.position
-		if id != touched and (row.eligible or row.autonomous):
+		if id != touched and (row.autonomous or (row.eligible and row.control_owner == &"")):
 			eligible[key] = true
 		elif _performances.has(id):
 			interrupt_actor(id)
@@ -147,7 +149,7 @@ func _reconcile_presentations(roster: Dictionary) -> void:
 			continue
 		var current: ActorPresentation = _performances.get(id)
 		if current == null:
-			if not roster[id].present or not _home.begin_autonomous_control(id):
+			if not roster[id].present or not _home.begin_autonomous_control(id, HOME.CONTROL_AUTONOMOUS):
 				interrupt_actor(id)
 				continue
 			current = ActorPresentation.new()
@@ -262,6 +264,8 @@ func _start_pair(actor: DESIRE.ActorState, roster: Dictionary) -> void:
 	var second := int(actor.partner_id)
 	var anchor_id := actor.anchor_id
 	if not _performances.has(first) or not _performances.has(second) or not _h.reserve_autonomous_anchor(anchor_id, [first, second]):
+		if _performances.has(first):
+			speech_bug_cue.emit("bug_interrupted", first, "")
 		interrupt_actor(first)
 		return
 	var pair := Pair.new()
@@ -281,6 +285,10 @@ func _start_pair(actor: DESIRE.ActorState, roster: Dictionary) -> void:
 func _step_pair(anchor_id: String, pair: Pair, roster: Dictionary, delta: float) -> void:
 	var actor: DESIRE.ActorState = desire.actors.get(str(pair.first))
 	if actor == null or not desire.reservations.has(anchor_id) or not roster.has(pair.first) or not roster.has(pair.second):
+		if roster.has(pair.first) and not roster.has(pair.second):
+			speech_bug_cue.emit("bug_target_lost", pair.first, "")
+		elif roster.has(pair.second) and not roster.has(pair.first):
+			speech_bug_cue.emit("bug_target_lost", pair.second, "")
 		interrupt_actor(pair.first)
 		return
 	if pair.staged:
@@ -294,6 +302,7 @@ func _step_pair(anchor_id: String, pair: Pair, roster: Dictionary, delta: float)
 	if first_arrived and second_arrived:
 		pair.staged = _h.start_autonomous_paired_h(anchor_id, roster[pair.first], roster[pair.second])
 		if not pair.staged:
+			speech_bug_cue.emit("bug_interrupted", pair.first, "")
 			interrupt_actor(pair.first)
 
 
@@ -325,7 +334,7 @@ func _end_performance(id: int) -> void:
 	_end_speech_activity(performance)
 	_restore_motion_policy(performance)
 	if is_instance_valid(_home):
-		_home.end_autonomous_control(id)
+		_home.end_autonomous_control(id, HOME.CONTROL_AUTONOMOUS)
 
 
 func _restore_motion_policy(performance: ActorPresentation) -> void:
@@ -372,7 +381,13 @@ func _on_transaction(operation: StringName, result: Dictionary) -> void:
 	_interrupt_all()
 	if operation == &"start_new_run":
 		desire = DESIRE.new()
+		desire.pair_walk_timed_out.connect(_on_pair_walk_timed_out)
 		_identity.clear()
+
+
+func _on_pair_walk_timed_out(actor_id: String, _partner_id: String) -> void:
+	if actor_id.is_valid_int():
+		speech_bug_cue.emit("bug_path_stuck", int(actor_id), "")
 
 
 func _exit_tree() -> void:

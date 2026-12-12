@@ -275,12 +275,18 @@ func _test_overlay(avatar: COORDINATOR.MOTION, context: String) -> void:
 	var overlaid := avatar.expression_driver.get_last_weights()
 	if context in ["shop pedestal", "battle pause unit"]:
 		_check(avatar.motion_resource == TACTILE.CLIP_CHEST_TOUCH and avatar.global_transform == root_pose
-			and target.component.auto_drive_actor and overlaid.get("wince", 0.0) > 0.0,
-			context + " plays standing tactile reaction and wince in place")
+			and target.component.auto_drive_actor
+			and float(overlaid.get("blush", 0.0)) > 0.2
+			and float(overlaid.get("surprised", 0.0)) > 0.0
+			and float(overlaid.get("wince", 0.0)) == 0.0,
+			context + " plays standing tactile reaction and open-eyed blush in place")
 	else:
 		_check(avatar.motion_resource == clip and avatar.global_transform == root_pose
-			and not target.component.auto_drive_actor and overlaid.get("wince", 0.0) > 0.0,
-			context + " overlays the wince without replacing the active pose")
+			and not target.component.auto_drive_actor
+			and float(overlaid.get("blush", 0.0)) > 0.2
+			and float(overlaid.get("surprised", 0.0)) > 0.0
+			and float(overlaid.get("wince", 0.0)) == 0.0,
+			context + " overlays open-eyed blush without replacing the active pose")
 	if target.component.target_bone_slot[0] >= 0:
 		var slot := int(target.component.target_bone_slot[0])
 		var modifier := target.component.pose

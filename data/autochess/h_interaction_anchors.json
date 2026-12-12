@@ -732,21 +732,21 @@
       "floor_id": "B1",
       "anchor_type": "floor_open",
       "world_origin": [
-        67.89229,
+        65.8,
         0.5,
-        73.32091
+        74.55
       ],
       "floor_world_y": 0.5,
       "surface_rel_y": 0.0,
       "collision_rel_y": 0.0,
       "facing_normal": [
-        0.0,
-        -1.0
+        -1.0,
+        0.0
       ],
       "interact_pos": [
-        67.89229,
+        65.25,
         0.5,
-        72.78
+        74.55
       ],
       "max_actors": 2,
       "allowed_phases": [
@@ -756,7 +756,7 @@
         "13:00",
         "15:00+"
       ],
-      "notes": "在实测木地内向池侧平移 0.38 m，避免朝淋浴台活动的脚部越出地板。",
+      "notes": "位于 B1 淋浴间外的开阔柚木步道中央，沿步道方向展开，全部兼容动画零穿墙零越阶。",
       "standing_mesh": "02_TeakDeck_B1_Spa",
       "surface_mesh": "02_TeakDeck_B1_Spa",
       "audit_surface_id": "b1_shower_floor",
@@ -769,21 +769,21 @@
       "floor_id": "B1",
       "anchor_type": "wall_vertical",
       "world_origin": [
-        65.61901,
+        67.25,
         0.5,
-        73.94906
+        73.97
       ],
       "floor_world_y": 0.5,
       "surface_rel_y": 1.31714,
       "collision_rel_y": 1.31714,
       "facing_normal": [
-        -0.207288,
-        -0.97828
+        0.0,
+        1.0
       ],
       "interact_pos": [
-        65.4677,
+        67.25,
         0.5,
-        73.2352
+        74.55
       ],
       "max_actors": 1,
       "allowed_phases": [
@@ -793,7 +793,7 @@
         "13:00",
         "15:00+"
       ],
-      "notes": "取弧面该处的局部切平面，进场侧朝淋浴木地面。",
+      "notes": "贴合 3号淋浴间弧形玻璃门正中，法线朝向室外柚木步道与泳池侧，避免角色穿入淋浴间后墙。",
       "standing_mesh": "02_TeakDeck_B1_Spa",
       "surface_mesh": "03_Glass_Pods",
       "vertical_span_rel_y": [

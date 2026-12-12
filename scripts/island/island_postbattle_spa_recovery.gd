@@ -1,6 +1,8 @@
 extends Node3D
 ## Owns the temporary physics bodies, drag assignments and B1 aftercare for one battle.
 
+signal speech_bug_cue(kind: String, hauler_id: int, target_name: String)
+
 const CORPSE := preload("res://scripts/characters/corpse_ragdoll_controller.gd")
 const HOME := preload("res://scripts/autochess/autochess_home_residents.gd")
 const PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
@@ -122,6 +124,8 @@ var _player: PLAYER
 var _pool: MeshInstance3D
 var _master_anchor: Node3D
 var _master_limb := ""
+var master_carry_mode: StringName
+var _master_pickup_from := Vector3.ZERO
 var _master_grasp_offset := Vector3.ZERO
 var _master_grasp_time := 0.0
 var _hint: Label
@@ -301,19 +305,32 @@ func _create_hauler(id: int, point: Vector3) -> Hauler:
 
 func _physics_process(delta: float) -> void:
 	if not headless_logic_only and _running:
-		if is_instance_valid(_player):
-			var camera := _player.camera
-			var crosshair := camera.get_viewport().get_visible_rect().get_center()
-			update_aim(_player.global_position, camera.project_ray_origin(crosshair), camera.project_ray_normal(crosshair), true)
+		if is_instance_valid(_player) and master_body == 0 and not bodies.is_empty():
+			_scan_aim(_player.global_position, Vector3.ZERO, Vector3.ZERO, true, true)
+		elif not _hover.is_empty():
+			_hover.clear()
+			_update_hint()
 		step_logic(delta)
 
 
 func step_logic(delta: float) -> void:
 	if not _running or delta <= 0.0 or not is_finite(delta):
 		return
+	# A seated enemy or returning carrier is still ours even with no bodies.
+	# _resident_ids is phase-cleanup bookkeeping; Home may already own those actors.
+	if (bodies.is_empty() and haulers.is_empty() and master_body == 0
+			and _pending_allies.is_empty() and _pending_enemies.is_empty()
+			and _pending_roster.is_empty() and _enemy_entry_gap <= 0.0):
+		if not _hover.is_empty() or (is_instance_valid(_hint) and _hint.visible):
+			_hover.clear()
+			_update_hint()
+		return
 	if master_body != 0 and is_instance_valid(_player):
 		_master_grasp_time += delta
-		_master_anchor.global_position = _player.corpse_drag_grip() + _master_grasp_offset * _grasp_weight(_master_grasp_time)
+		if master_carry_mode.is_empty():
+			_master_anchor.global_position = _player.corpse_drag_grip() + _master_grasp_offset * _grasp_weight(_master_grasp_time)
+		else:
+			_step_master_carry(delta)
 	_pose_clock += delta
 	var pose_delta := 0.0
 	if _pose_clock >= 1.0 / 30.0:
@@ -832,11 +849,15 @@ func _sample_hauler(hauler: Hauler, walking: bool, grip: Vector3, pose_delta: fl
 
 
 func _begin_transfer(id: int, body: Body) -> void:
+	var carrier_id := body.hauler
+	var victim_name := body.name
 	_drop_body(id)
 	var hips := body.model.get_hips_world_position()
 	# Do not sweep a live joint chain diagonally through a floor or a staircase.
 	if hips.distance_to(POOL_RECOVERY) > 3.5:
 		body.model.teleport_to_ground(POOL_RECOVERY + Vector3.UP * 0.35)
+		if carrier_id != 0:
+			speech_bug_cue.emit("bug_teleport", carrier_id, victim_name)
 	body.transfer_from = body.model.get_hips_world_position()
 	body.transfer_time = 0.0
 
@@ -870,13 +891,14 @@ func _revive(id: int, body: Body, hips: Vector3) -> void:
 	_ripple(hips, Color("#64e9ff"))
 	var row := {
 		"enemy_id": id, "char_id": body.model.current_character_id,
-		"vrm_path": body.model.vrm_path, "star": body.star,
+		"vrm_path": body.model.vrm_path, "star": body.star, "revived_today": true,
 	}
 	body.model.dispose()
 	bodies.erase(id)
 	if _hover.get("id", 0) == id:
 		_hover.clear()
 	if id > 0:
+		_home.mark_revived_today(id)
 		if _home.set_spa_recovery_borrowed(id, true, false):
 			_home.stage_spa_recovery_resident(id, POOL_ENTRY, PI, 0.0, false)
 			_pending_allies.append(id)
@@ -1097,6 +1119,7 @@ func _sample_enemy_seat(hauler: Hauler, row: Dictionary, pose_delta: float) -> v
 
 
 func _adopt_enemy(hauler: Hauler) -> void:
+	hauler.enemy["revived_today"] = hauler.revived
 	_home.adopt_postbattle_enemy_visitor(hauler.enemy, hauler.position, hauler.yaw, hauler.avatar)
 	_remove_enemy(hauler)
 
@@ -1117,22 +1140,37 @@ func _remove_enemy(hauler: Hauler) -> void:
 
 
 func update_aim(player_point: Vector3, origin: Vector3, direction: Vector3, check_sight := false) -> void:
+	_scan_aim(player_point, origin, direction, check_sight, false)
+
+
+func _scan_aim(player_point: Vector3, origin: Vector3, direction: Vector3, check_sight: bool, from_camera: bool) -> void:
 	_hover.clear()
-	if not _running or master_body != 0 or _input_blocked():
+	if not _running or master_body != 0:
 		return
-	var max_depth := DRAG_RANGE + origin.distance_to(player_point)
-	if check_sight:
-		var ray := PhysicsRayQueryParameters3D.create(origin, origin + direction * max_depth, 1)
-		if is_instance_valid(_player):
-			ray.exclude = [_player.get_rid()]
-		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-		if not hit.is_empty():
-			max_depth = origin.distance_to(hit.position) + 0.07
+	var max_depth := -1.0
 	var best := INF
 	for id: int in bodies:
 		var body := bodies[id]
 		if body.transfer_from.is_finite():
 			continue
+		# Lazily construct the sight ray in this existing scan. A transfer-only
+		# queue needs neither a viewport projection nor a collision query.
+		if max_depth < 0.0:
+			if _input_blocked():
+				return
+			if from_camera:
+				var camera := _player.camera
+				var crosshair := camera.get_viewport().get_visible_rect().get_center()
+				origin = camera.project_ray_origin(crosshair)
+				direction = camera.project_ray_normal(crosshair)
+			max_depth = DRAG_RANGE + origin.distance_to(player_point)
+			if check_sight:
+				var ray := PhysicsRayQueryParameters3D.create(origin, origin + direction * max_depth, 1)
+				if is_instance_valid(_player):
+					ray.exclude = [_player.get_rid()]
+				var obstruction := get_world_3d().direct_space_state.intersect_ray(ray)
+				if not obstruction.is_empty():
+					max_depth = origin.distance_to(obstruction.position) + 0.07
 		var hit := body.model.get_closest_bone_to_ray(origin, direction, max_depth)
 		if hit.is_empty() or hit.point.distance_squared_to(player_point + Vector3.UP * 0.45) > DRAG_RANGE * DRAG_RANGE:
 			continue
@@ -1140,6 +1178,62 @@ func update_aim(player_point: Vector3, origin: Vector3, direction: Vector3, chec
 		if score < best:
 			best = score
 			_hover = {"id": id, "limb": hit.bone_name, "point": hit.point}
+
+
+func can_begin_master_carry(id: int) -> bool:
+	var body: Body = bodies.get(id)
+	return (_running and master_body == 0 and body != null and is_instance_valid(body.model)
+		and not body.transfer_from.is_finite() and body.wet_time <= 0.0 and is_instance_valid(_player)
+		and body.model.get_hips_world_position().distance_to(_player.global_position + Vector3.UP * 0.45) <= DRAG_RANGE)
+
+
+func start_master_carry(id: int, mode: StringName) -> bool:
+	if (mode not in [&"princess", &"ots"] or not can_begin_master_carry(id) or _external_input_lock
+			or _player.tactical_input_locked or _player.is_h_performance_view_active() or _player.daily_walk_target.is_finite()):
+		return false
+	var body := bodies[id]
+	if not headless_logic_only and not is_instance_valid(body.model.character_instance):
+		return false
+	var point := body.model.get_hips_world_position()
+	var origin := _player.global_position + Vector3.UP * 0.65
+	var ray := PhysicsRayQueryParameters3D.create(origin, point, 1, [_player.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and (Vector3(hit.position) - point).length() > 0.16:
+		return false
+	_drop_body(id)
+	body.transport = EXECUTION.PRINCESS if mode == &"princess" else EXECUTION.OTS
+	body.model.stop_ragdoll()
+	body.carried = true
+	if not headless_logic_only:
+		body.model.character_instance.transform = Transform3D.IDENTITY
+		_create_carry_actor(body, false)
+		body.carry_actor.sample_time(0.0)
+	master_body = id
+	master_carry_mode = mode
+	_master_pickup_from = point
+	_master_grasp_time = 0.0
+	_hover.clear()
+	_player.set_corpse_carry_mode(mode)
+	_step_master_carry(0.0)
+	_update_hint()
+	return true
+
+
+func _step_master_carry(delta: float) -> void:
+	var body: Body = bodies.get(master_body)
+	if body == null or not is_instance_valid(body.model):
+		release_master()
+		return
+	var anchor := _player.visual.global_transform.orthonormalized()
+	anchor.origin = _player.global_position
+	body.model.global_transform = anchor
+	if is_instance_valid(body.carry_actor):
+		body.carry_actor.sample_time(fposmod(body.carry_actor.time + delta, body.carry_actor.duration))
+	var mount := anchor * _fallback_mount(body)
+	body.model.move_hips_to(_master_pickup_from.lerp(mount, smoothstep(0.0, SHOULDER_PICKUP_TIME, _master_grasp_time)))
+	var feet := _player.global_position
+	if feet.y < 0.85 and (feet - POOL_ENTRY).slide(Vector3.UP).length() <= 1.45:
+		_begin_transfer(master_body, body)
 
 
 func press_interact() -> bool:
@@ -1171,12 +1265,16 @@ func release_master() -> bool:
 		return false
 	var body: Body = bodies.get(master_body)
 	if body != null and is_instance_valid(body.model):
-		body.model.stop_drag()
+		if not master_carry_mode.is_empty() and body.carried:
+			_release_carry(body)
+		else:
+			body.model.stop_drag()
 	master_body = 0
+	master_carry_mode = &""
 	_master_limb = ""
 	_hover.clear()
 	if is_instance_valid(_player):
-		_player.set_corpse_dragging(false)
+		_player.set_corpse_carry_mode(&"")
 	_update_hint()
 	return true
 
@@ -1207,8 +1305,8 @@ func _build_hint() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.offset_left = -460.0
 	_hint.offset_right = 460.0
-	_hint.offset_top = -108.0
-	_hint.offset_bottom = -72.0
+	_hint.offset_top = -170.0
+	_hint.offset_bottom = -134.0
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_theme_font_size_override("font_size", 20)
 	_hint.add_theme_color_override("font_outline_color", Color("#102332"))
@@ -1223,7 +1321,7 @@ func _update_hint() -> void:
 	_hint.visible = master_body != 0 or not _hover.is_empty()
 	if master_body != 0:
 		_hint.text = "%s · %s  [E / Esc] 放下肢体  |  拖入 B1 复活 SPA 池即可复苏" % [
-			bodies[master_body].name, CORPSE.GRABBABLE[_master_limb]]
+			bodies[master_body].name, CORPSE.GRABBABLE.get(_master_limb, "怀中" if master_carry_mode == &"princess" else "肩上")]
 	elif not _hover.is_empty():
 		_hint.text = "[E] 抓住 %s 的%s" % [bodies[_hover.id].name, CORPSE.GRABBABLE[_hover.limb]]
 

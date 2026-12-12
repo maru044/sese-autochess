@@ -10,6 +10,8 @@ const AUTOCHESS_TERMINAL := preload("res://scripts/autochess/autochess_tactical_
 const AUTOCHESS_SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
 const SUMMONING_SHOP := preload("res://scripts/island/l1_summoning_shop_controller.gd")
 const AUTOCHESS_RUN_STATE := preload("res://scripts/autochess/autochess_run_state.gd")
+const AUTOCHESS_AI := preload("res://scripts/autochess/autochess_ai_opponent.gd")
+const AUTOCHESS_CHECKPOINT := preload("res://scripts/autochess/autochess_run_checkpoint.gd")
 const H_INTERACTION := preload("res://scripts/island/island_h_interaction_controller.gd")
 const DAILY_SLOTS := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
 const DAILY_INTERACTION := preload("res://scripts/island/island_daily_interaction_controller.gd")
@@ -17,6 +19,9 @@ const SPA_RECOVERY := preload("res://scripts/island/island_postbattle_spa_recove
 const TACTILE_INTERACTION := preload("res://scripts/island/island_tactile_interaction_controller.gd")
 const AUTONOMOUS_H := preload("res://scripts/island/island_autonomous_h_controller.gd")
 const SPEECH_BUBBLES := preload("res://scripts/island/island_speech_bubble_controller.gd")
+const F_INTERACTION := preload("res://scripts/island/island_f_interaction_controller.gd")
+const BOARD_CARRY := preload("res://scripts/island/island_board_carry_controller.gd")
+const SIGNAL_MAGAZINE := preload("res://scripts/island/island_signal_magazine_controller.gd")
 const SPA_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/spa_drag"
 const ENEMY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/enemy_arrival"
 const DAILY_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/daily_life"
@@ -50,6 +55,10 @@ const SAND_GRAINS := preload("res://scripts/characters/sand_grains.gd")
 const B1_SPA := preload("res://scripts/b1_spa.gd")
 
 var _battle_director: AUTOCHESS_BATTLE
+var _checkpoint_shop: AUTOCHESS_SHOP
+var _checkpoint_phase: AUTOCHESS_DAY_PHASE
+var _checkpoint_board: AUTOCHESS_BOARD_VIEW
+var _checkpoint_save_pending := false
 var _h_interaction: H_INTERACTION
 var _daily_interaction: DAILY_INTERACTION
 var _spa_recovery: SPA_RECOVERY
@@ -95,11 +104,39 @@ func _attach_autochess() -> void:
 	controller.bind_player(player)
 	var shop := controller.shop_system
 	var day_phase := AUTOCHESS_DAY_PHASE.new()
+	var flags := OS.get_cmdline_user_args()
+	var fixed_waves := flags.has("--fixed-waves") or flags.has("--fixed-wave")
+	for flag in flags:
+		if flag.ends_with("-preview"):
+			fixed_waves = true
+			break
+	var opponent: AUTOCHESS_AI
+	if not fixed_waves:
+		opponent = AUTOCHESS_AI.new()
+		if "--autochess-continue" in flags:
+			var restored := AUTOCHESS_CHECKPOINT.restore_startup(AUTOCHESS_CHECKPOINT.read_checkpoint(), shop, day_phase)
+			if restored != null:
+				opponent = restored
+				controller.sync_restored_offers()
+			else:
+				push_warning("Autochess continuation is unavailable; starting a fresh run.")
 	controller.bind_day_phase(day_phase)
 	var board_view := AUTOCHESS_BOARD_VIEW.new()
 	board_view.name = "AutochessBoardView"
 	central_courtyard.add_child(board_view)
-	board_view.bind(shop, central_courtyard, day_phase)
+	board_view.bind(shop, central_courtyard, day_phase, opponent)
+	if opponent != null:
+		_checkpoint_shop = shop
+		_checkpoint_phase = day_phase
+		_checkpoint_board = board_view
+		# Explicit launch modes opt in; normal play never silently resumes or
+		# overwrites a previous checkpoint merely by opening the island.
+		if "--autochess-save" in flags or "--autochess-continue" in flags:
+			shop.transaction_finished.connect(func(_operation, result):
+				if result.ok:
+					_queue_autochess_save())
+			day_phase.phase_changed.connect(func(_previous, _next, _day): _queue_autochess_save())
+			board_view.enemy_difficulty_changed.connect(_queue_autochess_save)
 	var residents := AUTOCHESS_RESIDENTS.new()
 	residents.name = "AutochessHomeResidents"
 	add_child(residents)
@@ -128,6 +165,18 @@ func _attach_autochess() -> void:
 	add_child(_h_interaction)
 	_h_interaction.bind(AUTOCHESS_RUN_STATE.new(shop), day_phase, residents, player, terminal)
 	_h_interaction.daily_slots = daily_slots
+	var signal_mag := SIGNAL_MAGAZINE.new()
+	signal_mag.name = "IslandSignalMagazine"
+	add_child(signal_mag)
+	terminal.open_changed.connect(func(open: bool):
+		if open:
+			signal_mag.cancel_all(true, true))
+	_h_interaction.assignment_changed.connect(func(active: bool):
+		if active:
+			signal_mag.cancel_all(false, true))
+	shop.transaction_finished.connect(func(operation, result):
+		if result.ok and operation in [&"start_new_run", &"advance_to_next_day"]:
+			signal_mag.cancel_all())
 	if daily_slots != null:
 		terminal.open_changed.connect(func(active):
 			if active:
@@ -139,7 +188,6 @@ func _attach_autochess() -> void:
 	terminal.open_changed.connect(func(open): controller.set_inspection_suppressed(open or _h_interaction.assignment_active))
 	_h_interaction.assignment_changed.connect(func(active): controller.set_inspection_suppressed(active or terminal.is_open()))
 
-	var flags := OS.get_cmdline_user_args()
 	var battle := "--battle-preview" in flags
 	_battle_director = AUTOCHESS_BATTLE.new()
 	_battle_director.name = "AutochessBattleDirector"
@@ -158,11 +206,28 @@ func _attach_autochess() -> void:
 			_spa_recovery.set_external_input_lock(open or _h_interaction.assignment_active))
 		_h_interaction.assignment_changed.connect(func(active):
 			_spa_recovery.set_external_input_lock(active or terminal.is_open()))
+	var f_interact := F_INTERACTION.new()
+	var board_carry := BOARD_CARRY.new()
+	board_carry.name = "IslandBoardCarry"
+	add_child(board_carry)
+	board_carry.bind(shop, board_view, residents, day_phase, player, func() -> bool:
+		return (terminal.is_open() or _h_interaction.assignment_active or _escape_menu.is_open()
+			or f_interact.is_ui_open() or (is_instance_valid(_daily_interaction) and _daily_interaction.has_activity())))
+	_escape_menu.board_carry = board_carry
+	terminal.open_changed.connect(func(open: bool):
+		if open:
+			board_carry.interrupt(true, true))
+	_h_interaction.assignment_changed.connect(func(active: bool):
+		if active:
+			board_carry.interrupt(true))
+
 	var tactile := TACTILE_INTERACTION.new()
 	tactile.name = "IslandTactileInteraction"
 	add_child(tactile)
 	tactile.bind(player, residents, day_phase, [residents, controller, _battle_director, _h_interaction],
-		func() -> bool: return terminal.is_open() or _h_interaction.assignment_active or _escape_menu.is_open())
+		func() -> bool:
+			return (terminal.is_open() or _h_interaction.assignment_active or _escape_menu.is_open()
+				or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()))
 	terminal.open_changed.connect(func(open: bool):
 		if open:
 			tactile.interrupt())
@@ -174,13 +239,55 @@ func _attach_autochess() -> void:
 	autonomous.name = "IslandAutonomousH"
 	add_child(autonomous)
 	autonomous.bind(residents, _h_interaction, tactile, day_phase, shop, player,
-		func() -> bool: return terminal.is_open() or _escape_menu.is_open())
+		func() -> bool: return terminal.is_open() or _escape_menu.is_open() or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open())
 
 	var speech := SPEECH_BUBBLES.new()
 	speech.name = "IslandSpeechBubbles"
 	add_child(speech)
+
+	f_interact.name = "IslandFInteraction"
+	add_child(f_interact)
+	f_interact.bind(player, residents, _h_interaction, autonomous, day_phase, shop,
+		controller, _spa_recovery, tactile, speech,
+		func() -> bool: return terminal.is_open() or _escape_menu.is_open() or board_carry.is_busy() or signal_mag.is_open(), _battle_director)
+	_escape_menu.f_interaction = f_interact
+	_escape_menu.signal_magazine = signal_mag
+	signal_mag.bind(player, residents, _h_interaction, autonomous, day_phase, _daily_interaction, f_interact,
+		func() -> bool:
+			return (terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active
+				or f_interact.is_ui_open() or board_carry.is_busy()),
+		speech)
+	tactile.resident_contact_requested.connect(signal_mag.on_tactile_requested)
+	controller.f_ui_blocked = func() -> bool: return f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()
+	_battle_director.f_ui_blocked = func() -> bool: return f_interact.is_ui_open() or signal_mag.is_open()
+	signal_mag.open_changed.connect(func(open: bool):
+		if open:
+			tactile.interrupt()
+			speech.clear_all())
+	f_interact.world_modal_opening.connect(func(): signal_mag.cancel_all())
+	_escape_menu.api_configuration_requested.connect(f_interact.open_api_settings)
+	terminal.open_changed.connect(func(open: bool):
+		if open:
+			f_interact.close_interaction_ui())
+	_h_interaction.assignment_changed.connect(func(active: bool):
+		if active:
+			f_interact.close_interaction_ui())
+	f_interact.menu_open_changed.connect(func(open: bool):
+		if open:
+			board_carry.interrupt(true, true)
+			tactile.interrupt())
+	board_carry.busy_changed.connect(func(active: bool):
+		controller.set_inspection_suppressed(active or terminal.is_open() or _h_interaction.assignment_active)
+		if active:
+			signal_mag.cancel_all(board_carry.is_picker_open(), board_carry.is_picker_open())
+			tactile.interrupt()
+			speech.clear_all())
+
 	speech.bind(residents, autonomous, _h_interaction, tactile, _spa_recovery, player, day_phase, shop,
-		func() -> bool: return terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active)
+		func() -> bool:
+			return (terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active
+				or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()))
+	board_carry.unit_placed.connect(func(id: int): speech.request_interaction_line(id, "这格正合适。"))
 	terminal.open_changed.connect(func(open: bool):
 		if open:
 			speech.clear_all())
@@ -232,6 +339,26 @@ func _attach_autochess() -> void:
 		board_view.set_inspection(Vector2i(4, 2), true)
 		if capture_dir.is_empty():
 			_set_review_camera(0)
+
+
+func save_autochess_run(path: String = AUTOCHESS_CHECKPOINT.RUN_PATH) -> bool:
+	if not is_instance_valid(_checkpoint_board):
+		return false
+	var state := AUTOCHESS_CHECKPOINT.capture(_checkpoint_shop, _checkpoint_phase, _checkpoint_board.get_ai_opponent())
+	return AUTOCHESS_CHECKPOINT.write_checkpoint(state, path)
+
+
+func _queue_autochess_save() -> void:
+	if _checkpoint_save_pending:
+		return
+	_checkpoint_save_pending = true
+	_write_deferred_autochess_save.call_deferred()
+
+
+func _write_deferred_autochess_save() -> void:
+	_checkpoint_save_pending = false
+	if is_inside_tree() and not save_autochess_run():
+		push_warning("Could not save the local autochess checkpoint.")
 
 
 func _run_enemy_arrival_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE,

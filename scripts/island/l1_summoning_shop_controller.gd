@@ -60,7 +60,11 @@ class CachedActor:
 	var meshes: Array[MeshInstance3D] = []
 
 
+const EXHIBIT := preload("res://scripts/autochess/autochess_actor_exhibit.gd")
+
+
 class Slot:
+	var exhibit := EXHIBIT.new()
 	var anchor: Marker3D
 	var walkoff := PackedVector3Array()
 	var glance_yaw := 0.0
@@ -124,6 +128,7 @@ var _initial_lineup := true
 var _loading_cursor := SLOT_COUNT
 var _loading_path := ""
 var _queued_preview_refresh := false
+var f_ui_blocked: Callable
 var _daily_lineup_pending := false
 var _preview := false
 var _notice := ""
@@ -136,6 +141,13 @@ var _idle_clock := 0.0
 var shop_system: SHOP:
 	get:
 		return _shop
+
+
+func sync_restored_offers() -> void:
+	# Called before the first scene frame, before threaded actors start loading.
+	if not _load_failed and _loading_path.is_empty():
+		_begin_lineup()
+	_update_hud()
 
 
 func sync_initial_offers() -> void:
@@ -181,6 +193,8 @@ func bind_day_phase(day_phase: DAY_PHASE) -> void:
 
 
 func request_next_phase() -> bool:
+	if f_ui_blocked.is_valid() and f_ui_blocked.call():
+		return false
 	if _day_phase == null:
 		return false
 	if not _day_phase.can_advance_phase():
@@ -224,6 +238,19 @@ func request_refresh(free := false) -> bool:
 	return true
 
 
+func get_pedestal_world_position(index: int) -> Vector3:
+	if get_slot_offer(index).is_empty() or (_day_phase != null and _day_phase.get_phase() != DAY_PHASE.Phase.MORNING_SHOP):
+		return Vector3.INF
+	return _slots[index].anchor.global_position
+
+
+func start_pedestal_exhibit(index: int, duration: float) -> bool:
+	if not get_pedestal_world_position(index).is_finite():
+		return false
+	var slot := _slots[index]
+	return slot.actor != null and slot.exhibit.start(slot.actor.node, duration)
+
+
 func get_slot_offer(index: int) -> Dictionary:
 	if _load_failed or _daily_lineup_pending or index < 0 or index >= mini(_slots.size(), _shop.offers.size()):
 		return {}
@@ -237,6 +264,7 @@ func get_slot_offer(index: int) -> Dictionary:
 	var unit := _catalog.get_unit(offer.char_id)
 	return {
 		"character_id": StringName(offer.char_id), "cost": int(offer.cost),
+		"offer_identity": offer,
 		"display_name": unit.display_name, "faction_name": unit.faction_name, "class_name": unit["class_name"],
 	}
 
@@ -251,17 +279,19 @@ func collect_tactile_targets(into: Dictionary) -> void:
 func is_tactile_target(avatar: MOTION, index: int) -> bool:
 	var slot := _slots[index]
 	return (slot.actor != null and slot.actor.node == avatar and not get_slot_offer(index).is_empty()
-		and avatar.is_visible_in_tree())
+		and not avatar.get_meta("f_exhibit_active", false) and avatar.is_visible_in_tree())
 
 
-func purchase_slot(index: int) -> bool:
-	if get_slot_offer(index).is_empty():
+func purchase_slot(index: int, expected_offer: Dictionary = {}) -> bool:
+	var offer := get_slot_offer(index)
+	if offer.is_empty() or (not expected_offer.is_empty() and not is_same(offer.offer_identity, expected_offer)):
 		return false
 	var result := _shop.buy_offer(index)
 	if not result.ok:
 		_show_result(result)
 		return false
 	var slot := _slots[index]
+	slot.exhibit.stop()
 	slot.cost = int(result.cost)
 	slot.sale_elapsed = 0.0
 	slot.hit_area.collision_layer = 0
@@ -370,6 +400,8 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if f_ui_blocked.is_valid() and f_ui_blocked.call():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 		if code == KEY_T and _day_phase != null:
@@ -761,8 +793,8 @@ func _build_prompt() -> void:
 	var bottom := CenterContainer.new()
 	screen.add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -125
-	bottom.offset_bottom = -64
+	bottom.offset_top = -76
+	bottom.offset_bottom = -16
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt = PanelContainer.new()
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1059,6 +1091,10 @@ func _show_result(result: Dictionary) -> void:
 
 
 func _park_actor(actor: CachedActor) -> void:
+	for slot: Slot in _slots:
+		if slot.actor == actor:
+			slot.exhibit.stop()
+			break
 	actor.node.hide()
 	actor.node.reparent(_parking, false)
 	for mesh in actor.meshes:
@@ -1146,6 +1182,12 @@ func _set_actor_transform(slot: Slot, factor: float, lift: float) -> void:
 
 func _update_idle(slot: Slot, delta: float, camera: Camera3D = null) -> void:
 	if slot.actor == null:
+		slot.exhibit.stop()
+		return
+	var index := _slots.find(slot)
+	if not get_pedestal_world_position(index).is_finite():
+		slot.exhibit.stop()
+	elif slot.exhibit.step(delta):
 		return
 	var wanted := 0.0
 	if slot.sale_elapsed < 0.0 and _inspected_slot >= 0 and _slots[_inspected_slot] == slot and is_instance_valid(_player):

@@ -141,6 +141,20 @@ func h_furniture_occupied(anchor_id: String) -> bool:
 	return false
 
 
+func signal_furniture_available(center: Vector3, mutexes: Array, seated_slot_id := "") -> bool:
+	for anchor: String in mutexes:
+		if _active_h.has(anchor):
+			return false
+	var min_sep := 0.50 if not seated_slot_id.is_empty() else 0.85
+	for id: String in _claims:
+		if int(_claims[id].owner) == PLAYER_ID:
+			continue
+		var seat: Vector3 = slots[id].seat_pos
+		if absf(seat.y - center.y) < 0.85 and (seat - center).slide(Vector3.UP).length() < min_sep:
+			return false
+	return true
+
+
 func begin_h(anchor_id: String, evict := true) -> void:
 	_active_h[anchor_id] = true
 	if not evict:

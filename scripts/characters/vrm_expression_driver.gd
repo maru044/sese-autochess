@@ -274,6 +274,45 @@ func sample_for_motion(motion_path: String, clip_time: float, phase_seed := 0.0)
 		weights["angry"] = 0.28
 		var strike := maxf(0.0, sin(clip_time * 2.2 + phase_seed))
 		weights["aa"] = 0.20 * (strike * strike)
+	elif basename.begins_with("kk_aibu_"):
+		var b := _blink_wave(_blink_clock, phase_seed, 3.6)
+		var breath := 0.5 + 0.5 * sin(clip_time * 3.8 + phase_seed)
+		if basename.contains("climax_start"):
+			weights["happy"] = 0.72
+			weights["sad"] = 0.36
+			weights["blush"] = 0.85
+			weights["oh"] = 0.28
+		elif basename.contains("climax"):
+			if b > 0.005:
+				weights["blink"] = b
+			weights["blush"] = 0.80
+			weights["sad"] = 0.26
+			weights["oh"] = 0.16 + 0.10 * breath
+		elif basename.contains("touch"):
+			if b > 0.005:
+				weights["blink"] = b
+			weights["surprised"] = 0.28
+			weights["sad"] = 0.14
+			weights["blush"] = 0.62
+			weights["aa"] = 0.14
+		elif basename.contains("yield"):
+			if b > 0.005:
+				weights["blink"] = b
+			weights["sad"] = 0.24
+			weights["blush"] = 0.78
+			weights["oh"] = 0.20 + 0.10 * breath
+		elif basename.contains("shy"):
+			if b > 0.005:
+				weights["blink"] = b
+			weights["sad"] = 0.18
+			weights["angry"] = 0.14
+			weights["blush"] = 0.68
+			weights["oh"] = 0.16 + 0.08 * breath
+		else:
+			if b > 0.005:
+				weights["blink"] = b
+			weights["blush"] = 0.45
+			weights["sad"] = 0.10
 	elif basename.begins_with("kk_") or basename.begins_with("mmd_"):
 		var ref_key := _resolve_mmd_reference_track(basename)
 		if _vmd_tracks.has(ref_key):

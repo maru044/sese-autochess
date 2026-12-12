@@ -2,6 +2,7 @@ extends CharacterBody3D
 ## Movement and spring-arm camera from Prism Route's world_character_controller.gd.
 
 signal respawned
+signal signal_wave_requested
 signal landed(impact_speed: float)
 signal braked(travel: Vector2)
 
@@ -38,6 +39,8 @@ const SHARED_MOTION := preload("res://scripts/characters/shared_humanoid_motion.
 var respawn_transform := Transform3D.IDENTITY
 var automation_enabled := false
 var tactical_input_locked := false
+var _corpse_carry_mode: StringName
+var _board_ots_support: Callable
 var daily_walk_target := Vector3.INF
 var test_move := Vector2.ZERO
 var test_running := false
@@ -87,7 +90,7 @@ func set_tactical_input_locked(locked: bool) -> void:
 
 func autonomous_invitation_context() -> Dictionary:
 	var forward := visual.global_basis.z.slide(Vector3.UP).normalized()
-	var available := not tactical_input_locked and not dragging_camera and not corpse_dragging \
+	var available := not tactical_input_locked and not dragging_camera and not corpse_dragging and not has_board_ots_pose() \
 		and not _tactile_point.is_finite() and not is_h_performance_view_active() and not daily_walk_target.is_finite() \
 		and actor.state == &"idle" and velocity.slide(Vector3.UP).length_squared() < 0.01
 	return {"position": global_position, "approach": global_position + forward * 1.2, "available": available}
@@ -107,6 +110,38 @@ func set_tactile_contact(contact: Dictionary) -> void:
 
 func _apply_tactile_pose() -> void:
 	_tactile_poser._process(get_physics_process_delta_time())
+
+
+func begin_board_ots_pose(support: Callable) -> bool:
+	if corpse_dragging or tactical_input_locked or is_h_performance_view_active() or not support.is_valid():
+		return false
+	_board_ots_support = support
+	return true
+
+
+func end_board_ots_pose() -> void:
+	_board_ots_support = Callable()
+
+
+func has_board_ots_pose() -> bool:
+	return _board_ots_support.is_valid()
+
+
+func trigger_wave_signal() -> void:
+	if corpse_dragging or has_board_ots_pose() or is_h_performance_view_active():
+		return
+	signal_wave_requested.emit()
+	if is_physics_processing() and is_on_floor():
+		greeting = true
+
+
+func clear_wave_signal() -> void:
+	greeting = false
+
+
+func set_corpse_carry_mode(mode: StringName) -> void:
+	_corpse_carry_mode = mode
+	set_corpse_dragging(not mode.is_empty())
 
 
 func set_corpse_dragging(active: bool) -> void:
@@ -130,7 +165,19 @@ func corpse_drag_grip() -> Vector3:
 func _fit_corpse_drag_hand() -> void:
 	if corpse_dragging:
 		actor.skeleton.force_update_all_bone_transforms()
-		SHARED_MOTION.fit_drag_grip(actor.skeleton, _corpse_drag_bones, corpse_drag_grip())
+		if _corpse_carry_mode.is_empty():
+			SHARED_MOTION.fit_drag_grip(actor.skeleton, _corpse_drag_bones, corpse_drag_grip())
+		else:
+			var shoulders := _corpse_carry_mode == &"ots"
+			for side: String in ["Left", "Right"]:
+				var sign_x := 1.0 if side == "Left" else -1.0
+				var grip := Vector3(sign_x * 0.27, 0.94, 0.39)
+				if shoulders:
+					grip = Vector3(-0.24 + sign_x * 0.19, 1.12, 0.23)
+				SHARED_MOTION._fit_palm(actor.skeleton, _corpse_drag_bones, side, visual.to_global(grip), visual.global_basis.z, 0.0)
+	elif _board_ots_support.is_valid():
+		actor.skeleton.force_update_all_bone_transforms()
+		_board_ots_support.call()
 
 
 func get_h_performance_model_path() -> String:
@@ -219,9 +266,12 @@ func _physics_process(delta: float) -> void:
 		if automation_enabled and test_jump:
 			jump_requested = true
 			test_jump = false
+	if has_board_ots_pose():
+		running = false
+		greeting = false
 	var was_grounded := is_on_floor()
 	var jumped := false
-	if jump_requested and was_grounded and not corpse_dragging:
+	if jump_requested and was_grounded and not corpse_dragging and not has_board_ots_pose():
 		velocity.y = jump_speed
 		jump_time = 0.0
 		landing_time = 0.0
@@ -368,9 +418,6 @@ func handle_camera_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			dragging_camera = event.pressed
-		elif event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
-			_camera_target_pitch = DEFAULT_CAMERA_PITCH
-			spring_arm.spring_length = 4.0
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			spring_arm.spring_length = clampf(spring_arm.spring_length + (0.25 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -0.25), camera_min_distance, camera_max_distance)
 	if event is InputEventMouseMotion and dragging_camera:

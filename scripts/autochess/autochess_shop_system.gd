@@ -332,13 +332,16 @@ func get_board_synergies() -> Dictionary:
 
 
 func get_board_range_cells(x: int, y: int) -> Array[Vector2i]:
+	return range_cells(x, y, get_board_unit_attack_range(x, y))
+
+
+func get_board_unit_attack_range(x: int, y: int) -> int:
 	var unit := get_board_unit(x, y)
 	if unit.is_empty():
-		return []
+		return 0
 	var stats := get_unit_config(String(unit.char_id))
 	var sniper: Dictionary = get_board_synergies().classes.get("sniper", {})
-	var radius := int(stats.range) + int(sniper.get("combat", {}).get("range_add", 0))
-	return range_cells(x, y, radius)
+	return int(stats.range) + int(sniper.get("combat", {}).get("range_add", 0))
 
 
 static func range_cells(x: int, y: int, radius: int) -> Array[Vector2i]:

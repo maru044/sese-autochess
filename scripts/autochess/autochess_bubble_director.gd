@@ -21,6 +21,7 @@ const BATTLE_PREP_BANTER_CHANCE := 0.28
 const CORPSE_CARRY_CHANCE := 0.65
 const LIVELY_CONTRAST_CHANCE := 0.40
 const CARRY_CROSS_FACTION_CHANCE := 0.25
+const BUG_REACTION_CHANCE := 0.65
 
 
 var data: Dictionary = {}
@@ -182,6 +183,27 @@ func request_corpse_carry(speaker: Dictionary) -> Dictionary:
 	var raw := _pick_raw(actor_id, pool)
 	return _show(speaker, "corpse_carry", raw, "flirt",
 		{"target": String(speaker.get("target_name", "")), "zone_id": String(speaker.get("zone_id", "b1_spa"))}, true)
+
+
+func request_interaction(speaker: Dictionary, line: String) -> Dictionary:
+	if not can_request(str(speaker.get("actor_id", ""))):
+		return {}
+	return _show(speaker, "", line, "calm", {}, true)
+
+
+func request_bug_reaction(subkind: String, speaker: Dictionary, context: Dictionary = {}) -> Dictionary:
+	var actor_id: String = speaker.get("actor_id", "")
+	var br: Dictionary = data.get("bug_reactions", {})
+	if br.is_empty() or not can_request(actor_id, true) or clock < actor_cooldowns.get(actor_id, 0.0):
+		return {}
+	if rng.randf() >= BUG_REACTION_CHANCE:
+		return {}
+	var char_id: String = String(speaker.get("char_id", ""))
+	var ov: Array = br.get("overrides", {}).get(char_id, {}).get(subkind, [])
+	var base_pool: Array = br.get(subkind, br.get("bug_interrupted", []))
+	var pool: Array = ov if (not ov.is_empty() and rng.randf() < 0.55) else base_pool
+	var raw := _pick_raw(actor_id, pool)
+	return _show(speaker, "bug:" + subkind, raw, "meta", context, true)
 
 
 func step(delta: float, reply_visible: Callable = Callable()) -> void:

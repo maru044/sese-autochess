@@ -25,6 +25,7 @@ const CARRY_INTERVAL := 10.0
 const PAPER := Color(0.98, 0.985, 0.99, 0.92)
 const CALM := Color("#7eb8da")
 const FLIRT := Color("#f29cb8")
+const META := Color("#a78bfa")
 const ZONE_ALIASES := {
 	"lounge": "l1_lounge", "dining": "l1_dining", "spa": "b1_spa",
 	"west_garden": "l1_west_entry", "l1_west_garden": "l1_west_entry",
@@ -108,9 +109,12 @@ func bind(home: HOME, autonomous: AUTONOMOUS, performances: PERFORMANCES, tactil
 	_ui_blocked = ui_blocked
 	autonomous.speech_activity_started.connect(_on_resident_activity)
 	autonomous.speech_activity_ended.connect(_finish_event)
+	autonomous.speech_bug_cue.connect(_on_bug_cue)
 	performances.speech_performance_started.connect(_on_stage_started)
 	performances.speech_performance_ended.connect(_finish_event)
 	tactile.speech_contact_cue.connect(_on_tactile_cue)
+	if is_instance_valid(recovery):
+		recovery.speech_bug_cue.connect(_on_bug_cue)
 	phase.phase_changed.connect(_on_phase_changed)
 	return true
 
@@ -124,6 +128,14 @@ func _on_phase_changed(_old: int, next: int, _day: int) -> void:
 func _blocked() -> bool:
 	return (_phase == null or _phase.get_phase() == PHASE.Phase.BATTLE
 		or get_tree().paused or (_ui_blocked.is_valid() and _ui_blocked.call()))
+
+
+func request_interaction_line(id: int, line: String) -> void:
+	if _blocked():
+		return
+	var row := _home.speech_actor(id)
+	if not row.is_empty() and _in_view(row.avatar):
+		_attach(director.request_interaction(row, line), row.avatar)
 
 
 func _on_resident_activity(kind: String, id: int, event_uid: String) -> void:
@@ -157,6 +169,24 @@ func _on_stage_started(event_uid: String, speakers: Array[Dictionary], category:
 func _finish_event(event_uid: String) -> void:
 	_events.erase(event_uid)
 	director.cancel_event(event_uid)
+
+
+func _on_bug_cue(kind: String, id: int, target_name: String) -> void:
+	if _blocked():
+		return
+	var speaker := _home.speech_actor(id) if id > 0 else {}
+	if speaker.is_empty() and id < 0 and is_instance_valid(_recovery):
+		var haulers: Array[Dictionary] = []
+		_recovery.collect_speech_haulers(haulers)
+		var key := str(HOME.enemy_visitor_id(id))
+		for row in haulers:
+			if row.actor_id == key:
+				speaker = row
+				break
+	if speaker.is_empty() or not _in_view(speaker.avatar):
+		return
+	var ctx := {"target": target_name, "zone_id": _zone(speaker.get("zone_id", ""))}
+	_attach(director.request_bug_reaction(kind, speaker, ctx), speaker.avatar)
 
 
 func _on_tactile_cue(kind: String, avatar: Node3D, source: Node, owner: int) -> void:
@@ -488,7 +518,7 @@ func _build_view(bubble: Dictionary) -> BubbleView:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.panel = panel
-	var tint := CALM if bubble.theme == "calm" else FLIRT
+	var tint := META if bubble.theme == "meta" else (CALM if bubble.theme == "calm" else FLIRT)
 	var backing := StyleBoxFlat.new()
 	backing.bg_color = PAPER
 	backing.border_color = tint

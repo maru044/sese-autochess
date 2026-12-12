@@ -30,6 +30,9 @@ var _selected_id := 0
 var _screen: ColorRect
 var _stats: Label
 var _enemy_traits: Label
+var _difficulty_row: HBoxContainer
+var _difficulty: OptionButton
+var _difficulty_source: RefCounted
 var _notice: Label
 var _buy_exp: Button
 var _recall: Button
@@ -39,6 +42,7 @@ var _recommended_sell_id := 0
 var _sale_by_id: Dictionary = {}
 var _phase_next: Button
 var _tooltip: PanelContainer
+var _tooltip_anchor: VBoxContainer
 var _tooltip_title: Label
 var _tooltip_body: Label
 var _hover_cell := NO_CELL
@@ -171,6 +175,16 @@ func _build_ui() -> void:
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 420
 	content.add_child(side)
+	_difficulty_row = HBoxContainer.new()
+	side.add_child(_difficulty_row)
+	_caption(_difficulty_row, "对手难度")
+	_difficulty = OptionButton.new()
+	_difficulty.name = "OpponentDifficulty"
+	_difficulty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_difficulty.tooltip_text = "运营策略在下次 11:00 决策时生效，战斗属性在下一场开战时生效。"
+	_difficulty_row.add_child(_difficulty)
+	_difficulty.item_selected.connect(_on_difficulty_selected)
+	_difficulty_row.hide()
 	_enemy_traits = _caption(side, "")
 	_enemy_traits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_enemy_traits.add_theme_font_size_override("font_size", 15)
@@ -191,7 +205,7 @@ func _build_ui() -> void:
 	for id in CATALOG.FACTION_IDS:
 		_build_synergy_row(factions, id)
 	_build_lineup_recommendations(side)
-	_build_tooltip(side)
+	_build_tooltip(side, theme)
 	_build_synergy_tooltip(theme)
 	var bench_margin := MarginContainer.new()
 	bench_margin.add_theme_constant_override("margin_top", 5)
@@ -394,7 +408,39 @@ func _render_stats(chosen: Dictionary) -> void:
 	_sell.text = "出售 +%dG" % _shop.get_sell_refund(chosen) if not chosen.is_empty() else "出售"
 
 
+func _on_difficulty_selected(index: int) -> void:
+	if index < 0 or index >= _difficulty.item_count:
+		return
+	if _view.set_ai_difficulty(str(_difficulty.get_item_metadata(index))):
+		_notice.text = "已更新敌方预览属性；阵容在下次 11:00 决策。"
+		if _day_phase and _day_phase.get_phase() >= DAY_PHASE.Phase.BATTLE:
+			_notice.text = "难度将在下一次决策和战斗生效。"
+	_render()
+
+
+func _render_difficulty() -> void:
+	var ai = _view.get_ai_opponent()
+	_difficulty_row.visible = ai != null
+	if ai != _difficulty_source:
+		_difficulty_source = ai
+		_difficulty.clear()
+		if ai:
+			for entry: Dictionary in ai.list_difficulties():
+				_difficulty.add_item(str(entry.get("name", entry.id)))
+				_difficulty.set_item_metadata(_difficulty.item_count - 1, str(entry.id))
+	if ai:
+		for index in _difficulty.item_count:
+			if _difficulty.get_item_metadata(index) == ai.get_difficulty_id():
+				_difficulty.select(index)
+				break
+
+
 func _render_enemy_traits() -> void:
+	_render_difficulty()
+	if _view.is_enemy_intel_hidden():
+		_enemy_traits.show()
+		_enemy_traits.text = "11:00 敌方降临后揭晓"
+		return
 	var wave := _view.get_enemy_wave()
 	_enemy_traits.visible = not wave.is_empty()
 	var synergy := _shop.compute_active_synergies(wave)
@@ -632,8 +678,11 @@ func _clear_hover() -> void:
 		_update_inspection()
 
 
-func _build_tooltip(side: VBoxContainer) -> void:
+func _build_tooltip(side: VBoxContainer, theme: Theme) -> void:
+	# Keep inspection out of the centered layout: enter/exit must not move its trigger.
+	_tooltip_anchor = side
 	_tooltip = PanelContainer.new()
+	_tooltip.theme = theme
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.add_theme_stylebox_override("panel", _box(Color("#122030"), Color("#66879c"), 11, 8))
 	var layout := VBoxContainer.new()
@@ -646,8 +695,25 @@ func _build_tooltip(side: VBoxContainer) -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tooltip_title.add_theme_font_size_override("font_size", 19)
 	_tooltip_body.add_theme_font_size_override("font_size", 15)
-	side.add_child(_tooltip)
+	_screen.add_child(_tooltip)
 	_tooltip.hide()
+	_tooltip.resized.connect(_position_unit_tooltip)
+	_screen.resized.connect(_position_unit_tooltip.call_deferred)
+	_tooltip_anchor.resized.connect(_position_unit_tooltip.call_deferred)
+
+
+func _position_unit_tooltip() -> void:
+	if not is_open() or not _tooltip.visible:
+		return
+	var anchor := _tooltip_anchor.get_global_rect()
+	var available := _screen.size
+	var local_anchor := anchor.position - _screen.global_position
+	_tooltip.custom_minimum_size.x = minf(anchor.size.x, maxf(0.0, available.x - 20.0))
+	var bounds := available - _tooltip.size - Vector2(10.0, 10.0)
+	_tooltip.position = Vector2(
+		clampf(local_anchor.x, 10.0, maxf(10.0, bounds.x)),
+		clampf(local_anchor.y + anchor.size.y - _tooltip.size.y, 10.0, maxf(10.0, bounds.y))
+	)
 
 
 func _render_tooltip() -> void:
@@ -674,6 +740,8 @@ func _render_tooltip() -> void:
 	if data.has("sell_recommendation"):
 		_tooltip_body.text += "\n" + data.sell_recommendation
 	_tooltip.show()
+	_tooltip.reset_size()
+	_position_unit_tooltip()
 
 
 func _build_synergy_row(parent: VBoxContainer, id: String) -> void:

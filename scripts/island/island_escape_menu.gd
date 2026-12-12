@@ -6,13 +6,21 @@ const INTERACTION := preload("res://scripts/island/island_h_interaction_controll
 const DAILY := preload("res://scripts/island/island_daily_interaction_controller.gd")
 const PLAYER := preload("res://scripts/world_character_controller.gd")
 const SPA_RECOVERY := preload("res://scripts/island/island_postbattle_spa_recovery.gd")
+const BOARD_CARRY := preload("res://scripts/island/island_board_carry_controller.gd")
+const SIGNAL_MAGAZINE := preload("res://scripts/island/island_signal_magazine_controller.gd")
+
+signal api_configuration_requested
 
 var daily_interaction: DAILY
 var spa_recovery: SPA_RECOVERY
+var board_carry: BOARD_CARRY
+var f_interaction: Node = null
+var signal_magazine: SIGNAL_MAGAZINE
 var _player: PLAYER
 var _terminal: TERMINAL
 var _interaction: INTERACTION
 var _screen: ColorRect
+var _api_button: Button
 var _prior_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var _was_paused := false
 
@@ -39,25 +47,44 @@ func is_open() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if _route_cancel(event, get_viewport()) or not event is InputEventKey:
+	if _route_cancel(event, get_viewport()):
+		return
+	if is_instance_valid(signal_magazine) and signal_magazine.route_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if is_instance_valid(board_carry) and board_carry.is_carrying() and board_carry.interrupt():
+			get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventKey:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	if is_open():
 		get_viewport().set_input_as_handled()
 		return
+	if is_instance_valid(f_interaction) and f_interaction.has_method("is_ui_open") and bool(f_interaction.call("is_ui_open")):
+		return
 	var terminal_open := is_instance_valid(_terminal) and _terminal.is_open()
 	if event.pressed and not event.echo:
 		if key == KEY_TAB and is_instance_valid(_terminal):
+			if is_instance_valid(board_carry):
+				board_carry.interrupt()
 			_terminal.set_open(not terminal_open)
 			get_viewport().set_input_as_handled()
 			return
-		if key == KEY_H and not terminal_open and is_instance_valid(_interaction):
+		if key == KEY_H and not terminal_open and is_instance_valid(_interaction) and _interaction.can_assign():
+			if is_instance_valid(board_carry):
+				board_carry.interrupt()
 			if _interaction.set_assignment_mode(not _interaction.assignment_active):
 				get_viewport().set_input_as_handled()
+				return
 	if terminal_open:
 		get_viewport().set_input_as_handled()
 		return
 	if not event.pressed or event.echo:
+		return
+	if is_instance_valid(board_carry) and board_carry.handle_key(key):
+		get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(spa_recovery):
 		if key == KEY_E and (not is_instance_valid(daily_interaction) or not daily_interaction.has_activity()) and spa_recovery.press_interact():
@@ -94,8 +121,14 @@ func _back() -> void:
 	if is_open():
 		_resume()
 		return
+	if is_instance_valid(signal_magazine) and signal_magazine.handle_escape():
+		return
+	if is_instance_valid(f_interaction) and f_interaction.has_method("handle_escape") and bool(f_interaction.call("handle_escape")):
+		return
 	if is_instance_valid(_terminal) and _terminal.is_open():
 		_terminal.set_open(false)
+		return
+	if is_instance_valid(board_carry) and board_carry.interrupt():
 		return
 	if is_instance_valid(_interaction):
 		if not _interaction.selected_anchor.is_empty():
@@ -104,9 +137,9 @@ func _back() -> void:
 		if _interaction.assignment_active:
 			_interaction.set_assignment_mode(false)
 			return
-		if _interaction.stop_priority_performance():
-			return
 	if is_instance_valid(spa_recovery) and spa_recovery.release_master():
+		return
+	if is_instance_valid(_interaction) and _interaction.stop_priority_performance():
 		return
 	if is_instance_valid(daily_interaction) and daily_interaction.try_exit():
 		return
@@ -118,6 +151,7 @@ func _show_confirmation() -> void:
 	_prior_mouse_mode = Input.mouse_mode
 	if is_instance_valid(_player):
 		_player.dragging_camera = false
+	_api_button.visible = is_instance_valid(f_interaction)
 	_screen.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
@@ -188,10 +222,17 @@ func _build_ui() -> void:
 	buttons.add_theme_constant_override("separation", 10)
 	content.add_child(buttons)
 	_add_button(buttons, "ContinueGame", "继续游戏 (Esc)", Color("#ace9ea"), _resume)
+	_api_button = _add_button(buttons, "ApiSettings", "API 配置", Color("#ace9ea"), _open_api_configuration)
+	_api_button.hide()
 	_add_button(buttons, "ExitGame", "退出游戏", Color("#ffc3b4"), _confirm_exit)
 
 
-func _add_button(parent: HBoxContainer, id: String, label: String, tint: Color, action: Callable) -> void:
+func _open_api_configuration() -> void:
+	_resume()
+	api_configuration_requested.emit()
+
+
+func _add_button(parent: HBoxContainer, id: String, label: String, tint: Color, action: Callable) -> Button:
 	var button := Button.new()
 	button.name = id
 	button.text = label
@@ -201,3 +242,4 @@ func _add_button(parent: HBoxContainer, id: String, label: String, tint: Color, 
 	button.add_theme_color_override("font_color", tint)
 	button.pressed.connect(action)
 	parent.add_child(button)
+	return button

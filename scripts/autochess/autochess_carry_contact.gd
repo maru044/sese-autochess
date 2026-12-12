@@ -12,15 +12,20 @@ const TORSO := ["Hips", "Spine", "Chest", "UpperChest"]
 
 var carrier: MOTION
 var victim: MOTION
+var _player_rig: Skeleton3D
+var _player_bones: Dictionary
 var _carrier_torso: SKIN
 var _torso: SKIN
 var _thighs: SKIN
 var _pelvis: SKIN
 
 
-func _init(carrier_actor: MOTION, victim_actor: MOTION, princess: bool) -> void:
+func _init(carrier_actor: MOTION, victim_actor: MOTION, princess: bool,
+		player_rig: Skeleton3D = null, player_bones: Dictionary = {}) -> void:
 	carrier = carrier_actor
 	victim = victim_actor
+	_player_rig = player_rig
+	_player_bones = player_bones
 	if princess:
 		_carrier_torso = SKIN.new(carrier, PackedStringArray(TORSO))
 		_torso = SKIN.new(victim, PackedStringArray(TORSO))
@@ -38,9 +43,16 @@ func _arm_padding(side: String) -> float:
 
 
 func shoulder() -> Vector3:
-	var point := carrier._daily_bone_world("RightUpperArm")
-	var upper_length := point.distance_to(carrier._daily_bone_world("RightLowerArm"))
+	var point := _carrier_bone_world("RightUpperArm")
+	var upper_length := point.distance_to(_carrier_bone_world("RightLowerArm"))
 	return point + Vector3.UP * upper_length * 0.18
+
+
+func _carrier_bone_world(key: String) -> Vector3:
+	if is_instance_valid(_player_rig):
+		var index: int = _player_bones[key]
+		return _player_rig.to_global(_player_rig.get_bone_global_pose(index).origin)
+	return carrier._daily_bone_world(key)
 
 
 func torso_surface() -> Vector3:
@@ -105,8 +117,12 @@ func _min_support_y(side: String, target: Vector3) -> float:
 
 func fit_arms(forward: Vector3, weight: float) -> void:
 	if _pelvis != null:
-		var waist := pelvis_surface()
-		carrier.fit_forearm_support("Right", waist + forward * 0.15 - Vector3.UP * 0.13, FOREARM_FRACTION, weight)
+		var support := pelvis_surface() + forward * 0.15 - Vector3.UP * 0.13
+		if is_instance_valid(_player_rig):
+			MOTION._fit_arm_segment(_player_rig, _player_bones.RightUpperArm, _player_bones.RightLowerArm,
+				_player_bones.RightHand, _player_rig.to_local(support), FOREARM_FRACTION, weight)
+		else:
+			carrier.fit_forearm_support("Right", support, FOREARM_FRACTION, weight)
 		return
 	carrier.fit_forearm_support("Right", torso_surface() - Vector3.UP * _arm_padding("Right"), FOREARM_FRACTION, weight)
 	carrier.fit_forearm_support("Left", thigh_surface() - Vector3.UP * _arm_padding("Left"), FOREARM_FRACTION, weight)
