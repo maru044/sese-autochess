@@ -56,6 +56,9 @@ var _idle_clock := 0.0
 var _carried_projection := 0
 var _carry_drop := NO_CELL
 var _carry_range: Array[Vector2i] = []
+var _morning_draft: Thread
+var _morning_input: Dictionary = {}
+var _morning_day := 0
 
 
 func bind(shop: SHOP, courtyard: COURTYARD, day_phase: DAY_PHASE = null, opponent: AI = null) -> void:
@@ -70,14 +73,17 @@ func bind(shop: SHOP, courtyard: COURTYARD, day_phase: DAY_PHASE = null, opponen
 	if _day_phase != null:
 		_day_phase.phase_changed.connect(_on_phase_changed)
 	_sync_board()
+	_prepare_morning_draft()
 
 
 func set_ai_opponent(opponent: AI) -> void:
+	_finish_morning_draft()
 	_ai_opponent = opponent
 	_clear_enemy_wave()
 	if _shop != null:
 		_initialize_opponent_if_needed()
 		_sync_board()
+		_prepare_morning_draft()
 		projection_visibility_changed.emit()
 
 
@@ -95,6 +101,7 @@ func set_ai_difficulty(id: String) -> bool:
 	if _ai_opponent == null or not _ai_opponent.set_difficulty(id):
 		return false
 	refresh_enemy_difficulty()
+	_prepare_morning_draft()
 	return true
 
 
@@ -269,10 +276,12 @@ func _on_transaction(operation: StringName, result: Dictionary) -> void:
 	if _ai_opponent != null:
 		_clear_enemy_wave()
 		if operation == &"start_new_run":
+			_finish_morning_draft()
 			_start_new_opponent()
 		if _day_phase != null:
 			_day_phase.reset_to_morning(_shop.day)
 	_sync_board()
+	_prepare_morning_draft()
 
 
 func _cell_of(unit: Dictionary) -> Vector2i:
@@ -281,7 +290,9 @@ func _cell_of(unit: Dictionary) -> Vector2i:
 
 func _on_phase_changed(old_phase: int, new_phase: int, _day_index: int) -> void:
 	if _ai_opponent != null and old_phase < DAY_PHASE.Phase.ENEMY_ARRIVAL and new_phase >= DAY_PHASE.Phase.ENEMY_ARRIVAL:
-		_ai_opponent.decide_day(_shop.day)
+		_lock_morning_draft()
+	elif new_phase == DAY_PHASE.Phase.MORNING_SHOP:
+		_prepare_morning_draft()
 	if _day_phase.is_plan_projection_phase():
 		clear_arrived_units()
 	_clear_arrival_pulses()
@@ -289,6 +300,53 @@ func _on_phase_changed(old_phase: int, new_phase: int, _day_index: int) -> void:
 	if new_phase == DAY_PHASE.Phase.ENEMY_ARRIVAL and not headless_logic_only:
 		_play_arrival_pulses()
 	projection_visibility_changed.emit()
+
+
+# Speculative work only touches a copy of the opponent. The locked wave becomes
+# available at arrival, after verifying that the underlying run state still matches.
+func _prepare_morning_draft() -> void:
+	if (_ai_opponent == null or _shop == null or _day_phase == null
+			or _day_phase.get_phase() != DAY_PHASE.Phase.MORNING_SHOP or _ai_opponent.decided_day >= _shop.day
+			or not _ai_opponent.uses_lookahead()):
+		return
+	if _morning_draft != null:
+		if _morning_day == _shop.day and _morning_input == _ai_opponent.snapshot():
+			return
+		if _morning_draft.is_alive():
+			return
+		_finish_morning_draft()
+	_morning_day = _shop.day
+	_morning_input = _ai_opponent.snapshot()
+	_morning_draft = Thread.new()
+	if _morning_draft.start(_simulate_morning.bind(_morning_input, _morning_day), Thread.PRIORITY_LOW) != OK:
+		_morning_draft = null
+		_morning_input.clear()
+
+
+static func _simulate_morning(input: Dictionary, day: int) -> Dictionary:
+	var opponent := AI.new()
+	if not opponent.restore_snapshot(input):
+		return {}
+	opponent.decide_day(day)
+	return opponent.snapshot() if opponent.decided_day == day else {}
+
+
+func _finish_morning_draft() -> Dictionary:
+	if _morning_draft == null:
+		return {}
+	var result: Dictionary = _morning_draft.wait_to_finish()
+	_morning_draft = null
+	_morning_input = {}
+	_morning_day = 0
+	return result
+
+
+func _lock_morning_draft() -> void:
+	if _morning_draft != null and _morning_day == _shop.day and _morning_input == _ai_opponent.snapshot():
+		var result := _finish_morning_draft()
+		if not result.is_empty() and _ai_opponent.restore_snapshot(result):
+			return
+	_ai_opponent.decide_day(_shop.day)
 
 
 func _play_arrival_pulses() -> void:
@@ -426,12 +484,7 @@ func _poll_load() -> void:
 			var char_id := String(row.char_id)
 			if path != String(_shop.get_unit_config(char_id).vrm_path):
 				return
-			var piece := _create_piece(char_id, model, id < 0)
-			if piece == null:
-				_failed_assets[char_id] = true
-				push_error("Could not prepare board piece " + char_id)
-			else:
-				_activate(piece, row)
+			_install_loaded_piece(row, model)
 		return
 	for id in _wanted:
 		if _active.has(id) or not is_plan_visible_for(id):
@@ -445,6 +498,10 @@ func _poll_load() -> void:
 			_activate(piece, row)
 			return
 		var path: String = _shop.get_unit_config(char_id).vrm_path
+		# The headless dummy renderer cannot safely initialize VRM RIDs concurrently.
+		if DisplayServer.get_name() == "headless":
+			_install_loaded_piece(row, load(path) as PackedScene)
+			return
 		if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
 			_failed_assets[char_id] = true
 			push_error("Could not request board piece " + char_id)
@@ -452,6 +509,16 @@ func _poll_load() -> void:
 		_loading_id = id
 		_loading_path = path
 		return
+
+
+func _install_loaded_piece(row: Dictionary, model: PackedScene) -> void:
+	var char_id := str(row.char_id)
+	var piece := _create_piece(char_id, model, int(row.instance_id) < 0)
+	if piece == null:
+		_failed_assets[char_id] = true
+		push_error("Could not prepare board piece " + char_id)
+	else:
+		_activate(piece, row)
 
 
 func _activate(piece: Piece, row: Dictionary) -> void:
@@ -551,6 +618,7 @@ func _dispose_anchor(anchor: Node3D) -> void:
 
 
 func _exit_tree() -> void:
+	_finish_morning_draft()
 	if not _loading_path.is_empty():
 		ResourceLoader.load_threaded_get(_loading_path)
 		_loading_path = ""

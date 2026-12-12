@@ -4,6 +4,8 @@ extends "res://scripts/autochess/autochess_battle_showcase_vfx.gd"
 const INK := preload("res://shaders/vfx/vfx_roster_ink.gdshader")
 const PLAN := preload("res://scripts/autochess/autochess_battle_vfx_plan.gd")
 
+const READING := preload("res://scripts/autochess/autochess_battle_readability.gd")
+var reading := READING.new()
 var _symbols := {}
 var _arcs := {}
 var _roster_totems := {}
@@ -17,12 +19,14 @@ func set_roster_density(count: int) -> void:
 
 func _ready() -> void:
 	super._ready()
+	add_child(reading)
 	var material := ShaderMaterial.new()
 	material.shader = INK
 	_materials[INK] = material
 
 
 func clear() -> void:
+	reading.clear()
 	for id: int in _roster_totems.keys():
 		roster_expire(id, false)
 	for id: int in _roster_zones.keys():

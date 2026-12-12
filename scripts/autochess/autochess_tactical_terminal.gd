@@ -181,7 +181,7 @@ func _build_ui() -> void:
 	_difficulty = OptionButton.new()
 	_difficulty.name = "OpponentDifficulty"
 	_difficulty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_difficulty.tooltip_text = "运营策略在下次 11:00 决策时生效，战斗属性在下一场开战时生效。"
+	_difficulty.tooltip_text = "四档使用相同的属性和经济规则。所选策略在下次 11:00 敌方决策时生效。"
 	_difficulty_row.add_child(_difficulty)
 	_difficulty.item_selected.connect(_on_difficulty_selected)
 	_difficulty_row.hide()
@@ -427,7 +427,9 @@ func _render_difficulty() -> void:
 		if ai:
 			for entry: Dictionary in ai.list_difficulties():
 				_difficulty.add_item(str(entry.get("name", entry.id)))
-				_difficulty.set_item_metadata(_difficulty.item_count - 1, str(entry.id))
+				var index := _difficulty.item_count - 1
+				_difficulty.set_item_metadata(index, str(entry.id))
+				_difficulty.get_popup().set_item_tooltip(index, str(entry.description))
 	if ai:
 		for index in _difficulty.item_count:
 			if _difficulty.get_item_metadata(index) == ai.get_difficulty_id():

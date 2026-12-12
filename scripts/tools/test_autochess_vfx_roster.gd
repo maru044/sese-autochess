@@ -170,6 +170,7 @@ func _audit_unit(name: StringName, kit: Dictionary) -> Dictionary:
 			if real_active and (lead.any(func(k: StringName) -> bool: return rendered.has(k)) or int(_fx.showcase._running) > rendered_before):
 				visible = true
 			_fx.showcase._process(0.6)
+			_fx.showcase.reading._process(0.6)
 		_fx.clear()
 	var missing: Array[String] = []
 	for key: String in kit.mechanisms:
@@ -251,11 +252,17 @@ func _lead_routes(signature: StringName) -> Array[StringName]:
 		_: return [&"strike",&"detonate",&"projectile"]
 
 
-func _effect_snapshot() -> Vector4i:
-	return Vector4i(_fx.showcase._running,_fx.showcase._jobs.size(),_fx.showcase._areas.size(),_fx.showcase._roster_totems.size())
+# Protected glyphs and cuts use their own keyed mesh pool. Count actual
+# mounted visual nodes as a fifth channel, never planned events.
+func _effect_snapshot() -> PackedInt32Array:
+	var mounted := 0
+	for item: Dictionary in _fx.showcase.reading._active.values():
+		if item.node.is_inside_tree() and item.node.visible and item.node.mesh!=null:
+			mounted+=1
+	return PackedInt32Array([_fx.showcase._running,_fx.showcase._jobs.size(),_fx.showcase._areas.size(),_fx.showcase._roster_totems.size(),mounted])
 
 
-func _changed(previous: Vector4i) -> bool:
+func _changed(previous: PackedInt32Array) -> bool:
 	return previous != _effect_snapshot()
 
 

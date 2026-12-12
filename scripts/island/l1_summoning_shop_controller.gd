@@ -127,6 +127,7 @@ var _load_failed := false
 var _initial_lineup := true
 var _loading_cursor := SLOT_COUNT
 var _loading_path := ""
+var _main_thread_load_pending := false
 var _queued_preview_refresh := false
 var f_ui_blocked: Callable
 var _daily_lineup_pending := false
@@ -395,8 +396,10 @@ func _update_presentation(slot: Slot, delta: float) -> void:
 
 func _exit_tree() -> void:
 	if not _loading_path.is_empty():
-		ResourceLoader.load_threaded_get(_loading_path)
+		if not _main_thread_load_pending:
+			ResourceLoader.load_threaded_get(_loading_path)
 		_loading_path = ""
+		_main_thread_load_pending = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -460,17 +463,30 @@ func _prepare_next_actor() -> void:
 			return
 		var unit := _catalog.get_unit(slot.incoming_id)
 		var path: String = unit.vrm_path
+		if DisplayServer.get_name() == "headless":
+			_loading_path = path
+			_main_thread_load_pending = true
+			return
 		if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
 			_actor_load_failed(path)
 			return
 		_loading_path = path
+		return
+	if _main_thread_load_pending:
+		var path := _loading_path
+		_main_thread_load_pending = false
+		_loading_path = ""
+		_install_loaded_slot(slot, path, load(path) as PackedScene)
 		return
 	var status := ResourceLoader.load_threaded_get_status(_loading_path)
 	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		return
 	var path := _loading_path
 	_loading_path = ""
-	var model := ResourceLoader.load_threaded_get(path) as PackedScene
+	_install_loaded_slot(slot, path, ResourceLoader.load_threaded_get(path) as PackedScene)
+
+
+func _install_loaded_slot(slot: Slot, path: String, model: PackedScene) -> void:
 	if slot.incoming_id.is_empty():
 		_finish_loading_slot()
 		return

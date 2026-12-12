@@ -42,6 +42,119 @@ func get_turrets() -> Array[Dictionary]:
 	return result
 
 
+# Read-only handoff: snapshot only the authored status families. A future
+# freeze is not an active effect yet. Cleanse, refresh and death are authoritative.
+func readable_statuses(units: Array = []) -> Array[Dictionary]:
+	var facts: Array[Dictionary] = []
+	# Charge can be spent and rebuilt on the same beat. Increment-only meter
+	# events cannot represent a reset or a full meter held through a freeze.
+	for unit: Dictionary in units:
+		if unit.alive and unit.char_id==&"furina":
+			# Live audience meter, independent of an earlier cast's locked bonus.
+			facts.append({"character":unit.char_id,"target_id":unit.id,"source_id":unit.id,
+				"vfx_activity":unit.activity,"end_tick":_tick})
+		if unit.alive and unit.char_id in [&"acheron",&"feixiao"]:
+			facts.append({"character":unit.char_id,"target_id":unit.id,"source_id":unit.id,
+				"vfx_meter":unit.skill_charge,"vfx_ready":ready(unit),"end_tick":_tick})
+	for effect: Dictionary in _effects:
+		if not effect.target.alive or effect.start > _tick or effect.end < _tick:
+			continue
+		var character := StringName(effect.source.char_id)
+		# Borrowed shock is owned by the attacker, even when that attacker is
+		# otherwise outside the readability roster. Preserve *all* providers.
+		if effect.has("vfx_effect"):
+			facts.append({"source_id":effect.source.id,"target_id":effect.target.id,
+				"character":character,"end_tick":effect.end,"vfx_effect":effect.vfx_effect,
+				"vfx_id":effect.id,"vfx_originator":effect.get("vfx_originator",[])})
+			continue
+		match character:
+			&"faruzan":
+				if not effect.values.has("ap_add") and not effect.values.has("reduction_subtract"):
+					continue
+				facts.append({"source_id":effect.source.id,"target_id":effect.target.id,"character":character,
+					"end_tick":effect.end,"vfx_effect":&"wind_ap" if effect.values.has("ap_add") else &"wind_break"})
+				continue
+			&"furina":
+				if not effect.values.has("damage_add"):
+					continue
+				facts.append({"source_id":effect.source.id,"target_id":effect.target.id,"character":character,
+					"end_tick":effect.end,"vfx_effect":&"fanfare","vfx_bonus":effect.values.damage_add})
+				continue
+			&"yukong":
+				if not effect.values.has("crit_chance") or not effect.values.has("attack_add"):
+					continue
+			&"yoimiya":
+				if not effect.values.has("basic_hits"):
+					continue
+			&"rosaria":
+				if not effect.values.has("crit_chance"):
+					continue
+			&"xianyun",&"bronya":
+				# Attack is immediate; the crane's movement is a separate deferred effect.
+				if not effect.values.has("attack_add") and not effect.values.has("move_add"):
+					continue
+				facts.append({"source_id":effect.source.id,"target_id":effect.target.id,"character":character,
+					"end_tick":effect.end,"vfx_effect":&"haste" if effect.values.has("move_add") else &"attack"})
+				continue
+			&"noelle":
+				if not effect.values.has("next_basic_heal"):
+					continue
+			&"miyabi":
+				if not effect.values.has("frozen"):
+					continue
+			&"mona":
+				if not effect.values.has("vulnerability"):
+					continue
+			&"nicole":
+				if not effect.values.has("reduction_subtract"):
+					continue
+			&"silver_wolf":
+				if not effect.values.has("reduction_subtract"):
+					continue
+			&"yanagi":
+				if not effect.values.has("on_hit_dot"):
+					continue
+			&"stelle":
+				if not effect.values.has("taunt") or taunt_target(effect.target)!=effect.source.id:
+					continue
+			&"caesar":
+				if effect.event!=&"shield_tempo" or effect.target.shield<=0.0:
+					continue
+			&"huahuo":
+				if not effect.values.has("crit_damage_add"):
+					continue
+			&"layla":
+				if effect.target.shield<=0.0 or not effect.values.has("retaliate"):
+					continue
+			&"firefly":
+				if not effect.values.has("basic_splash"):
+					continue
+			&"tingyun",&"shenhe":
+				if not effect.values.has("next_hit"):
+					continue
+			&"ruan_mei":
+				if not effect.values.has("true_fraction"):
+					continue
+			&"kokomi",&"barbara":
+				if not effect.values.has("hot"):
+					continue
+			&"fu_xuan":
+				if not effect.values.has("share") or not effect.source.alive:
+					continue
+				var link := sharing_for(effect.target)
+				if link.is_empty() or link.target.id != effect.source.id:
+					continue
+			_:
+				continue
+		facts.append({"source_id":effect.source.id,"target_id":effect.target.id,
+			"character":character,"end_tick":effect.end,"vfx_effect":effect.get("vfx_effect",&"")})
+	for zone: Dictionary in _zones:
+		if zone.source.char_id==&"eula":
+			facts.append({"character":&"eula","source_id":zone.source.id,"target_id":zone.source.id,
+				"vfx_id":zone.id,"cell":zone.cell,"end_tick":zone.first,"vfx_charge":zone.actions})
+	return facts
+
+
 func begin_tick(tick: int, script: Dictionary) -> void:
 	_tick = tick
 	_shots.clear()
@@ -57,7 +170,11 @@ func begin_tick(tick: int, script: Dictionary) -> void:
 			continue
 		match change.kind:
 			&"cd":
+				var prior := int(target.cd) # After natural decay and any earlier provider.
 				target.cd = 0 if change.get("reset", false) else maxi(0, int(target.cd) - int(change.reduction))
+				if change.has("vfx_provider") and target.cd<prior:
+					script.get_or_add("vfx_cooldowns",[]).append({"source_id":change.vfx_provider,
+						"target_id":target.id,"before":prior,"after":target.cd,"reset":change.reset})
 			&"follow_up":
 				target.follow_up = change.hit
 			&"status":
@@ -330,6 +447,10 @@ func _area_cast(source: Dictionary, center: Vector2i, target: Dictionary, raw: f
 	if p.has("area_low_hp") and enemies.any(func(foe: Dictionary) -> bool:
 		return _distance(foe.cell, center) <= radius and foe.hp < foe.max_hp * p.area_low_hp):
 		raw *= 1.0 + float(p.area_low_hp_bonus)
+		if script.has("vfx_opening"):
+			# All targets share this cast-time test, even if the injured one dies.
+			visual=visual.duplicate(false)
+			visual["low_hp"]=true
 	if p.get("crit_per_cast", false):
 		var straight := raw
 		raw = _critical(source, raw, p)
@@ -439,8 +560,16 @@ func _cleanse(source: Dictionary, target: Dictionary, script: Dictionary) -> voi
 		if effect.target.id == target.id and effect.event in [&"debuff", &"dot", &"taunt"]:
 			choices.append(i)
 	if not choices.is_empty():
-		_effects.remove_at(choices[_rng.randi_range(0, choices.size() - 1)])
+		# Record the actual random selection before removal. Never draw again or
+		# infer it from the end snapshot: a new status can land later this tick.
+		var selected: int = choices[_rng.randi_range(0, choices.size() - 1)]
+		var removed := _effects[selected]
+		_effects.remove_at(selected)
 		script.buffs.append({"kind": &"cleanse", "source_id": source.id, "target_id": target.id})
+		if script.has("vfx_opening"):
+			script.buffs.back()["vfx_removed"] = {"id":removed.id,"source_id":removed.source.id,
+				"character":removed.source.char_id,"kind":removed.event,"effect":removed.get("vfx_effect",&""),
+				"tags":removed.values.keys()}
 
 
 func basic(source: Dictionary, target: Dictionary, units: Array, script: Dictionary, hits: Array, heals: Array) -> void:
@@ -478,7 +607,7 @@ func periodic(units: Array, script: Dictionary, hits: Array, heals: Array) -> vo
 		if effect.start > _tick:
 			continue
 		if effect.values.has("dot"):
-			_hit(hits, effect.source, effect.target, effect.values.dot, &"dot", {"layer_id": effect.id})
+			_hit(hits, effect.source, effect.target, effect.values.dot, &"dot", {"layer_id": effect.id, "vfx_effect":effect.get("vfx_effect",&"")})
 		if effect.values.has("hot"):
 			_grant(heals, effect.source, effect.target, effect.values.hot, &"hot")
 	for turret in turrets.values():
@@ -496,7 +625,8 @@ func periodic(units: Array, script: Dictionary, hits: Array, heals: Array) -> vo
 				if _distance(foe.cell, turret.cell) < _distance(target.cell, turret.cell):
 					target = foe
 		script.summons.append({"kind": &"fire", "id": turret.id, "target_id": target.id, "cell": turret.cell, "side": turret.owner.side, "source_id": turret.owner.id})
-		_hit(hits, turret.owner, target, turret.raw, &"turret")
+		var visual := {"vfx_summon":turret.id} if turret.owner.char_id==&"yae_miko" else {}
+		_hit(hits, turret.owner, target, turret.raw, &"turret", visual)
 
 
 func resolve_zones(units: Array, script: Dictionary, hits: Array) -> void:
@@ -578,6 +708,8 @@ func finish_effects(units: Array, script: Dictionary, killers: Dictionary) -> vo
 				if not earned:
 					continue
 				_pending.append({"kind": &"cd", "target": unit, "reset": true})
+				if script.has("vfx_opening") and unit.char_id in [&"seele",&"acheron"]:
+					_pending.back()["vfx_provider"]=unit.id
 				if p.has("follow_up"):
 					_pending.append({"kind": &"follow_up", "target": unit, "hit": p.follow_up})
 				script.buffs.append({"kind": &"cd_reset", "source_id": unit.id, "target_id": unit.id, "next_tick": _tick + 1})
@@ -659,8 +791,12 @@ func _tempo(source: Dictionary, allies: Array, p: Dictionary, script: Dictionary
 	for ally in allies:
 		if not values.is_empty():
 			_status(source, ally, values, int(p.get("duration", 1)), script, &"tempo", immediate)
+			if immediate and p.has("activity_gain") and source.id==ally.id and script.has("vfx_opening"):
+				script.buffs.back()["vfx_encore"]={"level":source.activity,"bonus":values.damage_add}
 		if not immediate and (p.has("cd_reduction") or p.get("cd_reset", false)):
 			_pending.append({"kind": &"cd", "target": ally, "reduction": int(p.get("cd_reduction", 0)), "reset": bool(p.get("cd_reset", false))})
+			if script.has("vfx_opening") and source.char_id in [&"huahuo",&"tingyun",&"raiden_shogun"]:
+				_pending.back()["vfx_provider"]=source.id
 			script.buffs.append({"kind": &"cd", "source_id": source.id, "target_id": ally.id, "next_tick": _tick + 1,
 				"reset": bool(p.get("cd_reset", false))})
 
@@ -676,8 +812,20 @@ func _apply_deferred_debuff(source: Dictionary, target: Dictionary, p: Dictionar
 	if p.has("freeze"):
 		_status(source, target, {"frozen": 1.0}, int(p.freeze), script, &"debuff")
 	if p.has("dot"):
-		return _status(source, target, {"dot": attack(source) * float(p.dot)}, int(p.get("duration", 1)), script, &"dot")
+		var applied := _status(source, target, {"dot": attack(source) * float(p.dot)}, int(p.get("duration", 1)), script, &"dot")
+		if source.char_id in [&"kafka",&"black_swan"]:
+			_mark_layer(applied,script,&"thread" if source.char_id==&"kafka" else &"arcana")
+		return applied
 	return {}
+
+
+func _mark_layer(effect: Dictionary, script: Dictionary, tag: StringName, providers: Array = []) -> void:
+	effect["vfx_effect"] = tag
+	effect["vfx_originator"] = providers
+	var event: Dictionary = script.buffs.back()
+	event["vfx_effect"] = tag
+	event["vfx_originator"] = providers
+	event["vfx_id"] = effect.id
 
 
 func _status(source: Dictionary, target: Dictionary, values: Dictionary, duration: int, script: Dictionary, event: StringName, immediate := false) -> Dictionary:
@@ -705,7 +853,17 @@ func _detonate(source: Dictionary, target: Dictionary, p: Dictionary, hits: Arra
 		if p.get("detonate_scope") == "target" and foe.id != target.id:
 			continue
 		_detonated[effect.id] = true
-		_hit(hits, source, foe, effect.values.dot, &"detonate", {"layer_id": effect.id})
+		_hit(hits, source, foe, effect.values.dot, &"detonate", {"layer_id":effect.id,
+			"vfx_owner":effect.source.id,"vfx_effect":effect.get("vfx_effect",&"")})
+
+
+# A separate lookup preserves the strike owner even on a simultaneous KO.
+func plum_providers(attacker: int) -> Array[int]:
+	var ids: Array[int] = []
+	for effect: Dictionary in _effects:
+		if effect.target.id==attacker and effect.start<=_tick and effect.source.char_id==&"ruan_mei" and effect.values.has("true_fraction"):
+			ids.append(effect.source.id)
+	return ids
 
 
 func on_hit(source: Dictionary, target: Dictionary, script: Dictionary) -> float:
@@ -721,7 +879,13 @@ func on_hit(source: Dictionary, target: Dictionary, script: Dictionary) -> float
 	var dot := mod_value(source, "on_hit_dot")
 	if dot > 0.0 and not _on_hit_used.has(source.id):
 		_on_hit_used[source.id] = true
-		_status(source, target, {"dot": attack(source) * dot}, int(mod_value(source, "dot_duration")), script, &"dot")
+		var status := _status(source, target, {"dot": attack(source) * dot}, int(mod_value(source, "dot_duration")), script, &"dot")
+		var providers: Array = []
+		for buff: Dictionary in _effects:
+			if buff.target.id==source.id and buff.start<=_tick and buff.values.has("on_hit_dot") and buff.source.char_id==&"yanagi":
+				providers.append(buff.source.id)
+		if not providers.is_empty():
+			_mark_layer(status,script,&"shock",providers)
 	return extra
 
 
@@ -749,9 +913,19 @@ func _area_hits(source: Dictionary, center: Vector2i, radius: int, raw: float, e
 		"vfx_cells": area_footprint(center, radius), "vfx_target_ids": affected,
 		"vfx_zone": visual.get("zone", 0), "vfx_zone_end": visual.get("zone_end", _tick),
 		"vfx_critical": visual.get("critical", false), "vfx_damage": raw > 0.0})
+	if visual.get("low_hp",false):
+		script.buffs.back()["vfx_low_hp"]=true
+	if script.has("vfx_opening") and source.char_id==&"rosaria" and p.has("ally_radius"):
+		# Cast-time cell, including a blocked blink. Post-hit knockback is too late.
+		script.buffs.back()["vfx_aura"] = {"origin":source.cell,
+			"cells":area_footprint(source.cell,int(p.ally_radius))}
 	for foe in selected:
 		_hit(hits, source, foe, raw)
-		_apply_deferred_debuff(source, foe, p, script)
+		var applied := _apply_deferred_debuff(source, foe, p, script)
+		# A second DoT on the very same target may come from Yanagi's on-hit buff.
+		# Never classify all packets from the attacker as fire.
+		if source.get("char_id",&"")==&"himeko" and applied.has("values") and applied.values.has("dot"):
+			_mark_layer(applied,script,&"burn")
 
 
 # The visible board boundary uses the same distance and clipping as _area_targets.

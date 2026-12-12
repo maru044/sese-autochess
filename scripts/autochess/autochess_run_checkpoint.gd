@@ -76,7 +76,7 @@ static func restore_startup(payload: Dictionary, shop: SHOP, phase: DAY) -> AI:
 	var ai := AI.new()
 	if not ai.restore_snapshot(payload.opponent):
 		return null
-	if ai.decided_day > int(saved.day):
+	if ai.decided_day > int(saved.day) or int(ai.get_scout_snapshot().day) > int(saved.day):
 		return null
 	if stage >= DAY.Phase.ENEMY_ARRIVAL and ai.decided_day != int(saved.day):
 		return null

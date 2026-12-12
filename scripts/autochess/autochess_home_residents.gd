@@ -1850,12 +1850,7 @@ func _poll_actor_load() -> void:
 			var resident: Resident = _residents[id]
 			if path != String(_shop.get_unit_config(resident.char_id).vrm_path):
 				return
-			var actor := _create_actor(resident.char_id, model)
-			if actor != null:
-				_activate_actor(id, resident, actor)
-			else:
-				_failed_assets[resident.char_id] = true
-				push_error("Could not prepare home resident " + resident.char_id)
+			_install_loaded_actor(id, resident, model)
 		return
 	for id in _residents:
 		if _active.has(id) or is_h_performance_borrowed(id) or _spa_recovery_borrowed.get(id, false):
@@ -1868,6 +1863,9 @@ func _poll_actor_load() -> void:
 			_activate_actor(id, resident, actor)
 			return
 		var path: String = _shop.get_unit_config(resident.char_id).vrm_path
+		if DisplayServer.get_name() == "headless":
+			_install_loaded_actor(id, resident, load(path) as PackedScene)
+			return
 		if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
 			_failed_assets[resident.char_id] = true
 			push_error("Could not request home resident " + resident.char_id)
@@ -1875,6 +1873,15 @@ func _poll_actor_load() -> void:
 		_loading_path = path
 		_loading_id = id
 		return
+
+
+func _install_loaded_actor(id: int, resident: Resident, model: PackedScene) -> void:
+	var actor := _create_actor(resident.char_id, model)
+	if actor == null:
+		_failed_assets[resident.char_id] = true
+		push_error("Could not prepare home resident " + resident.char_id)
+	else:
+		_activate_actor(id, resident, actor)
 
 
 func _activate_actor(id: int, resident: Resident, actor: Actor) -> void:

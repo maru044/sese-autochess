@@ -42,6 +42,7 @@ var _enemy_factions: Dictionary = {}
 var _first_death_tick := 0
 var _first_kill_side: StringName = &""
 var _savings := 0
+var _neighbors: Array[PackedInt32Array] = []
 
 
 func _init(catalog: CATALOG = null, extended_rules := true) -> void:
@@ -97,7 +98,7 @@ func preview_enemy_stats(rows: Array[Dictionary]) -> Dictionary:
 	return stats
 
 
-func start_battle(player_units: Array, enemy_units: Array, seed := -1, savings := 0) -> bool:
+func start_battle(player_units: Array, enemy_units: Array, seed := -1, savings := 0, prediction := false) -> bool:
 	last_error = ""
 	if not _ensure_catalog():
 		return false
@@ -142,7 +143,7 @@ func start_battle(player_units: Array, enemy_units: Array, seed := -1, savings :
 	else:
 		_rng.seed = seed
 	_check_end()
-	_last_tick = _script_for_state()
+	_last_tick = {"tick": tick} if prediction else _script_for_state()
 	return true
 
 
@@ -194,6 +195,24 @@ func _build_post_battle_roster() -> Dictionary:
 func step_tick() -> Dictionary:
 	if finished or _last_tick.is_empty():
 		return get_battle_status()
+	var script := _step_combat(true)
+	_write_outcome(script)
+	_last_tick = script
+	return get_battle_status()
+
+
+# The opponent's isolated engine only needs the outcome, never a presentation snapshot.
+func resolve_prediction() -> Vector3:
+	if _last_tick.is_empty():
+		return Vector3.ZERO
+	while not finished:
+		_step_combat(false)
+	var counts := _alive_counts()
+	return Vector3(1.0 if winner == &"player" else -1.0, counts.x - counts.y,
+		_team_health(&"player") - _team_health(&"enemy"))
+
+
+func _step_combat(presentation: bool) -> Dictionary:
 	tick += 1
 	var script := _new_script()
 	for unit in _units:
@@ -201,6 +220,8 @@ func step_tick() -> Dictionary:
 			unit.cd = maxi(0, int(unit.cd) - 1)
 			unit.follow_up = 0.0
 	_skills.begin_tick(tick, script)
+	if presentation:
+		script["vfx_opening"] = _skills.readable_statuses(_units)
 	var acting: Array[Dictionary] = []
 	for unit in _units:
 		if unit.alive:
@@ -215,10 +236,10 @@ func step_tick() -> Dictionary:
 	_collect_actions(acting, skill_targets, script, hits, heals, shields)
 	_skills.resolve_zones(acting, script, hits)
 	_resolve(acting, script, hits, heals, shields)
+	if presentation:
+		script["vfx_active"] = _skills.readable_statuses(_units)
 	_check_end()
-	_write_outcome(script)
-	_last_tick = script
-	return get_battle_status()
+	return script
 
 
 static func distance(a: Vector2i, b: Vector2i) -> int:
@@ -425,37 +446,67 @@ func _move_units(units: Array[Dictionary], events: Array) -> void:
 		events.append({"unit_id": unit.id, "from": from, "to": unit.cell, "path": path, "phase_step": phase_step})
 
 
+
 func _walk_path(origin: Vector2i, goal: Vector2i, reach: int, budget: int, occupied: Dictionary, phase_step: bool) -> Array[Vector2i]:
-	var queue: Array[Vector2i] = [origin]
-	var parent := {}
-	var depth := {origin: 0}
-	var best := origin
+	if _neighbors.is_empty():
+		_build_neighbors()
+	var start := origin.x + origin.y * SIZE
+	var blocked := PackedByteArray()
+	blocked.resize(SIZE * SIZE)
+	for cell: Vector2i in occupied:
+		blocked[cell.x + cell.y * SIZE] = 1
+	var queue := PackedInt32Array([start])
+	var parent := PackedInt32Array()
+	parent.resize(SIZE * SIZE)
+	parent.fill(-1)
+	parent[start] = start
+	var depth := PackedInt32Array()
+	depth.resize(SIZE * SIZE)
+	var best := start
+	var best_distance := distance(origin, goal)
 	var cursor := 0
 	while cursor < queue.size():
 		var current := queue[cursor]
 		cursor += 1
-		var steps := int(depth[current])
-		if not occupied.has(current):
-			if distance(current, goal) < distance(best, goal):
+		if blocked[current] == 0:
+			@warning_ignore("integer_division")
+			var spacing := maxi(absi(current % SIZE - goal.x), absi(current / SIZE - goal.y))
+			if spacing < best_distance:
 				best = current
-			if distance(current, goal) <= reach:
+				best_distance = spacing
+			if spacing <= reach:
 				break
-		if phase_step and steps >= budget:
+		if phase_step and depth[current] >= budget:
 			continue
-		for offset in DIRECTIONS:
-			var next: Vector2i = current + offset
-			if not _valid_cell(next) or depth.has(next) or (not phase_step and occupied.has(next)):
+		for next in _neighbors[current]:
+			if parent[next] >= 0 or (not phase_step and blocked[next] != 0):
 				continue
-			depth[next] = steps + 1
+			depth[next] = depth[current] + 1
 			parent[next] = current
 			queue.append(next)
 	var path: Array[Vector2i] = []
-	while best != origin:
-		path.push_front(best)
+	while best != start:
+		path.push_front(_path_cell(best))
 		best = parent[best]
 	if path.size() > budget:
 		path.resize(budget)
 	return path
+
+
+func _build_neighbors() -> void:
+	for index in SIZE * SIZE:
+		var cells := PackedInt32Array()
+		var origin := _path_cell(index)
+		for offset in DIRECTIONS:
+			var cell: Vector2i = origin + offset
+			if _valid_cell(cell):
+				cells.append(cell.x + cell.y * SIZE)
+		_neighbors.append(cells)
+
+
+@warning_ignore("integer_division")
+static func _path_cell(index: int) -> Vector2i:
+	return Vector2i(index % SIZE, index / SIZE)
 
 
 func _action_range(unit: Dictionary) -> int:
@@ -583,6 +634,12 @@ func _collect_actions(units: Array[Dictionary], skill_targets: Dictionary, scrip
 		if unit.follow_up > 0.0:
 			_skills.follow_up(unit, target, hits)
 		var action := {"unit_id": unit.id, "target_id": target.id, "class_id": unit.class_id, "kind": &"skill" if skill else &"basic"}
+		# The pre-cast snapshot precedes cleanse/retargeting. Only the actual final
+		# target can receive a taunt direction cue. Never run target selection twice.
+		if target.get("char_id",&"")==&"stelle" and _skills.taunt_target(unit)==target.id:
+			for fact: Dictionary in script.get("vfx_opening",[]):
+				if fact.character==&"stelle" and fact.source_id==target.id and fact.target_id==unit.id:
+					fact["vfx_selected"] = true
 		script.actions.append(action)
 		if not skill:
 			_skills.basic(unit, target, units, script, hits, heals)
@@ -708,6 +765,8 @@ func _resolve(units: Array[Dictionary], script: Dictionary, hits: Array[Dictiona
 		_resolve_hit(hit, script, killers, heals, [])
 	for heal in heals:
 		_heal(heal.source, heal.target, heal.raw, script, heal.get("vfx_kind", &"other"))
+		if heal.has("vfx_drain") and script.heals.back().amount>0.0:
+			script.heals.back()["vfx_drain"]=heal.vfx_drain
 	for unit in units:
 		var p: Dictionary = unit.skill.get("parameters", {})
 		if p.has("recovery_below") and not unit.recovered and unit.hp / unit.max_hp < p.recovery_below:
@@ -759,6 +818,12 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 	if dodged or decoy:
 		var avoided := _mitigated_hit(hit, _scaled_hit(hit, float(script.overdrive.damage), unit.shield > 0.0))
 		_damage_packet(hit, unit, 0.0, script, killers, false, 0.0, dodged, decoy, avoided)
+		if decoy:
+			# consume_decoy just appended this exact expiration; never guess by proximity.
+			var removal: Dictionary = script.summons.back()
+			var packet: Dictionary = script.damages.back()
+			packet["vfx_decoy_id"] = removal.id
+			packet["vfx_decoy_cell"] = removal.cell
 		return
 	if kind == &"execute" or kind == &"hp_cost":
 		var amount := maxf(0.0, float(unit.hp)) if kind == &"execute" else clampf(float(unit.hp) - 1.0, 0.0, raw)
@@ -779,13 +844,24 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 	var retaliate := _skills.mod_value(unit, "retaliate")
 	var actual := _damage_packet(hit, unit, incoming, script, killers, false, mitigated)
 	var direct := kind in [&"basic", &"skill", &"follow_up"]
+	if options.has("vfx_summon"):
+		script.damages.back()["vfx_summon"] = options.vfx_summon
 	if kind in [&"dot", &"detonate"]:
+		if options.get("vfx_effect",&"")!=&"":
+			script.damages.back()["vfx_effect"] = options.vfx_effect
+		if kind==&"detonate" or options.get("vfx_effect",&"")!=&"":
+			script.damages.back()["vfx_id"] = options.get("layer_id",0)
+			script.damages.back()["vfx_owner"] = options.get("vfx_owner",source.id)
 		script.dots.append({"kind": kind, "source_id": source.id, "target_id": unit.id, "side": unit.side,
 			"amount": actual, "layer_id": options.get("layer_id", 0)})
 	if direct:
 		var true_damage := scaled * _skills.mod_value(source, "true_fraction")
 		if true_damage > 0.0:
 			_damage_packet(hit, unit, true_damage, script, killers, true)
+			if script.has("vfx_opening"):
+				var providers := _skills.plum_providers(source.id)
+				if not providers.is_empty():
+					script.damages.back()["vfx_plum"]=providers
 		if incoming > 0.0:
 			var extra := _skills.on_hit(source, unit, script)
 			if extra > 0.0:
@@ -795,6 +871,8 @@ func _resolve_hit(hit: Dictionary, script: Dictionary, killers: Dictionary, heal
 	var stolen := (before_hp - maxf(0.0, float(unit.hp))) * float(options.get("lifesteal", 0.0))
 	if stolen > 0.0:
 		heals.append({"source_id": source.id, "source": source, "target": source, "raw": stolen, "vfx_kind": &"lifesteal"})
+		if script.has("vfx_opening") and source.char_id==&"firefly":
+			heals.back()["vfx_drain"]=unit.id
 
 
 func _scaled_hit(hit: Dictionary, overdrive: float, shielded: bool) -> float:

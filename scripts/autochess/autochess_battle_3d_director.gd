@@ -229,6 +229,8 @@ func next_tick() -> bool:
 	tactile_pause_ended.emit()
 	_end_board_exhibits()
 	_tick_script = _engine.step_tick()
+	if _reading_enabled():
+		_effects.showcase.reading.sync(_fighters,_tick_script,true)
 	_age = 0.0
 	_trail_time = 0.0
 	_launched = false
@@ -341,6 +343,8 @@ func _start_battle() -> void:
 		push_error("Could not start PVE battle: " + _engine.last_error)
 		return
 	_shop.battle_roster_locked = true
+	if ai != null:
+		ai.record_player_opening(_day_index, _shop.board)
 	_home.complete_board_arrivals_immediately()
 	_home.take_board_actors_for_battle(true)
 	for unit in _shop.board:
@@ -685,7 +689,7 @@ func _launch_effects() -> void:
 				continue
 			if action.get("skill_archetype") == "line_cleave" and not action.get("delayed", false) and not _roster_owns_id(source.id):
 				_effects.cleave_beam(start, finish, tint)
-		if (_roster_owns_id(source.id) and not (source.character == &"nicole" and action.kind == &"skill")) or (showcase_enabled and source.character == &"yoimiya" and action.kind == &"basic"):
+		if _roster_owns_id(source.id) or (showcase_enabled and source.character == &"yoimiya" and action.kind == &"basic"):
 			continue
 		if source.projectile_style == "none":
 			_effects.slash_arc(start, finish, tint)
@@ -772,6 +776,11 @@ func _advance_showcase() -> void:
 				_effects.showcase.fire_arrow(origin, point, IMPACT_TIME-float(sample.at), late, cue.index)
 			&"area":
 				_effects.showcase.area_preview(cue.id, cue.event.vfx_cells, _world, cue.enemy)
+				if _reading_enabled():
+					var caster: Fighter = _fighters.get(cue.event.source_id)
+					if caster != null:
+						_effects.showcase.reading.field(caster.character,cue.event,_showcase_bone(caster,"RightHand",1.04),
+							_world,IMPACT_TIME-float(sample.at),late,_tick_script.tick)
 			&"song":
 				var source: Fighter = cue.source
 				var origin := _showcase_bone(source, "RightHand", 1.16) + Vector3.UP*0.08
@@ -788,6 +797,8 @@ func _showcase_arrow_point(cue: Dictionary, point: Vector3, origin: Vector3) -> 
 	if incoming.length_squared() < 0.01:
 		incoming = Vector3.BACK
 	var hit: Dictionary = cue.event
+	if _reading_enabled() and hit.has("vfx_decoy_cell"):
+		return _world(hit.vfx_decoy_cell)+Vector3.UP*0.50
 	if bool(hit.dodged) or bool(hit.get("decoy", false)):
 		return point + incoming.cross(Vector3.UP).normalized()*0.44 - incoming*0.43
 	if float(hit.absorbed) > 0.0:
@@ -820,6 +831,9 @@ func _showcase_tags() -> Dictionary:
 		var point: Vector3 = cue.point if cue.point != Vector3.ZERO else _showcase_arrow_point(cue, torso, origin)
 		var blocked := float(hit.absorbed) > 0.0
 		var flesh := float(hit.amount) > 0.0
+		if _reading_enabled() and hit.has("vfx_decoy_cell"):
+			tagged[_packet_key(hit)] = true
+			continue
 		var evaded := bool(hit.dodged) or bool(hit.get("decoy", false))
 		_effects.showcase.arrow_hit(point, incoming, blocked, flesh, evaded, 1.0 if int(cue.index)==0 else 0.71)
 		if blocked and flesh:
@@ -830,7 +844,13 @@ func _showcase_tags() -> Dictionary:
 		for target_id: int in area.event.vfx_target_ids:
 			var target: Fighter = _fighters.get(target_id)
 			if target != null:
-				targets.append(_showcase_bone(target, "Chest", 0.98))
+				var chest := _showcase_bone(target,"Chest",0.98)
+				if _reading_enabled():
+					var hit := _roster_damage(area.event.source_id,target_id)
+					if hit.is_empty() or hit.get("dodged",false) or hit.get("decoy",false) or hit.amount+hit.absorbed<=0.0:
+						continue
+					_effects.showcase.reading.contact(&"nicole",area.event.source_id,target_id,chest,hit)
+				targets.append(chest)
 		_effects.showcase.area_resolve(area.id, _world(area.event.cell), targets)
 	return tagged
 
@@ -898,10 +918,21 @@ func _roster_impact() -> Dictionary:
 	var groups := {}
 	var announce := {}
 	var ordered: Array[Dictionary] = []
+	# Spawn before expire for same-tick interception. Other summons keep their ordering.
+	for packet: Dictionary in _tick_script.get("damages",[]):
+		if packet.has("vfx_decoy_id") and _reading_enabled():
+			var ally: Fighter = _fighters.get(packet.target_id)
+			if ally!=null:
+				_effects.showcase.reading.intercept(packet,_world(packet.vfx_decoy_cell),ally.anchor.global_position)
 	for cue: Dictionary in _roster_results:
 		var event: Dictionary = cue.event
+		if cue.route==&"spawn" and event.get("vfx_decoy",false):
+			_present_roster(cue,false)
+			continue
 		if cue.route in [&"strike",&"projectile"]:
 			handled[_packet_key(event)] = true
+			if event.has("vfx_decoy_id"):
+				continue
 			var key := "%s:%s:%s:%s:%s" % [cue.character,event.source_id,event.target_id,event.get("dodged",false) or event.get("decoy",false),float(event.absorbed)>0.0]
 			if not groups.has(key):
 				groups[key] = {"cue":cue.duplicate(false),"sum":event.duplicate(false),"count":1}
@@ -914,6 +945,8 @@ func _roster_impact() -> Dictionary:
 			continue
 		if event.has("absorbed"):
 			handled[_packet_key(event)] = true
+		if cue.route==&"fire" and cue.character==&"yae_miko":
+			handled["%d/%d/turret/false"%[event.source_id,event.target_id]] = true
 		if cue.route == &"area":
 			for target_id: int in event.get("vfx_target_ids", []):
 				handled["%d/%d/skill/false" % [event.source_id,target_id]] = true
@@ -955,7 +988,49 @@ func _present_roster(cue: Dictionary, windup: bool) -> void:
 	var late := maxf(0.0,_age-fired_at)
 	var at_chest := _showcase_bone(target,"UpperChest",1.08) if target != null else to + Vector3.UP*1.08
 	match cue.route:
+		&"wing":
+			if windup and source!=null and target!=null:
+				_effects.showcase.reading.wings(row,_showcase_bone(source,"LeftHand",1.11),at_chest,duration,late)
+		&"fanfare":
+			if windup and source!=null:
+				_effects.showcase.reading.fanfare(row,from,duration,late)
+		&"grant_wave":
+			if windup and source!=null:
+				_effects.showcase.reading.grant_wave(cue.character,source.id,from,duration,late)
+		&"cleanse":
+			if target!=null and not windup:
+				_effects.showcase.reading.shatter(row,at_chest)
+		&"heal_ready",&"heal_ready_used":
+			if target!=null and not windup:
+				_effects.showcase.reading.rose_charge(row,at_chest)
+		&"relay":
+			if source!=null and target!=null:
+				_effects.showcase.reading.relay(cue.character,row,_showcase_bone(source,"RightHand",1.05),at_chest,duration,late)
+		&"note":
+			if target!=null:
+				_effects.showcase.reading.note(target.id,to,row.get("vfx_kind",&"cast")==&"hot")
+		&"infuse":
+			_effects.showcase.reading.infuse(row.source_id,from,duration,late)
+		&"forced_target":
+			if source!=null and target!=null:
+				_effects.showcase.reading.focus(row,to,from,duration,late)
+		&"detonate":
+			if cue.character in [&"kafka",&"yanagi"] and not row.get("vfx_redirected",false):
+				_effects.showcase.reading.resonate(cue.character,row,from,at_chest,duration,late,windup)
+			elif not windup and target!=null:
+				_effects.showcase.roster_contact(at_chest,from-to,style,row,cue.route,1)
+		&"quills":
+			if source!=null:
+				_effects.showcase.reading.release_seal(source.id,from,30,duration,late)
+		&"plum_wave":
+			if source!=null:
+				_effects.showcase.reading.plum_wave(source.id,from,duration,late)
 		&"cast":
+			if windup and source!=null and cue.character==&"feixiao":
+				_effects.showcase.reading.release_seal(source.id,from,29,duration,late)
+				return
+			if windup and source != null and cue.character==&"kokomi":
+				_effects.showcase.reading.tide(source.id,from,duration,late)
 			if windup and source != null and late<0.40:
 				_effects.showcase.roster_cast(_showcase_bone(source,"RightHand",1.03),style)
 		&"blink":
@@ -971,56 +1046,120 @@ func _present_roster(cue: Dictionary, windup: bool) -> void:
 					var stop := at_chest + Vector3.UP*(0.058*float(cue.step))
 					if float(row.absorbed)>0.0:
 						stop -= aim*BATTLE_VFX.SHOWCASE.WARD_RADIUS
-					if row.get("dodged",false) or row.get("decoy",false):
+					if row.has("vfx_decoy_cell"):
+						stop = _world(row.vfx_decoy_cell)+Vector3.UP*0.50
+					elif row.get("dodged",false) or row.get("decoy",false):
 						stop += aim.cross(Vector3.UP)*0.54 + aim*0.21
-					_effects.showcase.roster_bolt(start,stop,duration,late,style,cue.active,cue.step)
+					if cue.character==&"kafka" and cue.active:
+						_effects.showcase.reading.seed("thread:%d"%source.id,13,start,stop,duration,late)
+					else:
+						_effects.showcase.roster_bolt(start,stop,duration,late,style,cue.active,cue.step)
+				elif cue.character==&"keqing" and cue.active:
+					_effects.showcase.reading.seed("flash:%d"%source.id,38,_showcase_bone(source,"RightHand",1.05),at_chest,duration,late)
 				elif late<0.29:
-					_effects.showcase.roster_strike(from,to,style,cue.active,cue.step)
+					var destination := _world(row.vfx_decoy_cell) if row.has("vfx_decoy_cell") else to
+					_effects.showcase.roster_strike(from,destination,style,cue.active,cue.step)
+					if cue.character==&"silver_wolf" and cue.active:
+						_effects.showcase.reading.hack(source.id,target.id,from,at_chest,duration,late)
 			else:
+				if cue.get("active",false) and cue.character in [&"feixiao",&"keqing"]:
+					var blows := _roster_damage(source.id,target.id)
+					_effects.showcase.reading.contact(cue.character,source.id,target.id,at_chest,blows)
+					return
+				if cue.get("active",false) and cue.character in [&"furina",&"yukong",&"noelle",&"bronya",&"seele",&"layla",&"shenhe",&"firefly",&"fu_xuan",&"silver_wolf",&"ningguang",&"caesar",&"kafka",&"yanagi",&"stelle",&"eula",&"barbara",&"ruan_mei",&"tingyun",&"huahuo"]:
+					_effects.showcase.reading.contact(cue.character,source.id,target.id,at_chest,row)
 				_effects.showcase.roster_contact(at_chest,-aim,style,row.merged({"roster_ward":_effects.showcase.has_ward(target.id) or _roster_ward_contacts.has(target.id)},true),cue.route,cue.count)
 		&"area",&"cleave":
+			if cue.character==&"ningguang":
+				# A selection window, not splash damage. Each actual gem owns its impact.
+				if windup and source!=null:
+					_effects.showcase.reading.volley(row,_world,_fighters,duration,late)
+				return
 			var center := _world(row.cell)
 			var footprint: Array = row.get("vfx_cells",row.get("cells",[]))
 			var shape := StringName(row.get("shape","square"))
 			var zone_id := int(row.get("vfx_zone",0))
 			var origin := _world(row.get("origin",row.cell))
+			if cue.character==&"acheron":
+				# Global cast: no fake aim at the primary tile or hundred-cell fill.
+				if windup and source!=null:
+					_effects.showcase.reading.release_seal(source.id,from,28,duration,late)
+				elif not windup:
+					for id: int in row.target_ids:
+						var victim: Fighter = _fighters.get(id)
+						var direct := _roster_damage(row.source_id,id)
+						if victim!=null and not direct.is_empty():
+							_effects.showcase.reading.contact(&"acheron",row.source_id,id,_showcase_bone(victim,"Chest",1.04),direct)
+				return
 			if windup:
 				if zone_id>0:
 					_effects.showcase._release_area(_roster_charge_field(zone_id))
 				_effects.showcase.roster_field(cue.id,footprint,_world,source != null and not source.allied,center,style,shape,IMPACT_TIME-_age)
+				if source!=null and cue.character==&"faruzan":
+					_effects.showcase.reading.wind_window(row,_showcase_bone(source,"LeftHand",1.11),_world,duration,late)
+				if source!=null and cue.character==&"herta":
+					_effects.showcase.reading.hammer(row,_world,duration,late)
+				if source!=null and cue.character==&"rosaria":
+					_effects.showcase.reading.frost_lance(row,_world,duration,late)
+				if source!=null and cue.character in [&"ayaka",&"raiden_shogun",&"jingliu"]:
+					_effects.showcase.reading.slash(cue.character,row,_world,duration,late)
+				if source != null and cue.character in [&"ganyu",&"mona",&"miyabi",&"himeko",&"black_swan",&"eula"]:
+					var hand := "LeftHand" if cue.character == &"ganyu" else "RightHand"
+					_effects.showcase.reading.field(cue.character,row,_showcase_bone(source,hand,1.04),_world,duration,late,_tick_script.tick)
 			else:
 				var has_damage: bool = row.get("vfx_damage",true)
 				_effects.showcase.roster_resolve_field(cue.id,center,style,shape,has_damage,row.get("vfx_critical",false))
-				if cue.route == &"cleave":
+				if cue.route == &"cleave" and cue.character not in [&"ayaka",&"raiden_shogun",&"jingliu"]:
 					_effects.showcase.roster_long_cut(origin,center,shape,style)
 				if zone_id>0:
 					if int(row.get("vfx_zone_end",0)) > int(_tick_script.tick):
 						_effects.showcase.roster_zone(zone_id,center,style,false)
 					else:
 						_effects.showcase.roster_zone_end(zone_id)
+				if cue.character == &"ganyu" and zone_id>0:
+					_effects.showcase.reading.resolve_zone(row,_world,_tick_script.tick)
 				if has_damage:
 					for id: int in row.get("vfx_target_ids",row.get("target_ids",[])):
 						var recipient: Fighter = _fighters.get(id)
 						var actual := _roster_damage(row.source_id,id)
 						if recipient != null and not actual.is_empty():
 							var p := _showcase_bone(recipient,"Chest",1.04)
+							_effects.showcase.reading.contact(cue.character,row.source_id,id,p,actual)
 							_effects.showcase.roster_contact(p,from-recipient.anchor.global_position,style,
 								actual.merged({"roster_ward":_effects.showcase.has_ward(id) or _roster_ward_contacts.has(id)},true),&"strike",int(actual.vfx_packets))
 		&"charge":
 			var point := _world(row.cell)
+			if windup:
+				if source!=null and cue.character==&"eula":
+					_effects.showcase.reading.seed("plant:%d"%row.zone_id,16,_showcase_bone(source,"RightHand",1.03),point+Vector3.UP*0.60,duration,late)
+				return
 			_effects.showcase.roster_zone(row.zone_id,point,style,true)
 			_effects.showcase.roster_field(_roster_charge_field(row.zone_id),row.vfx_cells,_world,source != null and not source.allied,point,style,&"square")
 		&"charge_end":
 			_effects.showcase._release_area(_roster_charge_field(row.zone_id))
 			_effects.showcase.roster_zone_end(row.zone_id)
 		&"spawn":
-			_effects.showcase.roster_summon(row.id,_world(row.cell),style)
+			if windup and cue.character==&"yae_miko" and source!=null:
+				_effects.showcase.reading.seed("plant:%d"%row.id,17,_showcase_bone(source,"LeftHand",1.03),_world(row.cell)+Vector3.UP*0.51,duration,late)
+			elif windup:
+				_effects.showcase.reading.box(row.id,_world(row.cell),duration,late)
+			else:
+				_effects.showcase.roster_summon(row.id,_world(row.cell),style)
 		&"expire":
 			_effects.showcase.roster_expire(row.id,row.get("vfx_reason") == &"consumed")
 		&"fire":
 			if target == null:
 				return
 			var start := _effects.showcase.roster_totem_origin(row.id,_world(row.cell)+Vector3.UP*0.46)
+			if cue.character==&"yae_miko":
+				if windup:
+					_effects.showcase.reading.sakura(row,start,at_chest,duration,late)
+				else:
+					for hit: Dictionary in _tick_script.damages:
+						if hit.get("vfx_summon",0)==row.id and hit.target_id==row.target_id and hit.amount+hit.absorbed>0.0:
+							_effects.showcase.reading.blossom(hit,at_chest,start)
+							break
+				return
 			if windup:
 				var flight := style.merged({"basic":"arrow" if cue.character == &"fischl" else "sigil"},true)
 				_effects.showcase.roster_bolt(start,at_chest,duration,late,flight,true,0)
@@ -1034,6 +1173,14 @@ func _present_roster(cue: Dictionary, windup: bool) -> void:
 			if windup and source != null:
 				_effects.showcase.roster_heal_arc(_showcase_bone(source,"RightHand",1.02),at_chest, style,duration,late)
 			elif not windup:
+				if cue.character==&"firefly" and row.has("vfx_drain") and row.amount>0.0:
+					var drained: Fighter = _fighters.get(row.vfx_drain)
+					if drained!=null:
+						_effects.showcase.reading.drain(row,drained.anchor.global_position+Vector3.UP*0.83,to+Vector3.UP*0.77)
+				if cue.character in [&"xianyun",&"noelle",&"furina"]:
+					_effects.showcase.reading.recovery_mark(row,at_chest,37 if cue.character==&"noelle" else 40)
+				if cue.character==&"kokomi" and float(row.amount)>0.0:
+					_effects.showcase.reading.recover(target.id,to,row.get("vfx_kind",&"cast")==&"hot")
 				if not _roster_healed.has(target.id):
 					_roster_healed[target.id] = true
 					_effects.showcase.roster_heal_avail(to,style,row.get("vfx_kind",&"other"))
@@ -1041,6 +1188,10 @@ func _present_roster(cue: Dictionary, windup: bool) -> void:
 			# The ordered grant/absorb/break state is authored as a single pass by _showcase_ward_impact.
 			pass
 		&"retaliation":
+			if cue.character==&"layla":
+				if not windup and source!=null and target!=null and not row.get("vfx_redirected",false) and row.amount+row.absorbed>0.0:
+					_effects.showcase.reading.reprisal(row,_showcase_bone(source,"Chest",1.0),at_chest)
+				return
 			if source != null and target != null:
 				if windup:
 					_effects.showcase.roster_bolt(_showcase_bone(source,"Chest",1.0),at_chest,duration,late,style.merged({"basic":"arrow"},true),true,0)
@@ -1048,13 +1199,66 @@ func _present_roster(cue: Dictionary, windup: bool) -> void:
 					_effects.showcase.roster_contact(at_chest,from-to,style,row,&"projectile",1)
 		_:
 			if row.has("absorbed") and target != null:
+				var connected: bool = not row.get("vfx_redirected",false) and row.amount+row.absorbed>0.0
+				if cue.character==&"seele" and cue.route==&"follow_up":
+					if connected and source!=null:
+						_effects.showcase.reading.reappear(row,from+Vector3.UP*1.15,at_chest,duration,late,windup)
+					return
+				if cue.character==&"acheron" and cue.route==&"execute":
+					if connected:
+						_effects.showcase.reading.execution(row,at_chest)
+					return
+				if cue.character==&"firefly" and cue.route==&"splash":
+					var primary: Fighter = _fighters.get(cue.get("primary",0))
+					if connected and primary!=null:
+						_effects.showcase.reading.spread(row,primary.id,primary.anchor.global_position+Vector3.UP*0.99,at_chest)
+					return
+				if row.kind==&"enchanted_hit" and row.get("vfx_redirected",false):
+					return # The diviner's transfer is already rendered separately.
+				if (row.has("vfx_plum") or cue.has("providers")) and source!=null:
+					if row.amount+row.absorbed>0.0:
+						var ice := false
+						var thunder := false
+						for provider in cue.get("providers",[]):
+							var donor: Fighter = _fighters.get(provider)
+							ice = ice or (donor!=null and donor.character==&"shenhe")
+							thunder = thunder or (donor!=null and donor.character==&"tingyun")
+						_effects.showcase.reading.echo(row,from,at_chest,cue.get("providers",[]),ice,thunder)
+					return
+				if cue.route==&"dot" and row.has("vfx_effect"):
+					if row.amount+row.absorbed>0.0:
+						_effects.showcase.reading.periodic(target.id,at_chest,row.vfx_effect)
+					return
+				if cue.route==&"hp_cost" and cue.character==&"jingliu":
+					if windup and connected and source!=null:
+						_effects.showcase.reading.sacrifice(row,at_chest,_showcase_bone(source,"Chest",1.02),late)
+					return
 				if cue.route == &"hp_cost" and source != null and source.id != target.id:
 					_effects.showcase.roster_lifeforce(at_chest,_showcase_bone(source,"Chest",1.02),style)
 				_effects.showcase.roster_contact(at_chest,from-to,style,row,cue.route,1)
 			elif not style.is_empty() and (target != null or source != null):
 				var finish := _world(row.cell) if cue.route == &"knockback" else to
 				var start := _world(row.from) if cue.route == &"knockback" else from
-				_effects.showcase.roster_status(finish,start,style,cue.route,row,cue.get("lead",true))
+				if cue.route==&"cd_reset" and cue.character in [&"seele",&"acheron"]:
+					return
+				if (cue.route==&"debuff" and cue.character==&"faruzan") or (cue.route==&"activity" and cue.character==&"furina"):
+					return
+				if cue.route==&"tempo" and cue.character in [&"faruzan",&"furina",&"yukong",&"yoimiya",&"rosaria",&"xianyun",&"bronya",&"shenhe",&"firefly",&"yanagi",&"huahuo",&"tingyun",&"ruan_mei"]:
+					return
+				if (cue.route==&"next_hit" and cue.character in [&"tingyun",&"shenhe"]) or (cue.route==&"cd" and cue.character in [&"raiden_shogun",&"huahuo",&"tingyun"]):
+					return
+				if cue.route==&"dot" and row.has("vfx_effect"):
+					if row.vfx_effect==&"shock" and not row.get("vfx_originator",[]).is_empty():
+						_effects.showcase.reading.borrowed(row,from,to)
+					# Start of a queued layer, not another hit. Its own badge has the right glyph.
+					return
+				if cue.route==&"damage_share" and cue.character==&"fu_xuan" and source!=null and target!=null and row.get("amount",0.0)>0.0:
+					_effects.showcase.reading.crossing(source.id,target.id,start+Vector3.UP*1.03,finish+Vector3.UP*1.09)
+				elif cue.character==&"miyabi" and cue.route==&"debuff" and "frozen" in row.get("vfx_tags",[]):
+					# The hit is real now, but the control is queued until the next tick.
+					return
+				else:
+					_effects.showcase.roster_status(finish,start,style,cue.route,row,cue.get("lead",true))
 
 
 func _roster_damage(source: int, target: int, kind: StringName = &"skill") -> Dictionary:
@@ -1071,6 +1275,10 @@ func _roster_damage(source: int, target: int, kind: StringName = &"skill") -> Di
 			result.vfx_packets += 1
 			result.vfx_critical = result.get("vfx_critical",false) or hit.get("vfx_critical",false)
 	return result
+
+
+func _reading_enabled() -> bool:
+	return showcase_enabled and roster_vfx_enabled and _effects != null and is_instance_valid(_effects.showcase)
 
 
 func _roster_owns_id(id: int) -> bool:
@@ -1095,11 +1303,16 @@ func _show_impact() -> void:
 	_roster_ward_contacts = wards
 	directional.merge(_roster_impact(),true)
 	_apply_results(_tick_script, false)
+	if _reading_enabled():
+		_effects.showcase.reading.sync(_fighters,_tick_script,false)
 	_render_skill_events(_tick_script)
 	var damage_by_target := {}
+	var intercepted := {}
 	var impact_tints := {}
 	var explicit_block := {}
 	for event in _tick_script.damages:
+		if _reading_enabled() and event.has("vfx_decoy_id"):
+			intercepted[event.target_id] = true
 		var amount: Vector3 = damage_by_target.get(event.target_id, Vector3.ZERO)
 		amount += Vector3(event.amount, event.absorbed, 1.0 if event.dodged else 0.0)
 		damage_by_target[event.target_id] = amount
@@ -1117,6 +1330,9 @@ func _show_impact() -> void:
 			_effects.impact_ring(origin, impact_tints[id])
 		var label := "闪避" if amount.x + amount.y == 0.0 and amount.z > 0.0 else "−%d" % roundi(amount.x + amount.y)
 		var tint := Color("#fff2b5") if amount.x > 0.0 else SHIELD
+		if intercepted.has(id) and amount.x+amount.y==0.0:
+			label = "猫盒代挡"
+			tint = Color("#89f8df")
 		if explicit_block.has(id):
 			label = "−%d" % roundi(amount.x) if amount.x > 0.0 else "格挡 %d" % roundi(amount.y)
 		_float_text(origin + Vector3.UP * (fighter.status_height + 0.13), label, tint, 1.65)
@@ -1184,6 +1400,23 @@ func _render_skill_events(script: Dictionary) -> void:
 		var fighter: Fighter = _fighters.get(event.get("target_id"))
 		if fighter == null:
 			continue
+		# Status glyphs replace redundant stacked labels for this pass only.
+		if _reading_enabled():
+			var author: Fighter = _fighters.get(event.get("source_id",0))
+			if event.has("vfx_encore"):
+				var cast: Dictionary=event.vfx_encore
+				var bonus:=String.num(float(cast.bonus)*100.0,1).trim_suffix(".0")
+				_float_text(fighter.anchor.global_position+Vector3.UP*(fighter.status_height+0.72),
+					"%d层 +%s%%"%[cast.level,bonus],Color("#a1edff"),1.34)
+				continue
+			if event.has("vfx_effect") or (author!=null and (
+				(author.character==&"faruzan" and event.kind==&"debuff")
+				or (author.character in [&"faruzan",&"furina",&"yukong",&"yoimiya"] and event.kind==&"tempo")
+				or (author.character in [&"kokomi",&"barbara"] and event.kind==&"hot")
+				or (author.character in [&"rosaria",&"xianyun",&"bronya",&"yanagi",&"huahuo",&"tingyun",&"ruan_mei",&"shenhe",&"firefly"] and event.kind==&"tempo")
+				or (author.character in [&"huahuo",&"tingyun",&"raiden_shogun"] and event.kind==&"cd")
+				or (author.character==&"caesar" and event.kind==&"shield_tempo"))):
+				continue
 		var word := ""
 		var color := TEMPO
 		match event.kind:
@@ -1192,8 +1425,17 @@ func _render_skill_events(script: Dictionary) -> void:
 			&"hot": word = "缓回"
 			&"debuff", &"dot":
 				word = "减益" if event.kind == &"debuff" else "异常"
+				var caster: Fighter = _fighters.get(event.get("source_id",0))
+				if event.kind==&"debuff" and caster!=null and _reading_enabled():
+					match caster.character:
+						&"mona": word = "易伤"
+						&"nicole": word = "破防"
+						&"miyabi": word = "待冻"
+						&"silver_wolf": word = "减伤↓"
 				color = DOT
-			&"cd", &"cd_reset": word = "减 CD"
+			&"cd", &"cd_reset":
+				var deferred: bool = event.kind==&"cd_reset" and fighter.character in [&"seele",&"acheron"] and _reading_enabled()
+				word = "待刷新" if deferred else "减 CD"
 			&"charge": word = "蓄力"
 			&"cleanse": word = "净化"
 		if word.is_empty():
@@ -1203,24 +1445,37 @@ func _render_skill_events(script: Dictionary) -> void:
 			var tint := TEMPO.lerp(ALLY, 0.53) if color == TEMPO else color
 			_effects.status_ring(fighter.anchor.global_position, tint)
 		_float_text(fighter.anchor.global_position + Vector3.UP * (fighter.status_height + 0.68), word, color, 1.25)
-	var dot_targets := {}
-	for dot in script.get("dots", []):
-		var summary: Vector2 = dot_targets.get(dot.target_id, Vector2.ZERO)
-		summary.x += float(dot.get("amount", 0.0))
-		summary.y = maxf(summary.y, float(dot.kind == &"detonate"))
-		dot_targets[dot.target_id] = summary
+	var dot_targets := _dot_summary(script.get("dots",[]))
 	for id in dot_targets:
 		var fighter: Fighter = _fighters.get(id)
 		if fighter != null:
-			var summary: Vector2 = dot_targets[id]
-			var detonate := summary.y > 0.0
+			var summary: Dictionary = dot_targets[id]
+			var detonate: bool = summary.has(&"detonate")
 			var color := ENEMY.lerp(DOT, 0.45) if detonate else DOT
-			var words := "引爆" if detonate else "持续伤害"
-			if summary.x > 0.0:
-				words += " −%d" % roundi(summary.x)
+			var parts := PackedStringArray()
+			for kind: StringName in [&"dot",&"detonate"]:
+				if not summary.has(kind):
+					continue
+				var label := "引爆" if kind==&"detonate" else ("跳伤" if detonate else "持续伤害")
+				if summary[kind]>0.0:
+					label += " −%d"%roundi(summary[kind])
+				parts.append(label)
+			var words := " · ".join(parts)
 			if not _roster_owns_id(fighter.id):
 				_effects.status_ring(fighter.anchor.global_position, color, 0.79 if detonate else 0.53, 0.10)
 			_float_text(fighter.anchor.global_position + Vector3.UP * (fighter.status_height + 0.44), words, color, 1.35)
+
+
+# Each DOT and its detonation are separate facts even when their layer ID
+# matches. Preserve the one-line budget per unit without mislabelling totals.
+static func _dot_summary(events: Array) -> Dictionary:
+	var targets := {}
+	for dot: Dictionary in events:
+		if not targets.has(dot.target_id):
+			targets[dot.target_id]={}
+		var totals: Dictionary = targets[dot.target_id]
+		totals[dot.kind] = float(totals.get(dot.kind,0.0))+float(dot.get("amount",0.0))
+	return targets
 
 
 func _finish_tick() -> void:
@@ -1560,6 +1815,8 @@ func _update_status_facing() -> void:
 			fighter.status.global_position = fighter.anchor.global_position + Vector3.UP * fighter.status_height
 			if camera != null and not fighter.status.global_position.is_equal_approx(camera.global_position):
 				fighter.status.look_at(camera.global_position, Vector3.UP, true)
+	if _reading_enabled():
+		_effects.showcase.reading.follow(_fighters)
 
 
 func _quad(parent: Node3D, color: Color, size: Vector2, position: Vector3) -> MeshInstance3D:
