@@ -12,14 +12,21 @@ const LINEUP_ADVISOR := preload("res://scripts/autochess/autochess_lineup_adviso
 const DAY_PHASE := preload("res://scripts/autochess/autochess_day_phase.gd")
 const PLAYER := preload("res://scripts/world_character_controller.gd")
 const NO_CELL := Vector2i(-1, -1)
-const SYNERGY_ACTIVE := Color("#ffd58d")
-const SYNERGY_REACHED := Color("#a6c9cf")
-const SYNERGY_LOCKED := Color("#96a4b4")
-
-class BoardSlot extends Button:
-	func _get_tooltip(_at_position: Vector2) -> String:
-		return ""
-
+const GLASS := preload("res://scripts/ui/sea_glass_theme.gd")
+const HUD := preload("res://scripts/ui/sea_glass_hud.gd")
+const STYLE := preload("res://scripts/ui/sea_glass_tactics.gd")
+const SYNERGY_ACTIVE := Color("#6c4c06")
+const SYNERGY_REACHED := STYLE.TEAL
+const SYNERGY_LOCKED := STYLE.SUB
+var entry: Button
+var _shell: Control
+var _status: Control
+var _hint: Label
+var _bench_hint: Label
+var _bench_title: Label
+var _sale_info: Label
+var _coin: Control
+var _pending_sale: Array = []
 
 var _shop: SHOP
 var _view: BOARD_VIEW
@@ -30,19 +37,14 @@ var _selected_id := 0
 var _screen: ColorRect
 var _stats: Label
 var _enemy_traits: Label
-var _difficulty_row: HBoxContainer
-var _difficulty: OptionButton
-var _difficulty_source: RefCounted
 var _notice: Label
 var _buy_exp: Button
-var _recall: Button
 var _sell: Button
 var _sell_recommended: Button
 var _recommended_sell_id := 0
 var _sale_by_id: Dictionary = {}
-var _phase_next: Button
 var _tooltip: PanelContainer
-var _tooltip_anchor: VBoxContainer
+var _tooltip_anchor: Control
 var _tooltip_title: Label
 var _tooltip_body: Label
 var _hover_cell := NO_CELL
@@ -92,6 +94,9 @@ func is_open() -> bool:
 func set_open(open: bool) -> void:
 	if _screen == null or _screen.visible == open:
 		return
+	_pending_sale.clear()
+	if is_instance_valid(entry):
+		entry.text = "　 收起 [Tab]" if open else "　 布阵 [Tab]"
 	_screen.visible = open
 	if is_instance_valid(_player):
 		_player.set_tactical_input_locked(open)
@@ -112,188 +117,208 @@ func _exit_tree() -> void:
 		_player.set_tactical_input_locked(false)
 
 
+func bind_entry(status: Control, toggle: Callable) -> void:
+	_status = status
+	var dock := Control.new()
+	dock.name = "TacticsDock"
+	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status.get_parent().add_child(dock)
+	dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	entry = HUD.button(dock,"　 布阵 [Tab]",Rect2(0,0,184,50),toggle)
+	entry.name = "FormationEntry"
+	entry.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	STYLE.mark(entry,"board",17,13,24)
+	status.resized.connect(_layout)
+	status.visibility_changed.connect(_layout)
+	_layout()
+
+
+func _layout() -> void:
+	var extent := _screen.size
+	var right := extent.x
+	if is_instance_valid(_status):
+		var card := _status.get_global_rect()
+		entry.visible = _status.visible
+		entry.position = Vector2(card.end.x-entry.size.x, card.end.y+12)
+		right = card.position.x
+	var ratio := minf(1.0,minf((right-56)/STYLE.DESIGN.x,(extent.y-48)/STYLE.DESIGN.y))
+	if ratio > 0.0:
+		_shell.scale = Vector2.ONE * ratio
+		_shell.position = ((Vector2(right,extent.y) - STYLE.DESIGN*ratio)*0.5).round()
+	_position_unit_tooltip()
+	_position_synergy_tooltip()
+
+
 func _build_ui() -> void:
 	_screen = ColorRect.new()
-	_screen.color = Color("#0d14248c")
+	_screen.name = "FormationScreen"
+	_screen.color = Color("#16335850")
 	add_child(_screen)
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_screen.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _box(Color("#172335f5"), Color("#466079"), 16, 12))
-	center.add_child(panel)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Noto Sans CJK SC"])
-	var theme := Theme.new()
-	theme.default_font = font
-	theme.default_font_size = 18
-	panel.theme = theme
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 9)
-	panel.add_child(layout)
-	var toolbar := HBoxContainer.new()
-	toolbar.add_theme_constant_override("separation", 10)
-	layout.add_child(toolbar)
-	_stats = Label.new()
-	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	toolbar.add_child(_stats)
-	_buy_exp = _button(toolbar, "升本", Vector2(120, 38), _on_buy_exp)
-	if _day_phase != null:
-		_phase_next = _button(toolbar, "下一时段 →", Vector2(136, 38), _on_advance_phase)
-	_button(toolbar, "关闭 Tab", Vector2(100, 38), set_open.bind(false))
-
-	var content := HBoxContainer.new()
-	content.add_theme_constant_override("separation", 17)
-	layout.add_child(content)
-	var battlefield := VBoxContainer.new()
-	battlefield.add_theme_constant_override("separation", 4)
-	content.add_child(battlefield)
-	_styles["enemy"] = _box(Color("#261c2b"), Color("#553848"))
-	for i in CATALOG.RARITY_COLORS.size():
-		var tint: Color = CATALOG.RARITY_COLORS[i]
-		_styles["enemy_%d" % (i + 1)] = _box(Color("#613041"), tint)
-		_styles["enemy_range_%d" % (i + 1)] = _box(Color("#7f4760"), tint)
-		var scouted := _box(Color("#8b3d52"), tint)
-		scouted.set_border_width_all(2)
-		_styles["enemy_scout_%d" % (i + 1)] = scouted
-	_styles["available"] = _box(Color("#233c4b"), Color("#406071"))
-	_styles["occupied"] = _box(Color("#24566d"), Color("#588da2"))
-	_styles["range"] = _box(Color("#653e57"), Color("#a56b85"))
-	_styles["selected"] = _box(Color("#725228"), Color("#efbe6a"))
-	_styles["hover"] = _box(Color("#39647b"), Color("#8eafc1"))
-	_styles["sale"] = _box(Color("#2c3334"), Color("#b9975e"))
-	_styles["sale_full"] = _box(Color("#4c3b26"), Color("#f5be69"))
-	_styles.sale_full.set_border_width_all(2)
-	_styles["synergy_active"] = _box(Color("#432f20"), Color("#a57945"), 4)
-	_styles["synergy_reached"] = _box(Color("#20373d"), Color("#4d747c"), 4)
-	_styles["synergy_locked"] = _box(Color("#1c2735"), Color("#3e4f61"), 4)
-	_build_half(battlefield, "敌方侦察 · 悬停查看", SHOP.BOARD_SIZE - 1, SHOP.DEPLOY_ROWS, true)
-	_build_half(battlefield, "我方半场", SHOP.DEPLOY_ROWS - 1, 0, false)
-
-	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = 420
-	content.add_child(side)
-	_difficulty_row = HBoxContainer.new()
-	side.add_child(_difficulty_row)
-	_caption(_difficulty_row, "对手难度")
-	_difficulty = OptionButton.new()
-	_difficulty.name = "OpponentDifficulty"
-	_difficulty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_difficulty.tooltip_text = "四档使用相同的属性和经济规则。所选策略在下次 11:00 敌方决策时生效。"
-	_difficulty_row.add_child(_difficulty)
-	_difficulty.item_selected.connect(_on_difficulty_selected)
-	_difficulty_row.hide()
-	_enemy_traits = _caption(side, "")
-	_enemy_traits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_enemy_traits.add_theme_font_size_override("font_size", 15)
-	_enemy_traits.add_theme_color_override("font_color", Color("#ffafbd"))
-	_synergy_list = HBoxContainer.new()
-	_synergy_list.add_theme_constant_override("separation", 18)
-	side.add_child(_synergy_list)
-	var classes := VBoxContainer.new()
-	classes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_synergy_list.add_child(classes)
-	var factions := VBoxContainer.new()
-	factions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_synergy_list.add_child(factions)
-	_caption(classes, "职业羁绊")
-	for id in CATALOG.CLASS_IDS:
-		_build_synergy_row(classes, id)
-	_caption(factions, "阵营羁绊")
-	for id in CATALOG.FACTION_IDS:
-		_build_synergy_row(factions, id)
-	_build_lineup_recommendations(side)
-	_build_tooltip(side, theme)
-	_build_synergy_tooltip(theme)
-	var bench_margin := MarginContainer.new()
-	bench_margin.add_theme_constant_override("margin_top", 5)
-	battlefield.add_child(bench_margin)
-	var reserve := VBoxContainer.new()
-	reserve.add_theme_constant_override("separation", 9)
-	bench_margin.add_child(reserve)
-	_caption(reserve, "备战席")
-	var bench := HBoxContainer.new()
-	reserve.add_child(bench)
-	for i in _shop.get_bench_capacity():
-		var button := _button(bench, "", Vector2(98, 45), _on_bench_pressed.bind(i))
-		button.add_theme_font_size_override("font_size", 15)
-		button.add_theme_stylebox_override("hover", _styles.hover)
-		button.mouse_entered.connect(_hover_bench_slot.bind(i))
-		button.mouse_exited.connect(_leave_hover)
-		_bench_buttons.append(button)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
-	reserve.add_child(actions)
-	_recall = _button(actions, "撤回备战席", Vector2(145, 36), _on_recall)
-	_sell = _button(actions, "出售", Vector2(105, 36), _on_sell)
-	_sell_recommended = _button(actions, "暂无可售推荐", Vector2(218, 36), _on_sell_recommended)
-	_sell_recommended.add_theme_color_override("font_color", SYNERGY_ACTIVE)
-	_notice = _caption(actions, "")
-	_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.add_theme_color_override("font_color", Color("#ffd998"))
 	_screen.hide()
-
-
-func _build_half(parent: VBoxContainer, caption: String, first_row: int, last_row: int, enemy: bool) -> void:
-	_caption(parent, caption)
-	var grid := GridContainer.new()
-	grid.columns = SHOP.BOARD_SIZE
-	grid.add_theme_constant_override("h_separation", 3)
-	grid.add_theme_constant_override("v_separation", 3)
-	parent.add_child(grid)
-	for y in range(first_row, last_row - 1, -1):
+	var theme := Theme.new()
+	theme.default_font = GLASS.font()
+	theme.default_font_size = 17
+	theme.set_color("font_color","Label",HUD.INK)
+	_screen.theme = theme
+	_shell = Control.new()
+	_shell.name = "FormationGlass"
+	GLASS.place(_screen,_shell,Rect2(Vector2.ZERO,STYLE.DESIGN))
+	var glass := GLASS.hud_surface(_shell,35)
+	glass.set_shader_parameter("top_tint",Color("#ebfcffed"))
+	glass.set_shader_parameter("low_tint",Color("#c3e9f2e9"))
+	STYLE.mark(_shell,"board",36,27,34,STYLE.TEAL)
+	STYLE.title(_shell,"战术布阵",85,9,188,68,35)
+	STYLE.line(_shell,Rect2(235,30,1,28))
+	_stats = STYLE.title(_shell,"",258,17,670,54,20,STYLE.SUB)
+	_buy_exp = STYLE.button(_shell,"",Rect2(1124,20,158,47),_on_buy_exp)
+	STYLE.button(_shell,"×  关闭",Rect2(1292,20,134,47),set_open.bind(false)).name = "CloseTactics"
+	STYLE.line(_shell,Rect2(30,87,1396,1))
+	STYLE.line(_shell,Rect2(976,110,1,831))
+	STYLE.mark(_shell,"sword",30,108,23,STYLE.FOE)
+	STYLE.title(_shell,"敌方侦察",62,101,112,38,22,STYLE.FOE)
+	STYLE.title(_shell,"只读",177,103,62,36,17,STYLE.SUB)
+	_enemy_traits = STYLE.title(_shell,"",234,101,714,38,17,STYLE.FOE,true)
+	STYLE.mark(_shell,"shield",30,437,24)
+	STYLE.title(_shell,"我方半场",64,429,150,38,22)
+	_hint = STYLE.title(_shell,"",240,429,708,38,17,STYLE.SUB,true)
+	STYLE.line(_shell,Rect2(30,760,918,1))
+	STYLE.mark(_shell,"box",30,776,23)
+	_bench_title = STYLE.title(_shell,"",64,768,268,40,22)
+	_bench_hint = STYLE.title(_shell,"",334,768,614,40,17,STYLE.SUB,true)
+	_notice = STYLE.title(_shell,"",32,903,916,49,18,STYLE.SUB)
+	for item in [
+		["enemy","#f5e9ef","#dcbbcd"], ["enemy_unit","#ffe5ec","#c97b90"],
+		["available","#c6e6ef","#93c8d6"], ["occupied","#f9ffff","#65bbc9"],
+		["range","#f7f2d9","#d7ad5e"], ["enemy_range","#ffede6","#dfb34d"],
+		["selected","#ffedac","#d48a12"], ["hover","#b6f6fb","#20aabb"],
+		["swap","#f6ffff","#1696b5"], ["recall","#d4f9f5","#23abac"],
+		["empty","#cce6ef","#a4cdd7"], ["sale","#f2fbff","#85bfc6"], ["sale_full","#fff6da","#dca751"],
+		["synergy_active","#ffedba","#d29f34"], ["synergy_reached","#aff0ed","#81cfd3"], ["synergy_locked","#eefbff","#f8feff"]
+	]:
+		var skin := _box(Color(item[1]), Color(item[2]),0,5)
+		if item[0] in ["selected","swap","recall","hover","sale_full","enemy_range"]:
+			skin.set_border_width_all(2)
+		_styles[item[0]] = skin
+	for y in SHOP.BOARD_SIZE:
 		for x in SHOP.BOARD_SIZE:
-			var cell := Vector2i(x, y)
-			var button := _button(grid, "", Vector2(78, 46), _on_cell_pressed.bind(cell), BoardSlot.new())
-			button.add_theme_font_size_override("font_size", 14)
-			button.add_theme_stylebox_override("disabled", _styles.enemy)
-			button.add_theme_stylebox_override("hover", _styles.hover)
-			button.disabled = enemy
-			button.mouse_entered.connect(_hover_board_slot.bind(cell))
-			button.mouse_exited.connect(_leave_hover)
-			_board_buttons[cell] = button
+			var cell := Vector2i(x,y)
+			var enemy := y >= SHOP.DEPLOY_ROWS
+			var top := (145 if enemy else 473) + (9-y if enemy else 4-y)*55
+			var slot := STYLE.slot(_shell,Rect2(30+x*92.3,top,87.3,50),_on_cell_pressed.bind(cell))
+			slot.disabled = enemy
+			if enemy:
+				slot.mouse_default_cursor_shape = Control.CURSOR_HELP
+			slot.mouse_entered.connect(_hover_board_slot.bind(cell))
+			slot.mouse_exited.connect(_leave_hover)
+			_board_buttons[cell] = slot
+	for i in _shop.get_bench_capacity():
+		var slot := STYLE.slot(_shell,Rect2(30+i*115.75,814,107.75,84),_on_bench_pressed.bind(i),true)
+		slot.mouse_entered.connect(_hover_bench_slot.bind(i))
+		slot.mouse_exited.connect(_leave_hover)
+		_bench_buttons.append(slot)
+	var side := Control.new()
+	GLASS.place(_shell,side,Rect2(1001,110,425,831))
+	STYLE.mark(side,"diamond",0,2,26)
+	STYLE.title(side,"上阵羁绊",36,-3,244,37,24)
+	_synergy_list = HBoxContainer.new()
+	GLASS.place(side,_synergy_list,Rect2(0,41,425,335))
+	_synergy_list.add_theme_constant_override("separation",17)
+	for column in 2:
+		var group := VBoxContainer.new()
+		group.custom_minimum_size.x = 154 if column == 0 else 254
+		group.add_theme_constant_override("separation",5)
+		_synergy_list.add_child(group)
+		_caption(group,"职业" if column == 0 else "阵营").add_theme_color_override("font_color",STYLE.SUB)
+		for id in (CATALOG.CLASS_IDS if column == 0 else CATALOG.FACTION_IDS):
+			_build_synergy_row(group,id)
+	STYLE.line(side,Rect2(0,386,425,1))
+	STYLE.mark(side,"team",0,407,26)
+	STYLE.title(side,"推荐阵容",36,401,225,38,24)
+	_lineup_status = STYLE.title(side,"",274,401,151,38,16,STYLE.SUB,true)
+	_lineup_scroll = ScrollContainer.new()
+	GLASS.place(side,_lineup_scroll,Rect2(0,447,425,296))
+	_lineup_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	_lineup_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_lineup_cards = VBoxContainer.new()
+	_lineup_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lineup_cards.add_theme_constant_override("separation",12)
+	_lineup_scroll.add_child(_lineup_cards)
+	STYLE.line(side,Rect2(0,767,425,1))
+	_sale_info = STYLE.title(side,"",0,779,247,29,18)
+	_sell_recommended = Button.new()
+	GLASS.place(side,_sell_recommended,Rect2(0,805,256,28))
+	_sell_recommended.mouse_filter = Control.MOUSE_FILTER_STOP
+	_sell_recommended.focus_mode = Control.FOCUS_NONE
+	_sell_recommended.flat = true
+	_sell_recommended.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_sell_recommended.add_theme_font_size_override("font_size",15)
+	for key in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+		_sell_recommended.add_theme_color_override(key,STYLE.SUB)
+	for key in ["normal","hover","pressed","disabled"]:
+		_sell_recommended.add_theme_stylebox_override(key,StyleBoxEmpty.new())
+	_sell_recommended.pressed.connect(_on_sell_recommended)
+	_sell = STYLE.button(side,"出售",Rect2(266,783,159,47),_on_sell,"sale")
+	_coin = STYLE.mark(_sell,"coin",14,12,23,STYLE.FOE)
+	_build_tooltip(side,theme)
+	_build_synergy_tooltip(theme)
+	_screen.resized.connect(_layout)
+	_layout()
+
+
+func _locked() -> bool:
+	return _shop.battle_roster_locked or (_day_phase != null and _day_phase.get_phase() == DAY_PHASE.Phase.BATTLE)
+
+
+func _busy(id: int) -> bool:
+	return is_instance_valid(_residents) and (_residents.is_h_performance_borrowed(id) or _residents.is_spa_recovery_borrowed(id))
 
 
 func _on_cell_pressed(cell: Vector2i) -> void:
-	if cell.y >= SHOP.DEPLOY_ROWS:
-		return
-	var target := _shop.get_board_unit(cell.x, cell.y)
-	var selected := _selection()
-	if selected.is_empty():
-		if not target.is_empty():
-			_select(int(target.instance_id))
-		return
-	if target.get("instance_id") == _selected_id:
+	if _pending_sale:
 		_select(0)
+	if _locked() or cell.y >= SHOP.DEPLOY_ROWS:
+		return
+	var target := _shop.get_board_unit(cell.x,cell.y)
+	var selected := _selection()
+	if selected.is_empty() or target.get("instance_id") == _selected_id:
+		_select(0 if selected or not target else int(target.instance_id))
 		return
 	var unit: Dictionary = selected.unit
 	if selected.has("bench_index"):
-		_apply(_shop.deploy_from_bench(selected.bench_index, cell.x, cell.y))
+		_apply(_shop.deploy_from_bench(selected.bench_index,cell.x,cell.y))
 	else:
-		_apply(_shop.move_board_unit(unit.x, unit.y, cell.x, cell.y))
+		_apply(_shop.move_board_unit(unit.x,unit.y,cell.x,cell.y))
 
 
 func _on_bench_pressed(index: int) -> void:
-	if index >= _shop.bench.size():
+	if _pending_sale:
+		_select(0)
+	if _locked() or index < 0 or index >= _shop.get_bench_capacity():
 		return
-	var id := int(_shop.bench[index].instance_id)
-	_select(0 if _selected_id == id else id)
+	var chosen := _selection()
+	if chosen and not chosen.has("bench_index"):
+		if index == _shop.bench.size():
+			_on_recall()
+		elif index < _shop.bench.size():
+			_apply(_shop.deploy_from_bench(index,chosen.unit.x,chosen.unit.y))
+		return
+	if index < _shop.bench.size():
+		var id := int(_shop.bench[index].instance_id)
+		_select(0 if _selected_id == id else id)
 
 
 func _on_advance_phase() -> void:
-	_notice.text = ""
-	if not _day_phase.can_advance_phase():
-		_notice.text = "请先完成当前战斗"
+	if not _day_phase or not _day_phase.can_advance_phase():
 		return
-	if _day_phase.get_phase() == DAY_PHASE.Phase.BATTLE_PREP or _day_phase.get_phase() == DAY_PHASE.Phase.BATTLE:
+	if _day_phase.get_phase() in [DAY_PHASE.Phase.BATTLE_PREP,DAY_PHASE.Phase.BATTLE]:
 		set_open(false)
 	_day_phase.advance_phase(_shop)
 
 
 func _on_phase_changed(_old_phase: int, new_phase: int, _day_index: int) -> void:
+	_pending_sale.clear()
+	_lineup_roster = []
 	if new_phase == DAY_PHASE.Phase.BATTLE:
 		set_open(false)
 	else:
@@ -301,44 +326,53 @@ func _on_phase_changed(_old_phase: int, new_phase: int, _day_index: int) -> void
 
 
 func _on_buy_exp() -> void:
-	_apply(_shop.buy_exp())
+	if not _locked():
+		_apply(_shop.buy_exp())
 
 
 func _on_recall() -> void:
 	var selected := _selection()
-	if selected.is_empty() or selected.has("bench_index"):
+	if _locked() or selected.is_empty() or selected.has("bench_index"):
 		return
 	var unit: Dictionary = selected.unit
-	_apply(_shop.recall_to_bench(unit.x, unit.y))
+	_apply(_shop.recall_to_bench(unit.x,unit.y))
+
+
+func _sale_key(selected: Dictionary) -> Array:
+	if not selected:
+		return []
+	return [_selected_id,selected.get("bench_index",-1),_shop.get_sell_refund(selected.unit),_shop.lineup_snapshot()]
 
 
 func _on_sell() -> void:
 	var selected := _selection()
-	if selected.is_empty():
+	if not is_open() or not selected or _locked() or _busy(_selected_id):
 		return
-	if selected.has("bench_index"):
-		_apply(_shop.sell_bench_unit(selected.bench_index))
-	else:
-		var unit: Dictionary = selected.unit
-		_apply(_shop.sell_board_unit(unit.x, unit.y))
+	var key := _sale_key(selected)
+	if key != _pending_sale:
+		_pending_sale = key
+		_render()
+		return
+	var name_text: String = _shop.get_unit_config(selected.unit.char_id).display_name
+	_pending_sale.clear()
+	var result := _shop.sell_bench_unit(selected.bench_index) if selected.has("bench_index") else _shop.sell_board_unit(selected.unit.x,selected.unit.y)
+	_apply(result)
+	if result.ok:
+		_notice.text = "已出售 %s · 返还 %dG" % [name_text,result.gold_refunded]
 
 
 func _on_sell_recommended() -> void:
-	if not is_open() or _sell_recommended.disabled:
+	if not is_open() or _sell_recommended.disabled or _locked():
 		return
 	var candidates := get_bench_sell_recommendations()
-	if candidates.is_empty() or candidates[0].instance_id != _recommended_sell_id:
+	if candidates and candidates[0].instance_id == _recommended_sell_id:
+		_select(_recommended_sell_id)
+	else:
 		_render()
-		_notice.text = "推荐已更新，请重新选择"
-		return
-	var candidate := candidates[0]
-	var result := _shop.sell_bench_unit(candidate.bench_index)
-	_apply(result)
-	if result.ok:
-		_notice.text = "已出售 %s · 返还 %dG" % [candidate.name, result.gold_refunded]
 
 
 func _select(id: int) -> void:
+	_pending_sale.clear()
 	_selected_id = id
 	_notice.text = ""
 	_render()
@@ -359,6 +393,7 @@ func _selection() -> Dictionary:
 func _apply(result: Dictionary) -> void:
 	_notice.text = ""
 	if result.ok:
+		_select(0)
 		return
 	match result.reason:
 		&"invalid_cell": _notice.text = "只能部署到我方半场"
@@ -379,8 +414,6 @@ func _render() -> void:
 	var chosen: Dictionary = selected.get("unit", {})
 	_render_stats(chosen)
 	_render_enemy_traits()
-	if _phase_next != null:
-		_phase_next.disabled = not _day_phase.can_advance_phase()
 	_synergies = _shop.get_board_synergies()
 	_render_sell_recommendations(_rank_bench_sales(_synergies))
 	_render_bench()
@@ -391,54 +424,39 @@ func _render() -> void:
 	_render_tooltip()
 
 func _render_stats(chosen: Dictionary) -> void:
-	var next_exp := _shop.get_exp_to_next()
-	var xp := "%d/%d EXP" % [_shop.exp, next_exp] if next_exp > 0 else "已满级"
-	var day_text := "Day %d" % _shop.day
-	if _day_phase != null:
-		day_text += "  |  %s %s\n" % [_day_phase.get_clock_text(), _day_phase.get_phase_label()]
-	else:
-		day_text += "  |  "
-	_stats.text = day_text + "Lv.%d (%s)  |  上阵 %d/%d  |  金币 %dG  |  免费刷新 %d" % [
-		_shop.level, xp, _shop.board.size(), _shop.level, _shop.gold, _shop.free_refreshes,
-	]
-	_buy_exp.text = "升本 %dG" % _shop.get_exp_price()
-	_buy_exp.disabled = next_exp == 0
-	_recall.disabled = _shop.battle_roster_locked or not chosen.has("x")
-	_sell.disabled = _shop.battle_roster_locked or chosen.is_empty()
-	_sell.text = "出售 +%dG" % _shop.get_sell_refund(chosen) if not chosen.is_empty() else "出售"
-
-
-func _on_difficulty_selected(index: int) -> void:
-	if index < 0 or index >= _difficulty.item_count:
-		return
-	if _view.set_ai_difficulty(str(_difficulty.get_item_metadata(index))):
-		_notice.text = "已更新敌方预览属性；阵容在下次 11:00 决策。"
-		if _day_phase and _day_phase.get_phase() >= DAY_PHASE.Phase.BATTLE:
-			_notice.text = "难度将在下一次决策和战斗生效。"
-	_render()
-
-
-func _render_difficulty() -> void:
-	var ai = _view.get_ai_opponent()
-	_difficulty_row.visible = ai != null
-	if ai != _difficulty_source:
-		_difficulty_source = ai
-		_difficulty.clear()
-		if ai:
-			for entry: Dictionary in ai.list_difficulties():
-				_difficulty.add_item(str(entry.get("name", entry.id)))
-				var index := _difficulty.item_count - 1
-				_difficulty.set_item_metadata(index, str(entry.id))
-				_difficulty.get_popup().set_item_tooltip(index, str(entry.description))
-	if ai:
-		for index in _difficulty.item_count:
-			if _difficulty.get_item_metadata(index) == ai.get_difficulty_id():
-				_difficulty.select(index)
-				break
+	var read_only := _locked()
+	var on_field := chosen.has("x")
+	var short_name := ""
+	if chosen:
+		short_name = "%s  %s" % [_shop.get_unit_config(chosen.char_id).display_name,_stars(chosen)]
+	if _pending_sale and _pending_sale != _sale_key(_selection()):
+		_pending_sale.clear()
+	_stats.text = "上阵　%d / %d" % [_shop.board.size(),_shop.level] + ("　·　战斗中，只读" if read_only else "")
+	_bench_title.text = "备战席　%d / %d" % [_shop.bench.size(),_shop.get_bench_capacity()]
+	_buy_exp.text = "买经验　%dG" % _shop.get_exp_price() if _shop.get_exp_to_next() else "已满级"
+	_buy_exp.disabled = read_only or not _shop.get_exp_to_next()
+	_buy_exp.modulate.a = 0.55 if _buy_exp.disabled else 1.0
+	_hint.text = "斜线为普攻范围" if on_field else "选择备战席棋子，再点我方格子上阵"
+	_bench_hint.text = "点击棋子选中，再点一次取消"
+	_notice.text = "满员时仍可互换棋子"
+	if on_field:
+		_bench_hint.text = "点击「下阵」回到备战席，点棋子互换" if _shop.bench.size() < _shop.get_bench_capacity() else "备战席已满，点棋子直接互换"
+	if chosen:
+		_notice.text = "◆  已选　%s　│　%s" % [short_name,"点我方棋格移动或换位，再点自己取消" if on_field else "点我方棋格上阵或互换"]
+	if read_only:
+		_hint.text = "悬停查看棋子详情"
+		_bench_hint.text = "战斗期间阵容已锁定"
+		_notice.text = "仅查看阵容 · 关闭面板后可操作战斗"
+	_sale_info.text = short_name if chosen else "未选择棋子"
+	_sell.disabled = read_only or not chosen or _busy(_selected_id)
+	_sell.modulate.a = 0.52 if _sell.disabled else 1.0
+	_sell.text = (("确认出售" if _pending_sale else "　  出售") + " +%dG" % _shop.get_sell_refund(chosen)) if chosen else "出售"
+	_coin.visible = chosen.size() > 0 and not _pending_sale
+	if _pending_sale:
+		_notice.text = "确认出售 %s？选择其他棋子或点击空白棋格取消。" % short_name
 
 
 func _render_enemy_traits() -> void:
-	_render_difficulty()
 	if _view.is_enemy_intel_hidden():
 		_enemy_traits.show()
 		_enemy_traits.text = "11:00 敌方降临后揭晓"
@@ -467,48 +485,38 @@ func _update_inspection() -> void:
 	_render_grid(cell, _view.get_inspection_range(cell))
 
 
+func _paint(slot: STYLE.Slot, style: String, unit: Dictionary, badge := "") -> void:
+	slot.rarity = 0
+	slot.caption = ""
+	slot.role = ""
+	slot.badge = badge
+	slot.selected = style == "selected"
+	slot.range_hint = style in ["range","enemy_range"]
+	slot.tooltip_text = ""
+	if unit:
+		var data := _shop.get_unit_config(unit.char_id)
+		slot.rarity = int(data.cost)
+		slot.caption = data.display_name
+		slot.role = _stars(unit) + "  " + (("%dG" % data.cost) if slot.bench else data.class_name)
+		if not slot.bench:
+			slot.tooltip_text = "只读侦察" if slot.disabled else _deployment_status(unit)
+	for state in ["normal","disabled"]:
+		slot.add_theme_stylebox_override(state,_styles[style])
+	for state in ["pressed","hover","hover_pressed"]:
+		slot.add_theme_stylebox_override(state,_styles[style] if slot.selected else _styles.hover)
+	slot.queue_redraw()
+
+
 func _render_grid(chosen: Vector2i, ranges: Array[Vector2i]) -> void:
-	for cell in _board_buttons:
-		var button: Button = _board_buttons[cell]
-		if cell.y >= SHOP.DEPLOY_ROWS:
-			_render_enemy_cell(button, cell, cell == chosen, cell in ranges)
-			continue
-		var unit := _shop.get_board_unit(cell.x, cell.y)
-		var style: StyleBoxFlat = _styles.available
-		if not unit.is_empty():
-			var data := _shop.get_unit_config(String(unit.char_id))
-			button.text = "%s\n%s %s" % [data.display_name, _stars(unit), data["class_name"]]
-			button.tooltip_text = _deployment_status(unit)
-			_apply_rarity(button, int(data.cost))
-			style = _styles.occupied
-		else:
-			button.text = ""
-			button.tooltip_text = ""
-			_apply_rarity(button, 0)
+	for cell: Vector2i in _board_buttons:
+		var enemy := cell.y >= SHOP.DEPLOY_ROWS
+		var unit := _view.get_enemy_unit(cell) if enemy else _shop.get_board_unit(cell.x,cell.y)
+		var style := ("enemy" if enemy else "available") if not unit else ("enemy_unit" if enemy else "occupied")
 		if cell == chosen:
-			style = _styles.selected
+			style = "selected"
 		elif cell in ranges:
-			style = _styles.range
-		button.add_theme_stylebox_override("normal", style)
-		button.add_theme_stylebox_override("disabled", _styles.range if cell in ranges else _styles.enemy)
-
-
-func _render_enemy_cell(button: Button, cell: Vector2i, selected: bool, in_range: bool) -> void:
-	var enemy := _view.get_enemy_unit(cell)
-	var style: StyleBoxFlat = _styles.range if in_range else _styles.enemy
-	button.text = ""
-	button.tooltip_text = ""
-	if not enemy.is_empty():
-		var data := _shop.get_unit_config(enemy.char_id)
-		button.text = "%s\n%s" % [data.display_name, _stars(enemy)]
-		button.tooltip_text = "只读侦察"
-		button.add_theme_color_override("font_disabled_color", Color("#ffe6ed"))
-		if selected:
-			style = _styles["enemy_scout_%d" % int(data.cost)]
-		else:
-			var key := "enemy_range_%d" if in_range else "enemy_%d"
-			style = _styles[key % int(data.cost)]
-	button.add_theme_stylebox_override("disabled", style)
+			style = "enemy_range" if unit else "range"
+		_paint(_board_buttons[cell],style,unit)
 
 
 func _deployment_status(unit: Dictionary) -> String:
@@ -570,53 +578,46 @@ func _render_sell_recommendations(candidates: Array[Dictionary]) -> void:
 		candidate["rank"] = rank
 		_sale_by_id[candidate.instance_id] = candidate
 	_recommended_sell_id = 0
-	_sell_recommended.disabled = candidates.is_empty() or _shop.battle_roster_locked
-	_sell_recommended.text = "暂无可售推荐"
-	_sell_recommended.remove_theme_stylebox_override("normal")
-	_sell_recommended.remove_theme_stylebox_override("hover")
-	if candidates.is_empty():
-		return
-	var best := candidates[0]
-	_recommended_sell_id = best.instance_id
-	_sell_recommended.text = "出售推荐: %s +%dG" % [best.name, best.refund]
-	if not _sell_recommended.disabled and _shop.bench.size() == _shop.get_bench_capacity():
-		_sell_recommended.add_theme_stylebox_override("normal", _styles.sale_full)
-		_sell_recommended.add_theme_stylebox_override("hover", _styles.sale_full)
+	_sell_recommended.disabled = true
+	_sell_recommended.text = "选中我方棋子后可出售"
+	if _selected_id:
+		_sell_recommended.text = "再次点击确认" if _pending_sale else "点击后需确认"
+		if _busy(_selected_id):
+			_sell_recommended.text = "棋子正在参与活动"
+	elif candidates and not _locked():
+		var best := candidates[0]
+		_recommended_sell_id = best.instance_id
+		_sell_recommended.text = "可售推荐：%s +%dG" % [best.name,best.refund]
+		_sell_recommended.disabled = false
+	if _locked():
+		_sell_recommended.text = "战斗中不可出售"
 
 
 func _render_bench() -> void:
-	var full := _shop.bench.size() == _shop.get_bench_capacity()
-	var sale_style: StyleBoxFlat = _styles.sale_full if full else _styles.sale
+	var chosen := _selection()
+	var target: bool = not chosen.is_empty() and not chosen.has("bench_index") and not _locked()
 	for i in _bench_buttons.size():
-		var button := _bench_buttons[i]
-		button.disabled = i >= _shop.bench.size()
-		var style: StyleBoxFlat = _styles.available
-		var hover: StyleBoxFlat = _styles.hover
-		if button.disabled:
-			button.text = "空位"
-			_apply_rarity(button, 0)
-		else:
-			var unit := _shop.bench[i]
-			var data := _shop.get_unit_config(String(unit.char_id))
-			var sale: Dictionary = _sale_by_id.get(unit.instance_id, {})
-			var marked := not sale.is_empty() and int(sale.rank) < 2
-			button.text = "%s\n%s  %dG%s" % [data.display_name, _stars(unit), data.cost, " [可售]" if marked else ""]
-			_apply_rarity(button, int(data.cost))
-			style = sale_style if marked else _styles.occupied
-			if marked:
-				hover = sale_style
-			if unit.instance_id == _selected_id:
-				style = _styles.selected
-		button.add_theme_stylebox_override("normal", style)
-		button.add_theme_stylebox_override("hover", hover)
-
-
-func _apply_rarity(button: Button, cost: int) -> void:
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-		if cost == 0:
-			button.remove_theme_color_override(state)
-		else:
-			button.add_theme_color_override(state, CATALOG.RARITY_COLORS[cost - 1])
+		var slot := _bench_buttons[i]
+		var live := i < _shop.bench.size()
+		var recall: bool = target and i == _shop.bench.size()
+		slot.disabled = not live and not recall
+		if not live:
+			_paint(slot,"recall" if recall else "empty",{},"下阵" if recall else "")
+			continue
+		var unit := _shop.bench[i]
+		var sale: Dictionary = _sale_by_id.get(unit.instance_id,{})
+		var marked := not sale.is_empty() and int(sale.rank) < 2
+		var style := "occupied"
+		var badge := ""
+		if unit.instance_id == _selected_id:
+			style = "selected"
+		elif target:
+			style = "swap"
+			badge = "⇄ 互换"
+		elif marked and not _locked():
+			style = "sale_full" if _shop.bench.size() == _shop.get_bench_capacity() else "sale"
+			badge = "可售"
+		_paint(slot,style,unit,badge)
 
 
 func format_unit_tooltip(unit_row: Dictionary) -> Dictionary:
@@ -680,13 +681,13 @@ func _clear_hover() -> void:
 		_update_inspection()
 
 
-func _build_tooltip(side: VBoxContainer, theme: Theme) -> void:
+func _build_tooltip(side: Control, theme: Theme) -> void:
 	# Keep inspection out of the centered layout: enter/exit must not move its trigger.
 	_tooltip_anchor = side
 	_tooltip = PanelContainer.new()
 	_tooltip.theme = theme
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.add_theme_stylebox_override("panel", _box(Color("#122030"), Color("#66879c"), 11, 8))
+	_tooltip.add_theme_stylebox_override("panel", _box(Color("#edfbff"), Color("#62bfcf"), 11, 8))
 	var layout := VBoxContainer.new()
 	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.add_child(layout)
@@ -732,7 +733,7 @@ func _render_tooltip() -> void:
 		return
 	var stats: Dictionary = data.stats
 	_tooltip_title.text = "%s  %s" % [data.name, data.stars]
-	_tooltip_title.add_theme_color_override("font_color", CATALOG.RARITY_COLORS[data.cost - 1])
+	_tooltip_title.add_theme_color_override("font_color", HUD.INK)
 	var heading := "敌方 · 只读侦察" if data.enemy else "买入 %dG  |  出售 +%dG" % [data.cost, data.refund]
 	_tooltip_body.text = heading + ("\n%s\nHP %.0f  ·  护盾 %.0f  ·  攻击 %.1f\n法强 %.0f%%  ·  射程 %d  ·  移速 %d\n闪避 %.0f%%  ·  减伤 %.0f%%\n首发 / 循环 CD %d / %d\n%s\n%s" % [
 		data.synergies, stats.max_hp, stats.shield, stats.atk, stats.ap * 100.0,
@@ -749,6 +750,7 @@ func _render_tooltip() -> void:
 func _build_synergy_row(parent: VBoxContainer, id: String) -> void:
 	var config := _shop.get_synergy_config(id)
 	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 33
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.mouse_default_cursor_shape = Control.CURSOR_HELP
 	row.mouse_entered.connect(_enter_synergy.bind(id))
@@ -779,12 +781,15 @@ func _render_synergies(ids: Array, counts: Dictionary, active: Dictionary) -> vo
 		var row: Dictionary = _synergy_rows[id]
 		var count := int(counts.get(id, 0))
 		var active_tier: int = active.get(id, {}).get("count", 0)
-		row.title.add_theme_color_override("font_color", SYNERGY_ACTIVE if active_tier > 0 else SYNERGY_LOCKED)
+		row.title.add_theme_color_override("font_color", HUD.INK if count > 0 else SYNERGY_LOCKED)
 		for chip in row.chips:
 			var threshold: int = chip.threshold
 			var color := SYNERGY_LOCKED
 			var style: StyleBoxFlat = _styles.synergy_locked
-			if threshold == active_tier:
+			if count > 0 and active_tier == 0 and chip == row.chips[0]:
+				style = _styles.synergy_reached
+				color = SYNERGY_REACHED
+			elif threshold == active_tier:
 				color = SYNERGY_ACTIVE
 				style = _styles.synergy_active
 			elif threshold < active_tier:
@@ -795,72 +800,106 @@ func _render_synergies(ids: Array, counts: Dictionary, active: Dictionary) -> vo
 			chip.panel.add_theme_stylebox_override("panel", style)
 
 
-func _build_lineup_recommendations(side: VBoxContainer) -> void:
-	side.add_child(HSeparator.new())
-	var header := HBoxContainer.new()
-	side.add_child(header)
-	var title := _caption(header, "推荐阵容")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lineup_status = _caption(header, "")
-	_lineup_status.add_theme_font_size_override("font_size", 14)
-	_lineup_status.add_theme_color_override("font_color", SYNERGY_LOCKED)
-
-	_lineup_scroll = ScrollContainer.new()
-	_lineup_scroll.custom_minimum_size.y = 76
-	_lineup_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_lineup_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	side.add_child(_lineup_scroll)
-	_lineup_cards = VBoxContainer.new()
-	_lineup_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lineup_cards.add_theme_constant_override("separation", 6)
-	_lineup_scroll.add_child(_lineup_cards)
-	_styles["lineup"] = _box(Color("#1e2b3d"), Color("#3e536a"), 8, 6)
+func _use_plan(plan: Dictionary) -> void:
+	if not is_open() or _locked():
+		return
+	var result := _shop.apply_lineup(plan)
+	_apply(result)
+	if result.ok:
+		_notice.text = "布阵完成　·　" + "、".join(plan.gained)
+	elif result.reason == &"stale_lineup":
+		_render()
+		_notice.text = "阵容已变化，请重新选择"
 
 
 func _render_lineup_recommendations() -> void:
-	var roster := [_shop.level, _shop.board.size()]
-	for unit in _shop.board + _shop.bench:
-		roster.append([unit.instance_id, unit.char_id, unit.star])
-	if roster == _lineup_roster:
+	var key := _shop.lineup_snapshot()
+	key.append(_locked())
+	if key == _lineup_roster:
 		return
-	_lineup_roster = roster
-	for old_card in _lineup_cards.get_children():
-		_lineup_cards.remove_child(old_card)
-		old_card.queue_free()
+	_lineup_roster = key
+	for child in _lineup_cards.get_children():
+		_lineup_cards.remove_child(child)
+		child.queue_free()
 	_lineup_scroll.scroll_vertical = 0
-	var plans := _lineup_advisor.recommend(_shop, _synergies)
-	_lineup_status.text = "%d 套方案" % plans.size() if not plans.is_empty() else ""
-	if plans.is_empty():
-		_lineup_line(_lineup_cards, "现有棋子暂无可激活或升档的羁绊。", SYNERGY_LOCKED)
+	var plans := _lineup_advisor.recommend(_shop,_synergies)
+	_lineup_status.text = "%d 套方案" % plans.size() if plans else ""
+	if not plans:
+		var empty := Control.new()
+		empty.custom_minimum_size.y = 145
+		_lineup_cards.add_child(empty)
+		GLASS.sheet(empty,Rect2(0,0,425,145),GLASS.CLEAR,16)
+		GLASS.label(empty,"现有棋子暂时无法激活或提升羁绊。",Rect2(0,0,425,145),18,true,STYLE.SUB)
 		return
 	for plan in plans:
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _styles.lineup)
+		var skin := _box(Color.TRANSPARENT,Color.TRANSPARENT,0,0)
+		card.add_theme_stylebox_override("panel",skin)
+		var paper := GLASS.hud_surface(card,18)
+		paper.set_shader_parameter("frost",0.0)
+		paper.set_shader_parameter("top_tint",Color("#f7ffff"))
+		paper.set_shader_parameter("low_tint",Color("#e2f9faf0"))
 		_lineup_cards.add_child(card)
-		var details := VBoxContainer.new()
-		details.add_theme_constant_override("separation", 2)
-		card.add_child(details)
-		_lineup_line(details, "  ·  ".join(plan.gained), SYNERGY_ACTIVE)
-		_lineup_line(details, "上阵  " + "、".join(plan.incoming), Color("#daf2f8"))
-		if not plan.outgoing.is_empty():
-			_lineup_line(details, "下阵  " + "、".join(plan.outgoing), Color("#c5d0df"))
-		if not plan.lost.is_empty():
-			_lineup_line(details, "  ·  ".join(plan.lost), Color("#e9ae9d"))
+		var inset := MarginContainer.new()
+		for edge in ["left","right","top","bottom"]:
+			inset.add_theme_constant_override("margin_"+edge,17)
+		card.add_child(inset)
+		var list := VBoxContainer.new()
+		list.add_theme_constant_override("separation",15)
+		inset.add_child(list)
+		for change: Dictionary in plan.improvements:
+			var heading := "%s　%d → %d" % [change.name,change.before,change.after]
+			var effect := "%s %d 人档" % [change.action,change.tier.count]
+			if heading.length() < 13:
+				var bar := HBoxContainer.new()
+				list.add_child(bar)
+				_caption(bar,heading).add_theme_font_size_override("font_size",21)
+				var gain := _caption(bar,effect)
+				gain.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				gain.add_theme_color_override("font_color",STYLE.TEAL)
+				gain.add_theme_font_size_override("font_size",20)
+			else:
+				_lineup_line(list,heading+"　"+effect,STYLE.TEAL,19)
+			var description := SYNERGY_TEXT.describe(change.tier)
+			var effects: Dictionary = change.tier.get("combat",{})
+			if effects.size() == 1 and effects.has("ap_add"):
+				description = "全队法强 +%d%%" % roundi(float(effects.ap_add)*100.0)
+			_lineup_line(list,description,STYLE.SUB,18)
+		var moves := "上阵　"+"、".join(plan.incoming)
+		if plan.outgoing:
+			moves += "　⇄　下阵　"+"、".join(plan.outgoing)
+		_lineup_line(list,moves,HUD.INK,18)
+
+		if plan.lost:
+			_lineup_line(list,"、".join(plan.lost),STYLE.FOE,17)
+		var area := Control.new()
+		area.custom_minimum_size.y = 52
+		list.add_child(area)
+		var apply := STYLE.button(area,"一键布阵",Rect2(0,0,370,51),_use_plan.bind(plan),"apply")
+		apply.name = "ApplyLineup"
+		apply.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		apply.disabled = _locked()
+		if apply.disabled:
+			apply.text = "战斗中只读"
+			apply.modulate.a = 0.6
+		else:
+			STYLE.mark(apply,"wand",105,14,24,STYLE.TEAL)
+	_lineup_line(_lineup_cards,"仅使用已有棋子，不购买、不出售",STYLE.SUB,16)
 
 
-func _lineup_line(parent: Container, text: String, color: Color) -> void:
-	var label := _caption(parent, text)
+func _lineup_line(parent: Container, text: String, color: Color, pixels: int) -> void:
+	var label := _caption(parent,text)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", 15)
-	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_color",color)
+	label.add_theme_font_size_override("font_size",pixels)
 
 
 func _build_synergy_tooltip(theme: Theme) -> void:
 	_synergy_tooltip = PanelContainer.new()
 	_synergy_tooltip.theme = theme
 	_synergy_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_synergy_tooltip.add_theme_stylebox_override("panel", _box(Color("#101b2b"), Color("#66879c"), 11, 8))
+	_synergy_tooltip.add_theme_stylebox_override("panel", _box(Color("#edfbff"), Color("#62bfcf"), 11, 8))
 	_screen.add_child(_synergy_tooltip)
 	_synergy_tooltip.hide()
 	_synergy_tooltip.resized.connect(_position_synergy_tooltip)
@@ -876,7 +915,7 @@ func _build_synergy_tooltip(theme: Theme) -> void:
 	_synergy_tooltip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_synergy_tooltip_status = _caption(layout, "")
 	_synergy_tooltip_status.add_theme_font_size_override("font_size", 14)
-	_synergy_tooltip_status.add_theme_color_override("font_color", Color("#b2c3d6"))
+	_synergy_tooltip_status.add_theme_color_override("font_color", STYLE.SUB)
 	_synergy_tooltip_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in 2:
 		var tier_panel := PanelContainer.new()
@@ -975,15 +1014,6 @@ func _box(background: Color, border: Color, padding := 3, radius := 5) -> StyleB
 	return style
 
 
-func _button(parent: Container, text: String, minimum: Vector2, callback: Callable, button: Button = null) -> Button:
-	if button == null:
-		button = Button.new()
-	button.text = text
-	button.custom_minimum_size = minimum
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(callback)
-	parent.add_child(button)
-	return button
 
 
 func _caption(parent: Container, text: String) -> Label:

@@ -200,6 +200,7 @@ func _run_day(day_index: int) -> bool:
 	_check(_home.get_resident_state(id) == HOME.ResidentState.ON_BOARD_READY and not _board.is_plan_visible_for(id),
 		"day %d arrives and hides the plan projection" % day_index)
 	_check(_controller.request_next_phase() and _day.get_phase() == PHASE.Phase.BATTLE, "day %d enters battle" % day_index)
+	_director._toggle_auto()
 	_director._engine._rng.seed = 9400 + day_index
 	if not _check(await _wait_for_battle(), "day %d instantiates all enemy VRMs" % day_index):
 		return false
@@ -255,7 +256,7 @@ func _run_day(day_index: int) -> bool:
 		and _director._engine.get_battle_status().is_empty() and _director._engine._skills.turrets.is_empty()
 		and _director._engine._skills._effects.is_empty() and _director._engine._skills._pending.is_empty()
 		and _director._engine._skills._zones.is_empty(), "day %d releases battle data and animation references" % day_index)
-	_check(_controller._bench_labels.size() == shop.get_bench_capacity(), "day %d reuses the fixed bench HUD pool" % day_index)
+	_check(_controller._hud_gold.text == "金币 %dG · 免费刷新 %d" % [shop.gold, shop.free_refreshes], "day %d refreshes the economy HUD" % day_index)
 	_check(_controller.get_child_count() == _base_shop_children and _connections() == _base_connections,
 		"day %d keeps shop children and signal connection counts stable" % day_index)
 	_check(_controller.request_next_phase() and shop.day == day_index + 1, "day %d applies the next dawn settlement" % day_index)

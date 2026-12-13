@@ -7,6 +7,7 @@ signal autonomous_group_stopped(anchor_id: String)
 signal speech_performance_started(event_uid: String, speakers: Array[Dictionary], category: String, zone_id: String)
 signal speech_performance_ended(event_uid: String)
 
+const MASTER_VIEW := preload("res://scripts/island/master_view_camera.gd")
 const ANCHORS := preload("res://scripts/autochess/autochess_h_anchor_catalog.gd")
 const RUN_STATE := preload("res://scripts/autochess/autochess_run_state.gd")
 const DAILY := preload("res://scripts/autochess/autochess_daily_slot_coordinator.gd")
@@ -61,6 +62,7 @@ var _pair_profiles: Dictionary[String, Array] = {}
 var _busy: Dictionary = {}
 var _master_anchor := ""
 var _master_notice: Label
+var _master_view: MASTER_VIEW
 var _packs: Dictionary = {}
 var _markers: Dictionary = {}
 var _anchor_rows: Dictionary = {}
@@ -127,6 +129,24 @@ func bind(run_state: RUN_STATE, phase: PHASE, residents: RESIDENTS, player: PLAY
 	return true
 
 
+static func clean_action_name(profile: Dictionary) -> String:
+	if String(profile.get("id", "")) == "kk_ekiben_all":
+		return "火车便当"
+	var text := String(profile.get("display_name", "")).strip_edges()
+	if text.begins_with("【"):
+		var close_bracket := text.find("】")
+		if close_bracket >= 0:
+			text = text.substr(close_bracket + 1).strip_edges()
+	var open_paren := text.find("(")
+	if open_paren >= 0:
+		text = text.substr(0, open_paren).strip_edges()
+	var open_full_paren := text.find("（")
+	if open_full_paren >= 0:
+		text = text.substr(0, open_full_paren).strip_edges()
+	text = text.replace(" · Koikatsu", "").replace(" · KK", "").strip_edges()
+	return text if not text.is_empty() else String(profile.get("display_name", ""))
+
+
 static func group_actions(actions: Array) -> Dictionary:
 	var result := {}
 	for key: String in TAB_LABELS:
@@ -149,6 +169,8 @@ func set_assignment_mode(active: bool) -> bool:
 	if assignment_active == active:
 		return true
 	assignment_active = active
+	if active and _master_view != null:
+		_master_view.enter_assignment()
 	if active:
 		for id: String in _f_walks.keys():
 			_cancel_f_stage_walk(id)
@@ -438,8 +460,8 @@ func _install_performance(anchor_id: String, anim_id: String, operator_ids: Arra
 		var contact: Array = _anchor_rows[anchor_id].world_origin
 		var target := Vector3(contact[0], contact[1] + 0.95, contact[2])
 		_player.begin_h_performance_view(target)
-		if _master_notice != null:
-			_master_notice.show()
+		if _master_view != null:
+			_master_view.begin(_player)
 
 
 func get_autonomous_pair_anchors() -> Dictionary:
@@ -540,10 +562,10 @@ func stop_performance(anchor_id: String) -> bool:
 		_anchor_rows.erase(anchor_id)
 	if _master_anchor == anchor_id:
 		_master_anchor = ""
+		if _master_view != null:
+			_master_view.finish()
 		if is_instance_valid(_player):
 			_player.end_h_performance_view()
-		if _master_notice != null:
-			_master_notice.hide()
 	var group: Node3D = row.group
 	group.hide()
 	group.process_mode = Node.PROCESS_MODE_DISABLED
@@ -1221,6 +1243,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if (not assignment_active and _master_anchor.is_empty()) or not is_instance_valid(_player):
 		return
+	if not assignment_active and _master_view != null and _master_view.input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed:
 			_player.camera.make_current()
@@ -1246,6 +1271,10 @@ func _process(delta: float) -> void:
 		_step_f_stage_walks(delta)
 	if not _groups.is_empty():
 		_step_performances(delta)
+		# Arrival has committed and all ready actors have sampled their final poses.
+		if _master_view != null and _groups.has(_master_anchor):
+			_master_view.update(_groups[_master_anchor], MASTER_ID,
+				assignment_active or (_terminal != null and _terminal.is_open()), delta)
 	if assignment_active and not logic_only:
 		_step_markers(delta)
 
@@ -1359,7 +1388,7 @@ func _set_hover(id: String) -> void:
 	_bubble.visible = assignment_active and selected_anchor.is_empty() and not id.is_empty() \
 		and (not is_instance_valid(_player) or not _player.dragging_camera)
 	if _bubble.visible:
-		_bubble_label.text = "%s · 兼容 %d 套" % [_anchor_rows[id].name, _anchor_counts[id]]
+		_bubble_label.text = "%s · %d 个动作" % [_anchor_rows[id].name, _anchor_counts[id]]
 		_place_bubble()
 
 
@@ -1385,13 +1414,12 @@ func _build_ui() -> void:
 	_hint.hide()
 	canvas.add_child(_hint)
 	_master_notice = Label.new()
-	_master_notice.text = "Master 参演中 · 右键环绕镜头 · 滚轮缩放 · H 切换 · Esc 结束"
-	_master_notice.position = Vector2(24, 94)
 	_master_notice.add_theme_color_override("font_color", Color("#e3f9fa"))
 	_master_notice.add_theme_color_override("font_outline_color", Color("#102632"))
 	_master_notice.add_theme_constant_override("outline_size", 5)
 	canvas.add_child(_master_notice)
 	_master_notice.hide()
+	_master_view = MASTER_VIEW.new(canvas, _master_notice)
 
 	_bubble = PanelContainer.new()
 	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1523,7 +1551,7 @@ func _stop_selected() -> void:
 func _refresh_selector() -> void:
 	if _panel == null or selected_anchor.is_empty():
 		return
-	_title.text = "H 互动指派 · 占位 UI  |  " + str(_anchor_rows[selected_anchor].name)
+	_title.text = "H 互动 · " + str(_anchor_rows[selected_anchor].name)
 	var groups := group_actions(catalog.list_compatible_animations_for_anchor(selected_anchor))
 	for key: String in _tab_buttons:
 		var button: Button = _tab_buttons[key]
@@ -1532,9 +1560,7 @@ func _refresh_selector() -> void:
 		button.disabled = key == _active_tab
 	_list.clear()
 	for profile: Dictionary in groups[_active_tab]:
-		var pack: Dictionary = _packs.get(profile.pack_id, {})
-		var source := "MMD" if pack.get("source_library") == "mmd" else "恋活"
-		var index := _list.add_item("%s   [%d 人 · %s]" % [profile.display_name, int(profile.actor_count), source])
+		var index := _list.add_item(clean_action_name(profile))
 		_list.set_item_metadata(index, profile.id)
 		if profile.id == selected_animation:
 			_list.select(index)
@@ -1562,8 +1588,8 @@ func _refresh_selection() -> void:
 		if i >= _slots.size():
 			continue
 		var role := String(profile.roles[i])
-		_role_labels[i].text = "%s · %s" % [role, profile.slot_role_label[i]]
-		_role_labels[i].tooltip_text = String(descriptions.get(role, "按审阅目录的角色顺序播放"))
+		_role_labels[i].text = String(profile.slot_role_label[i])
+		_role_labels[i].tooltip_text = String(descriptions.get(role, ""))
 		if not available.has(_slots[i]):
 			_slots[i] = 0
 		var current := 0

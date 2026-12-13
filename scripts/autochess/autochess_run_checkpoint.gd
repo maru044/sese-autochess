@@ -1,5 +1,5 @@
 extends RefCounted
-## Opt-in checkpoint for the player economy, isolated AI and shared phase.
+## Checkpoint for the player economy, isolated AI and shared phase.
 ## Active battle VFX and world actors are rebuilt, not stored as objects.
 
 const SHOP := preload("res://scripts/autochess/autochess_shop_system.gd")
@@ -8,6 +8,83 @@ const AI := preload("res://scripts/autochess/autochess_ai_opponent.gd")
 const SCHEMA := 1
 const RUN_PATH := "user://autochess_checkpoint20.save"
 const MAX_BYTES := 2 * 1024 * 1024
+const SLOTS := ["auto", "slot_1", "slot_2", "slot_3"]
+const THUMBS := "res://assets/ui/menu_thumbnails/thumb_villa_%s.png"
+static var slot_prefix := "autochess_"
+
+
+static func slot_path(id: String) -> String:
+	if id not in SLOTS:
+		return ""
+	return "user://" + slot_prefix + ("checkpoint20" if id == "auto" else id) + ".save"
+
+
+static func thumbnail(stage: int) -> String:
+	if stage < DAY.Phase.NOON_ACTIVITY:
+		return THUMBS % "morning"
+	if stage < DAY.Phase.POST_BATTLE_REST:
+		return THUMBS % "noon_terrace"
+	return THUMBS % "sunset_spa"
+
+
+static func _metadata(payload: Dictionary, id: String, timestamp: float) -> Dictionary:
+	var difficulty: String = payload.opponent.difficulty_id
+	var name := difficulty
+	var presets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(AI.PRESET_PATH))
+	for preset in presets.difficulties:
+		if preset.id == difficulty:
+			name = preset.name
+			break
+	var local_time := int(timestamp) + int(Time.get_time_zone_from_system().bias) * 60
+	return {
+		"slot_id": id, "label": "自动存档" if id == "auto" else "手动存档 0" + id.right(1),
+		"saved_at": Time.get_datetime_string_from_unix_time(local_time, true).left(16),
+		"timestamp": timestamp, "day": payload.player.day, "phase": payload.phase,
+		"clock_text": DAY.CLOCK_TEXT[payload.phase], "difficulty_id": difficulty,
+		"difficulty_name": name, "level": payload.player.level, "gold": payload.player.gold,
+	}
+
+
+static func save_slot(id: String, shop: SHOP, phase: DAY, ai: AI) -> bool:
+	var payload := capture(shop, phase, ai)
+	if id not in SLOTS or payload.is_empty():
+		return false
+	payload.meta = _metadata(payload, id, Time.get_unix_time_from_system())
+	return write_checkpoint(payload, slot_path(id))
+
+
+static func read_slot(id: String) -> Dictionary:
+	return read_checkpoint(slot_path(id))
+
+
+static func delete_slot(id: String) -> bool:
+	var path := slot_path(id)
+	return _safe_path(path) and DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK
+
+
+static func list_slots() -> Dictionary:
+	var slots := {}
+	var probe := SHOP.new()
+	for id in SLOTS:
+		var path := slot_path(id)
+		var payload := read_slot(id)
+		if payload.is_empty() or not probe.start_new_run(1).ok or restore_startup(payload, probe, DAY.new()) == null:
+			continue
+		var stamp := float(FileAccess.get_modified_time(path))
+		if payload.get("meta") is Dictionary and payload.meta.get("timestamp") is float:
+			var saved: float = payload.meta.timestamp
+			if is_finite(saved) and saved > 0.0 and saved < 253402300799.0:
+				stamp = saved
+		slots[id] = _metadata(payload, id, stamp)
+	return slots
+
+
+static func latest_slot(slots: Dictionary = list_slots()) -> String:
+	var latest := ""
+	for id in slots:
+		if latest.is_empty() or slots[id].timestamp > slots[latest].timestamp:
+			latest = id
+	return latest
 
 
 static func capture(shop: SHOP, phase: DAY, ai: AI) -> Dictionary:
@@ -54,8 +131,11 @@ static func read_checkpoint(path: String = RUN_PATH) -> Dictionary:
 	if not _safe_path(path) or not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null or file.get_length() > MAX_BYTES:
+	if file == null or file.get_length() < 12 or file.get_length() > MAX_BYTES:
 		return {}
+	if file.get_32() != file.get_length() - 4 or (file.get_32() & 255) != TYPE_DICTIONARY:
+		return {}
+	file.seek(0)
 	var value: Variant = file.get_var(false)
 	if not value is Dictionary:
 		return {}

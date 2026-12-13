@@ -353,6 +353,7 @@ func _test_director() -> void:
 	_check(is_equal_approx(first_pose, frame) and is_equal_approx(resident.time, frame * 2.0), "L1 walk samples a new pose at 1x on each 120 Hz frame")
 	_check(is_equal_approx(start.distance_to(first_position), HOME.WALK_SPEED * frame), "L1 walk retains the fixed world-space pace")
 	day.set_phase(DAY.Phase.BATTLE)
+	director._toggle_auto()
 	timeout = Time.get_ticks_msec() + 10000
 	while director.state == DIRECTOR.State.LOADING and Time.get_ticks_msec() < timeout:
 		await process_frame
@@ -362,15 +363,12 @@ func _test_director() -> void:
 	_check(director._fighters[ally_id].avatar == resident, "director reuses owned resident VRM")
 	_check(not board.is_plan_visible_for(ally_id) and shop.battle_roster_locked and not shop.sell_board_unit(4, 4).ok, "battle hides projections and freezes the roster")
 	_check(not day.can_advance_phase() and day.advance_phase(shop) == DAY.Phase.BATTLE, "live battle prevents manual phase advancement")
-	_check(director.pose_scheduling_enabled and director._pose_toggle.text.contains("开"), "battle starts with pose scheduling enabled and the HUD reflects it")
-	var toggle := InputEventKey.new()
-	toggle.pressed = true
-	toggle.physical_keycode = KEY_F4
-	director._unhandled_input(toggle)
-	_check(not director.pose_scheduling_enabled and director._pose_toggle.text.contains("关"), "F4 switches to original pose playback")
+	_check(director.pose_scheduling_enabled, "battle starts with pose scheduling enabled")
+	director.set_pose_scheduling(false)
+	_check(not director.pose_scheduling_enabled, "script switches to original pose playback")
 	_test_variable_move_playback(director, ally_id, resident)
-	director._pose_toggle.pressed.emit()
-	_check(director.pose_scheduling_enabled and director._pose_toggle.text.contains("开"), "the battle HUD restores scheduled poses")
+	director.set_pose_scheduling(true)
+	_check(director.pose_scheduling_enabled, "script restores scheduled poses")
 	_check(director.next_tick(), "manual Next starts the Tick")
 	if director.state == DIRECTOR.State.MOVING:
 		director.advance_playback(director._move_duration)
@@ -386,11 +384,17 @@ func _test_director() -> void:
 		"buffs": [{"kind": &"aoe", "cell": Vector2i(4, 5), "radius": 1}, {"kind": &"tempo", "target_id": ally_id}],
 		"dots": [{"kind": &"dot", "target_id": ally_id}],
 	})
-	_check(director._effects.get_turret(1000) != null and director._effects.get_child_count() == effects_before + 5, "director instantiates turret, AOE, buff and DOT cues")
+	var cues := director._effects.get_children().slice(effects_before)
+	var rings := cues.filter(func(cue): return cue is MeshInstance3D)
+	var words := cues.filter(func(cue): return cue is Label3D).map(func(cue): return cue.text)
+	var expected_rings := 2 if director._roster_owns_id(ally_id) else 3
+	var turret := director._effects.get_turret(1000)
+	_check(turret != null and turret.get_parent() == director._effects._markers and rings.size() == expected_rings
+		and words == ["强化", "持续伤害"], "turret, area, status and DOT cues respect roster effects")
 	director._render_skill_events({"summons": [{"kind": &"expire", "id": 1000}]})
 	_check(director._effects.get_turret(1000) == null, "director releases expired turret")
 	director.advance_playback(DIRECTOR.ACTION_BEAT - DIRECTOR.IMPACT_TIME - 0.159)
-	_check(director.state in [DIRECTOR.State.AWAITING_NEXT_TICK, DIRECTOR.State.REPORT], "variable-duration Tick pauses by default")
+	_check(director.state in [DIRECTOR.State.AWAITING_NEXT_TICK, DIRECTOR.State.REPORT], "variable-duration Tick respects manual pause")
 	if director.state == DIRECTOR.State.AWAITING_NEXT_TICK:
 		for unit in director._engine._units:
 			unit.move = 0

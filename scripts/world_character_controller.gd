@@ -59,12 +59,22 @@ var _corpse_grip_height := CORPSE_GRIP_OFFSET.y
 var _camera_target_pitch := DEFAULT_CAMERA_PITCH
 var _camera_yaw_remaining := 0.0
 var _camera_angular_velocity := Vector2.ZERO
+var _sensitivity := Vector2.ONE
+var _smooth_camera := true
 var _h_view: Dictionary = {}
 var _tactile_poser: TACTILE_POSER
 var _tactile_point := Vector3.INF
 
 
+func apply_camera_settings(options: Dictionary) -> void:
+	_sensitivity = Vector2(1, -1 if options.invert_y else 1) * float(options.sensitivity)
+	_smooth_camera = options.smooth
+
+
 func _ready() -> void:
+	var startup := get_node_or_null("/root/DisplayStartup")
+	if startup != null:
+		apply_camera_settings(startup.settings.values)
 	floor_snap_length = 0.45
 	floor_max_angle = deg_to_rad(48)
 	_camera_target_pitch = camera_pivot.rotation.x
@@ -236,6 +246,11 @@ func _process(delta: float) -> void:
 	var view := camera_pivot.rotation
 	var error := Vector2(_camera_target_pitch - view.x, _camera_yaw_remaining)
 	if error.is_zero_approx() and _camera_angular_velocity.is_zero_approx():
+		return
+	if not _smooth_camera:
+		camera_pivot.rotation = Vector3(_camera_target_pitch, view.y + _camera_yaw_remaining, view.z)
+		_camera_yaw_remaining = 0.0
+		_camera_angular_velocity = Vector2.ZERO
 		return
 
 	# Advance the critically damped spring while carrying velocity between mouse events.
@@ -421,5 +436,5 @@ func handle_camera_input(event: InputEvent) -> void:
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			spring_arm.spring_length = clampf(spring_arm.spring_length + (0.25 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -0.25), camera_min_distance, camera_max_distance)
 	if event is InputEventMouseMotion and dragging_camera:
-		_camera_yaw_remaining -= event.relative.x * 0.004
-		_camera_target_pitch = clampf(_camera_target_pitch - event.relative.y * 0.003, camera_min_pitch, camera_max_pitch)
+		_camera_yaw_remaining -= event.relative.x * 0.004 * _sensitivity.x
+		_camera_target_pitch = clampf(_camera_target_pitch - event.relative.y * 0.003 * _sensitivity.y, camera_min_pitch, camera_max_pitch)

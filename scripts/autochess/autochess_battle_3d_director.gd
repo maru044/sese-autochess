@@ -1,6 +1,8 @@
 class_name AutochessBattle3DDirector
 extends Node3D
 
+const HUD := preload("res://scripts/ui/sea_glass_hud.gd")
+
 signal post_battle_roster_ready(roster: Dictionary)
 signal tactile_pause_ended
 
@@ -118,8 +120,7 @@ var _execution_solos: Array[int] = []
 var _execution_pair: Dictionary = {}
 var _recovery_transport: Dictionary = {}
 var _held_carry: Vector2i
-var _execution_banner: PanelContainer
-var _execution_text: Label
+var _execution_banner: HUD.Strip
 var _fighters: Dictionary = {}
 var f_ui_blocked: Callable
 var _initial: Array[Dictionary] = []
@@ -148,12 +149,10 @@ var _effects: BATTLE_VFX
 var _motion_cache: Dictionary = {}
 var _stats: STATS
 var _stats_panel: STATS_PANEL
-var _hud: PanelContainer
+var _hud: HUD.Strip
 var _summary: Label
-var _next: Button
 var _auto: Button
-var _pose_toggle: Button
-var _report: PanelContainer
+var _report: Control
 var _report_text: Label
 var _bar_mesh := QuadMesh.new()
 var _materials: Dictionary = {}
@@ -257,12 +256,7 @@ func set_pose_scheduling(enabled: bool) -> void:
 		fighter.pose_was_visible = false
 		fighter.pending_pose = -1.0
 		fighter.force_pose = false
-	if _pose_toggle != null:
-		_pose_toggle.text = _pose_toggle_text()
 
-
-func _pose_toggle_text() -> String:
-	return "姿态分帧 %s [F4]" % ("开" if pose_scheduling_enabled else "关")
 
 
 func resolve_remaining() -> void:
@@ -355,7 +349,7 @@ func _start_battle() -> void:
 	_tick_script = _engine.get_battle_status()
 	_effects = BATTLE_VFX.new()
 	add_child(_effects)
-	auto_play = false
+	auto_play = true
 	_pose_clock = 0.0
 	_pose_frame_group = 0
 	state = State.LOADING
@@ -442,7 +436,7 @@ func _prepare_roster() -> void:
 	else:
 		state = State.AWAITING_NEXT_TICK
 		_update_hud()
-		if preview or auto_play:
+		if auto_play:
 			next_tick()
 
 
@@ -1510,7 +1504,7 @@ func _finish_settlement() -> void:
 	else:
 		state = State.AWAITING_NEXT_TICK
 		_update_hud()
-		if auto_play or (preview and not _preview_has_skill()):
+		if auto_play and (not preview or not _preview_has_skill()):
 			next_tick()
 
 
@@ -1543,8 +1537,7 @@ func _start_next_execution() -> void:
 	for unit in _tick_script.units:
 		if unit.id in [job.killer, job.victim]:
 			names[unit.id] = _shop.get_unit_config(unit.char_id).get("display_name", unit.char_id)
-	_execution_text.text = "处决演出中：%s → %s" % [names.get(job.killer, ""), names.get(job.victim, "")]
-	_execution_banner.show()
+	_execution_banner.hide()
 
 
 func _start_role(fighter: Fighter, pack: String, victim: bool, stage: Transform3D) -> Vector3:
@@ -1929,12 +1922,13 @@ func _show_report() -> void:
 	var recorded := _shop.get_battle_outcome(_day_index)
 	if not recorded.is_empty():
 		streak = int(recorded.win_streak if won else recorded.loss_streak)
-	_report_text.text = "%s  ·  Day %d\n击倒敌军 %d  |  战利品 +%dG  |  %s %d" % [
+	_report_text.text = "%s  ·  第 %d 天\n击倒敌军 %d  |  战利品 +%dG  |  %s %d" % [
 		"胜利" if won else "战败", _day_index, _tick_script.enemies_defeated,
 		_tick_script.bounty_gold, "连胜" if won else "连败", streak,
 	]
 	_report_text.text += "\n阵营羁绊 +%dG  |  次日免费刷新 +%d" % [_tick_script.faction_gold, _tick_script.faction_free_refreshes]
 	_report.show()
+	_stats_panel.show()
 	_stats_panel.show_report(_tick_script)
 
 
@@ -1987,10 +1981,11 @@ func _exit_tree() -> void:
 func _input(event: InputEvent) -> void:
 	if f_ui_blocked.is_valid() and f_ui_blocked.call():
 		return
-	if state != State.EXECUTION_RESOLVE or not event is InputEventKey or not event.pressed or event.echo:
+	if state in [State.INACTIVE, State.REPORT] or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-	if key == KEY_SPACE and skip_execution():
+	if key == KEY_SPACE:
+		_toggle_auto()
 		get_viewport().set_input_as_handled()
 
 
@@ -2001,11 +1996,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	match key:
-		KEY_N: next_tick()
-		KEY_M: _toggle_auto()
-		KEY_K: resolve_remaining()
-		KEY_V: _stats_panel.toggle_collapsed()
-		KEY_F4: set_pose_scheduling(not pose_scheduling_enabled)
+		KEY_V:
+			if _stats_panel.visible:
+				_stats_panel.toggle_collapsed()
+			else:
+				_stats_panel.show()
 		KEY_ENTER, KEY_KP_ENTER:
 			if state != State.REPORT:
 				return
@@ -2024,22 +2019,8 @@ func _toggle_auto() -> void:
 
 
 func _update_hud() -> void:
-	var count := Vector2i(_tick_script.player_alive, _tick_script.enemy_alive)
-	var show_new_counts := state in [State.LOADING, State.AWAITING_NEXT_TICK, State.REPORT] or _impacted
-	if not show_new_counts:
-		count = Vector2i.ZERO
-		for fighter: Fighter in _fighters.values():
-			if fighter.fall_elapsed < 0.0:
-				if fighter.allied:
-					count.x += 1
-				else:
-					count.y += 1
-	_summary.text = "Day %d  ·  Tick %d/%d  ·  我方 %d / 敌方 %d%s" % [
-		_day_index, _engine.tick, ENGINE.MAX_TICKS, count.x, count.y,
-		"  ·  狂热加时" if _tick_script.overdrive.active else "",
-	]
-	_next.disabled = state != State.AWAITING_NEXT_TICK
-	_auto.text = "自动连播 %s [M]" % ("开" if auto_play else "关")
+	_summary.text = "%s · 第 %d 回合" % ["自动战斗" if auto_play else "已暂停", maxi(1, _engine.tick)]
+	_auto.text = "暂停 [Space]" if auto_play else "继续 [Space]"
 
 
 func _build_hud() -> void:
@@ -2051,82 +2032,23 @@ func _build_hud() -> void:
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bottom := CenterContainer.new()
-	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(bottom)
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -66
-	bottom.offset_bottom = -14
-	_hud = _panel(bottom)
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 12)
-	_hud.add_child(tools)
-	_summary = Label.new()
-	tools.add_child(_summary)
-	_next = _button(tools, "下一 Tick [N]", next_tick)
-	_auto = _button(tools, "自动连播 关 [M]", _toggle_auto)
-	_button(tools, "直接结算 [K]", resolve_remaining)
-	_pose_toggle = _button(tools, _pose_toggle_text(), func(): set_pose_scheduling(not pose_scheduling_enabled))
-	_hud.hide()
-	var execution_position := CenterContainer.new()
-	execution_position.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(execution_position)
-	execution_position.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	execution_position.offset_top = -122
-	execution_position.offset_bottom = -72
-	_execution_banner = _panel(execution_position)
-	_execution_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var skip_row := HBoxContainer.new()
-	skip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_execution_banner.add_child(skip_row)
-	_execution_text = Label.new()
-	skip_row.add_child(_execution_text)
-	_button(skip_row, "跳过 [Space]", skip_execution)
-	_execution_banner.hide()
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_report = _panel(center)
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 11)
-	_report.add_child(body)
-	_report_text = Label.new()
-	_report_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.add_child(_report_text)
-	_button(body, "进入战后休息 15:00+ [Enter]", enter_rest)
+	_hud = HUD.strip(screen, HUD.Lane.BATTLE, 540)
+	_summary = HUD.GLASS.label(_hud, "", Rect2(0, 0, 292, 50), 22, true, HUD.INK)
+	HUD.GLASS.hud_surface(_summary, 16)
+	_auto = HUD.button(_hud, "暂停 [Space]", Rect2(306, 0, 234, 50), _toggle_auto)
+	_execution_banner = HUD.strip(screen, HUD.Lane.EXECUTION)
+	_report = Control.new()
+	screen.add_child(_report)
+	_report.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_report.offset_left = -365
+	_report.offset_right = 365
+	_report.offset_top = -155
+	_report.offset_bottom = 155
+	HUD.GLASS.hud_surface(_report, 35)
+	_report_text = HUD.GLASS.label(_report, "", Rect2(12, 18, 706, 170), 30, true, HUD.INK)
+	HUD.button(_report, "进入休息 [Enter]", Rect2(159, 206, 412, 73), enter_rest, true)
 	_report.hide()
 	_stats = STATS.new()
 	_stats_panel = STATS_PANEL.new()
 	screen.add_child(_stats_panel)
 	_stats_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-
-func _panel(parent: Control) -> PanelContainer:
-	var card := PanelContainer.new()
-	var skin := StyleBoxFlat.new()
-	skin.bg_color = Color("#122033ee")
-	skin.set_corner_radius_all(10)
-	skin.content_margin_left = 15
-	skin.content_margin_right = 15
-	skin.content_margin_top = 7
-	skin.content_margin_bottom = 7
-	card.add_theme_stylebox_override("panel", skin)
-	var typography := Theme.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Noto Sans CJK SC"])
-	typography.default_font = font
-	typography.default_font_size = 18
-	card.theme = typography
-	parent.add_child(card)
-	return card
-
-
-func _button(parent: Control, text: String, callback: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size.y = 32
-	button.pressed.connect(callback)
-	parent.add_child(button)
-	return button

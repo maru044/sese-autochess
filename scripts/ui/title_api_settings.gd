@@ -4,10 +4,13 @@ signal closed
 signal profiles_saved
 
 const Client := preload("res://scripts/ai/game_llm_client.gd")
-const UI := preload("res://scenes/combat/encounter_ui_style.gd")
-const Card := preload("res://scenes/combat/encounter_card.gd")
-const PALETTE := preload("res://scenes/combat/temple_paper_palette.tres")
+const UI := preload("res://scripts/ui/sea_glass_theme.gd")
 
+var embedded := false
+var _test_button: Button
+var _lamp: Panel
+var _started := 0
+var _testing := false
 var _client := Client.new()
 var escape_managed := false
 var _channel := Client.DIALOGUE
@@ -15,11 +18,12 @@ var _routes := {}
 var _url := LineEdit.new()
 var _model := LineEdit.new()
 var _key := LineEdit.new()
-var _stream_usage := CheckBox.new()
+var _stream_usage := Button.new()
 var _model_transport := Client.Transport.new()
 var _model_menu := PopupMenu.new()
 var _fetch_button: Button
 var _status: Label
+
 
 
 func _ready() -> void:
@@ -28,139 +32,83 @@ func _ready() -> void:
 	_model_transport.finished.connect(_models_received)
 	add_child(_model_menu)
 	_model_menu.max_size.y = 360
-	var menu_paper := StyleBoxFlat.new()
-	menu_paper.bg_color = PALETTE.paper_face
-	menu_paper.border_color = PALETTE.paper_ink
-	menu_paper.set_border_width_all(1)
-	var menu_hover := StyleBoxFlat.new()
-	menu_hover.bg_color = PALETTE.paper_active
-	_model_menu.add_theme_stylebox_override("panel", menu_paper)
-	_model_menu.add_theme_stylebox_override("hover", menu_hover)
-	_model_menu.add_theme_color_override("font_color", PALETTE.text)
-	_model_menu.add_theme_color_override("font_hover_color", PALETTE.text)
-	_model_menu.add_theme_font_size_override("font_size", 20)
+	UI.popup(_model_menu)
 	_model_menu.index_pressed.connect(_choose_model)
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	center.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(center)
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-
-	var margin := MarginContainer.new()
-	margin.custom_minimum_size.x = 680
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 36)
-	center.add_child(margin)
 	var page := Control.new()
-	margin.add_child(page)
-	var content := UI.column(13)
-	page.add_child(content)
-	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	content.minimum_size_changed.connect(func(): page.custom_minimum_size = content.get_combined_minimum_size())
-	UI.paper_backing(content, PALETTE, Vector2(31, 29))
-
-	var title := UI.text_label("API 配置", 36, PALETTE.text, PALETTE)
-	title.add_theme_font_override("font", UI.command_font())
-	content.add_child(title)
-	var routes := UI.row(10)
-	content.add_child(routes)
-	var group := ButtonGroup.new()
-	for entry in [[Client.DIALOGUE, "自由对话"], [Client.ASSISTANT, "游戏助手"]]:
-		var button := _button(routes, entry[1], _load_route.bind(entry[0]))
-		button.toggle_mode = true
-		button.button_group = group
-		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		_routes[entry[0]] = button
-
-	_add_field(content, "API 基础地址", _url, "https://服务域名")
+	add_child(page)
+	page.size = Vector2(516, 782)
+	page.mouse_filter = MOUSE_FILTER_IGNORE
+	if not embedded:
+		set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		page.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_KEEP_SIZE)
+		UI.sheet(page, Rect2(Vector2.ZERO, page.size), UI.DRAWER, 32)
+		UI.button(page, "×", Rect2(437, 26, 53, 47), close_panel, 28)
+	UI.label(page, "API 设置", Rect2(0, 12, 516, 72), 48)
+	for entry in [[Client.DIALOGUE, "自由对话", 24], [Client.ASSISTANT, "游戏助手", 266]]:
+		_routes[entry[0]] = UI.button(page, entry[1], Rect2(entry[2], 100, 227, 54), _load_route.bind(entry[0]), 27)
+	UI.label(page, "API 基础地址", Rect2(32, 178, 440, 43), 26, false)
+	UI.field(page, _url, Rect2(30, 230, 464, 50), "https://api.openai.com/v1")
 	_url.drag_and_drop_selection_enabled = false
-	_url.tooltip_text = "可直接粘贴酒馆的自定义 OpenAI 端点。服务地址自带 /v1 或其他路径时，请一并填入。"
-	content.add_child(UI.text_label("模型 ID", 20, PALETTE.text, PALETTE))
-	var model_row := UI.row(10)
-	content.add_child(model_row)
-	_style_field(_model, "从接口选择，或填写模型 ID")
-	_model.size_flags_horizontal = SIZE_EXPAND_FILL
-	model_row.add_child(_model)
-	_fetch_button = _button(model_row, "获取模型", _fetch_models)
-	_add_field(content, "API 密钥", _key)
+	_url.tooltip_text = "服务地址自带 /v1 或其他路径时，请一并填入。"
+	UI.label(page, "模型 ID", Rect2(32, 296, 440, 43), 26, false)
+	UI.field(page, _model, Rect2(30, 347, 298, 50), "填写或选择模型")
+	_fetch_button = UI.button(page, "拉取模型", Rect2(345, 347, 149, 50), _fetch_models, 24)
+	UI.label(page, "API 密钥", Rect2(32, 416, 440, 43), 26, false)
+	UI.field(page, _key, Rect2(30, 468, 464, 49))
 	_key.secret = true
-	_stream_usage.text = "请求流式用量统计"
-	_stream_usage.tooltip_text = "用于区分推理和正文的 token 用量。仅在服务支持流式用量统计时开启。"
-	_stream_usage.add_theme_font_override("font", UI.interface_font())
-	_stream_usage.add_theme_font_size_override("font_size", 20)
-	_stream_usage.add_theme_color_override("font_color", PALETTE.text)
-	content.add_child(_stream_usage)
-	_url.text_changed.connect(_connection_edited)
-	_key.text_changed.connect(_connection_edited)
-	_status = UI.text_label("", 20, PALETTE.accent, PALETTE)
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.custom_minimum_size.y = 27
-	content.add_child(_status)
-	var actions := UI.row(12)
-	content.add_child(actions)
-	_button(actions, "保存", _save)
-	_button(actions, "关闭", close_panel)
-	page.custom_minimum_size = content.get_combined_minimum_size()
+	_key.secret_character = "*"
+	_stream_usage.toggle_mode = true
+	_stream_usage.flat = true
+	_stream_usage.tooltip_text = "仅在服务支持流式用量统计时开启。"
+	UI.place(page, _stream_usage, Rect2(33, 539, 460, 46))
+	_stream_usage.mouse_filter = MOUSE_FILTER_STOP
+	_stream_usage.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	UI.label(_stream_usage, "请求流式用量统计", Rect2(58, 0, 397, 46), 25, false)
+	_stream_usage.draw.connect(_draw_check)
+	for edit in [_url, _key, _model]:
+		edit.text_changed.connect(_connection_edited)
+	UI.sheet(page, Rect2(30, 605, 464, 50))
+	_lamp = Panel.new()
+	UI.place(page, _lamp, Rect2(56, 615, 30, 30))
+	_status = UI.label(page, "", Rect2(104, 605, 377, 50), 22, false)
+	_status.mouse_filter = MOUSE_FILTER_PASS
+	_test_button = UI.button(page, "测试连接", Rect2(23, 682, 221, 62), _test_connection, 28)
+	UI.button(page, "保存配置", Rect2(261, 682, 233, 62), _save, 28, UI.PINK, false, 19)
+	_load_route(_channel)
+
+
+func _draw_check() -> void:
+	var active := _stream_usage.button_pressed
+	_stream_usage.draw_style_box(UI.box(Color("#23e0e8") if active else Color("#d8edf0")), Rect2(0,4,38,38))
+	if active:
+		_stream_usage.draw_polyline(PackedVector2Array([Vector2(8,22), Vector2(16,31), Vector2(31,15)]), Color.WHITE, 5, true)
 
 
 func open() -> void:
 	show()
+	_client.reload_profiles()
 	_load_route(_channel)
 	_url.grab_focus()
-
-
-func _add_field(parent: VBoxContainer, text: String, field: LineEdit, hint := "") -> void:
-	parent.add_child(UI.text_label(text, 20, PALETTE.text, PALETTE))
-	_style_field(field, hint)
-	parent.add_child(field)
-
-
-func _style_field(field: LineEdit, hint: String) -> void:
-	field.placeholder_text = hint
-	field.editable = true
-	field.selecting_enabled = true
-	field.shortcut_keys_enabled = true
-	field.custom_minimum_size.y = 45
-	field.add_theme_font_size_override("font_size", 22)
-	field.add_theme_color_override("font_color", PALETTE.text)
-	field.add_theme_color_override("font_placeholder_color", PALETTE.secondary)
-	field.add_theme_color_override("caret_color", PALETTE.text)
-	field.add_theme_color_override("selection_color", PALETTE.paper_active)
-	field.add_theme_color_override("font_selected_color", PALETTE.text)
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = PALETTE.paper_face
-	paper.border_color = PALETTE.paper_ink
-	paper.set_border_width_all(1)
-	paper.content_margin_left = 10
-	paper.content_margin_right = 10
-	field.add_theme_stylebox_override("normal", paper)
-	var focus := StyleBoxFlat.new()
-	focus.draw_center = false
-	focus.border_color = PALETTE.paper_ink
-	focus.set_border_width_all(2)
-	field.add_theme_stylebox_override("focus", focus)
-
-
-func _button(parent: Container, caption: String, callback: Callable) -> Button:
-	var button := Card.new()
-	button.configure(caption, PALETTE, Card.Kind.CONTINUE)
-	button.custom_minimum_size = Vector2(130, 44)
-	button.pressed.connect(callback)
-	parent.add_child(button)
-	return button
 
 
 func _load_route(channel: String) -> void:
 	_connection_edited()
 	_channel = channel
-	_routes[channel].set_pressed_no_signal(true)
-	var is_dialogue := channel == Client.DIALOGUE
+	for route in _routes:
+		_routes[route].highlight(channel == route)
 	var profile: Dictionary = _client.profiles[channel]
 	_url.text = profile.url
 	_model.text = profile.model
 	_key.text = profile.key
-	_stream_usage.visible = is_dialogue
+	_stream_usage.visible = channel == Client.DIALOGUE
 	_stream_usage.set_pressed_no_signal(profile.get("include_stream_usage", false))
+	_stream_usage.queue_redraw()
+
+
+func _message(text: String, color := Color("#ffb944")) -> void:
+	_lamp.add_theme_stylebox_override("panel", UI.box(color, Color.WHITE, 16))
+	_status.text = text
+	_status.tooltip_text = text
 
 
 func _connection_edited(_text := "") -> void:
@@ -168,49 +116,65 @@ func _connection_edited(_text := "") -> void:
 	_model_menu.hide()
 	_model_menu.clear()
 	_fetch_button.disabled = false
-	_status.text = ""
+	_test_button.disabled = false
+	_testing = false
+	_message("尚未测试连接")
+
+
+func _test_connection() -> void:
+	_connection_edited()
+	if _model.text.strip_edges().is_empty():
+		_message("请先填写模型 ID")
+		return
+	_started = Time.get_ticks_msec()
+	_testing = true
+	var error := _model_transport.start(_url.text.strip_edges(), _key.text.strip_edges(), {
+		"model": _model.text.strip_edges(), "messages": [{"role": "user", "content": "Reply OK"}],
+		"stream": false, "max_tokens": 32})
+	_pending(error, "正在测试连接")
 
 
 func _fetch_models() -> void:
 	_connection_edited()
-	var error := _model_transport.fetch_models(_url.text.strip_edges(), _key.text.strip_edges())
-	if not error.is_empty():
-		_status.text = error
-		print("[LLM 报错-获取模型] %sZ · %s" % [Time.get_datetime_string_from_system(true), error])
-		push_error("[LLM 报错-获取模型] %sZ · %s" % [Time.get_datetime_string_from_system(true), error])
-		return
-	_fetch_button.disabled = true
-	_status.text = "正在获取模型"
+	_pending(_model_transport.fetch_models(_url.text.strip_edges(), _key.text.strip_edges()), "正在获取模型")
+
+
+func _pending(error: String, message: String) -> void:
+	_test_button.disabled = error.is_empty()
+	_fetch_button.disabled = error.is_empty()
+	if error.is_empty():
+		_message(message)
+	else:
+		_message(error, Color("#ff566b"))
 
 
 func _models_received(result: Dictionary, error: String) -> void:
 	_fetch_button.disabled = false
+	_test_button.disabled = false
 	if not error.is_empty():
-		_status.text = error
-		print("[LLM 报错-获取模型] %sZ · %s" % [Time.get_datetime_string_from_system(true), error])
-		push_error("[LLM 报错-获取模型] %sZ · %s" % [Time.get_datetime_string_from_system(true), error])
-		return
-	var ids: PackedStringArray = result.models
-	for id: String in ids:
-		_model_menu.add_item(id)
-	_status.text = "找到 %d 个模型，请选择。" % ids.size()
-	var field := _model.get_global_rect()
-	_model_menu.popup(Rect2i(Vector2i(field.position + Vector2(0, field.size.y)), Vector2i(int(field.size.x), 0)))
+		_message(error, Color("#ff566b"))
+	elif _testing:
+		_message("连接正常 · 延迟 %d ms" % (Time.get_ticks_msec() - _started), Color("#46ed98"))
+	else:
+		for id in result.models:
+			_model_menu.add_item(id)
+		_message("找到 %d 个模型，请选择" % result.models.size(), Color("#46ed98"))
+		UI.show_popup(_model_menu, _model)
 
 
 func _choose_model(index: int) -> void:
 	_model.text = _model_menu.get_item_text(index)
-	_status.text = "已选择模型，点击「保存」应用。"
+	_message("已选择模型，保存后生效")
 
 
 func _save() -> void:
 	_connection_edited()
 	var result := _client.save_profile(_channel, _url.text, _model.text, _key.text, _stream_usage.button_pressed, Client.SOURCE_CLOUD_API)
 	if result.is_empty():
-		_status.text = "已保存设置。已保存当前连接到本机。"
+		_message("连接配置已保存", Color("#46ed98"))
 		profiles_saved.emit()
 	else:
-		_status.text = result
+		_message(result, Color("#ff566b"))
 
 
 func close_panel() -> void:

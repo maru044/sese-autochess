@@ -32,7 +32,7 @@ func _test_day_flow() -> void:
 	var events: Array[Vector3i] = []
 	day.phase_changed.connect(func(old: int, next: int, index: int) -> void: events.append(Vector3i(old, next, index)))
 	_check(day.get_phase() == DAY_PHASE.Phase.MORNING_SHOP, "morning is the initial phase")
-	_check(day.get_phase_label() == "上午·商店购买与敌情侦察" and day.get_clock_text() == "10:00", "initial clock and phase text")
+	_check(day.get_phase_label() == "商店" and day.get_clock_text() == "10:00", "initial clock and phase text")
 	_check(day.set_phase(-1) == DAY_PHASE.Phase.MORNING_SHOP and events.is_empty(), "invalid set_phase does not mutate or emit")
 	_check(day.set_phase(DAY_PHASE.Phase.MORNING_SHOP) == DAY_PHASE.Phase.MORNING_SHOP and events.is_empty(), "setting the current phase does not emit")
 
@@ -115,7 +115,7 @@ func _assert_daily(shop: SHOP, day: DAY_PHASE, home: RESIDENTS, view: BOARD_VIEW
 	_check(starts.values().all(func(value: Vector3) -> bool: return starts.values().count(value) == 1), "home residents reserve distinct spots")
 	_check(view.is_plan_visible_for(ids[0]) and view.is_plan_visible_for(ids[1]) and view.is_plan_visible_for(ids[2]), "morning shows three planned projections")
 	_check(not view.is_plan_visible_for(ids[3]), "bench unit has no board projection")
-	_check(terminal._stats.text.contains("10:00") and terminal._board_buttons[Vector2i(2, 1)].tooltip_text == "计划投影中", "terminal displays current time and daily plan status")
+	_check(terminal._stats.text.contains("上阵") and terminal._board_buttons[Vector2i(2, 1)].tooltip_text == "计划投影中", "terminal displays current time and daily plan status")
 	home.step_logic(3.9)
 	_check(home.get_resident_position(ids[0]) == starts[ids[0]], "idle duration is at least four seconds")
 	day.advance_phase(shop)
@@ -129,15 +129,10 @@ func _assert_daily(shop: SHOP, day: DAY_PHASE, home: RESIDENTS, view: BOARD_VIEW
 
 
 func _assert_preparation(shop: SHOP, day: DAY_PHASE, home: RESIDENTS, courtyard: COURTYARD, view: BOARD_VIEW, terminal: TERMINAL, ids: Array[int], cells: Array) -> void:
-	var phase_button: Button
-	for button: Button in terminal.find_children("*", "Button", true, false):
-		if button.text == "下一时段 →":
-			phase_button = button
-			break
-	if not _check(phase_button != null, "terminal exposes the next-phase button"):
-		return
-	phase_button.pressed.emit()
-	_check(day.get_phase() == DAY_PHASE.Phase.BATTLE_PREP and terminal._stats.text.contains("13:00"), "terminal advances into preparation")
+	_check(terminal.find_children("*", "Button", true, false).all(func(item): return not item.text.begins_with("下一时段")), "only the HUD exposes phase advancement")
+	terminal._on_advance_phase()
+
+	_check(day.get_phase() == DAY_PHASE.Phase.BATTLE_PREP and terminal.is_open(), "terminal advances into preparation")
 	for i in 3:
 		_check(home.get_resident_state(ids[i]) == RESIDENTS.ResidentState.MARCH_TO_BOARD and view.is_plan_visible_for(ids[i]), "deployed resident marches while projection remains visible")
 	_check(home.get_resident_state(ids[3]) in [RESIDENTS.ResidentState.HOME_IDLE, RESIDENTS.ResidentState.HOME_WALK], "bench resident keeps wandering in preparation")

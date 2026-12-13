@@ -202,17 +202,16 @@ func sample(time:float):
 	_floor(actors.yoimiya,t)
 
 func _lumine(m,t):
-	var glance := beat(t,1.45,2.45,3.40,4.50)
 	var breath := sin(TAU*2.0*t/PERIOD)
 	rotate_by(m,"Spine",Quaternion(Vector3.BACK,deg_to_rad(11.))*Quaternion(Vector3.UP,deg_to_rad(4.)))
-	rotate_by(m,"Chest",Quaternion(Vector3.UP,deg_to_rad(-4.+2.5*glance))*Quaternion(m.global_basis.x,deg_to_rad(-2.5+1.4*breath)))
-	look(m,Vector3(62.97,5.47+.06*breath,57.42+glance*.48),4.5+.9*glance+.6*breath,.10)
+	rotate_by(m,"Chest",Quaternion(Vector3.UP,deg_to_rad(-1.5))*Quaternion(m.global_basis.x,deg_to_rad(-2.5+1.4*breath)))
+	look(m,Vector3(62.97,5.47+.035*breath,57.90),5.4+.5*breath,.10)
 	var h:=bone(m,"Hips")
 	wrist(m,"Right",h+Vector3(-.244,-.142,-.085),h+Vector3(-.31,.105,-.17),Vector3(-.95,-.121,-.28),Vector3.DOWN)
 	wrist(m,"Left",h+Vector3(.132,-.042,.196),h+Vector3(.245,.075,.065),Vector3(-.18,-.22,1.),Vector3.DOWN)
 	foot(m,"Left",h+Vector3(.112,4.111-h.y,.438),h+Vector3(.055,.052,.42),10.)
 	foot(m,"Right",h+Vector3(-.024,4.107-h.y,.402),h+Vector3(-.052,.055,.49),6.)
-	expression(m,t,.33,.18+.20*(1.-glance),.12)
+	expression(m,t,.33,.18,.12)
 
 func _reader(m,t):
 	var turn := beat(t,2.20,3.10,3.80,5.00)

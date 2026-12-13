@@ -14,6 +14,7 @@ const DAILY := preload("res://scripts/island/island_daily_interaction_controller
 
 const FOLLOW := preload("res://scripts/island/island_f_interaction_controller.gd")
 const SPEECH := preload("res://scripts/island/island_speech_bubble_controller.gd")
+const SEA_GLASS := preload("res://scripts/ui/sea_glass_theme.gd")
 const LEASE_SIGNAL := RESIDENTS.CONTROL_SIGNAL
 const APPROACH_TIMEOUT_SEC := 12.0
 const GATHER_HOLD_SEC := 12.0
@@ -675,9 +676,9 @@ func _refresh_buttons() -> void:
 		c.queue_free()
 	var seated := _is_player_seated()
 	var entries := logic.build_magazine_entries(seated, _can_dismiss())
-	var wheel_center := Vector2(230.0, 230.0)
-	var orbit_radius := 150.0
-	var chamber_size := Vector2(114.0, 114.0)
+	var wheel_center := Vector2(210.0, 210.0)
+	var orbit_radius := 138.0
+	var chamber_size := Vector2(104.0, 104.0)
 	var count := maxi(1, entries.size())
 	for i in entries.size():
 		var entry: Dictionary = entries[i]
@@ -689,17 +690,19 @@ func _refresh_buttons() -> void:
 		btn.position = pos
 		btn.size = chamber_size
 		btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.add_theme_font_override("font", SEA_GLASS.font())
 		btn.add_theme_font_size_override("font_size", 15)
-		btn.add_theme_color_override("font_color", Color("#f2fbff"))
-		btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
+		for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+			btn.add_theme_color_override(key, SEA_GLASS.INK)
 		var normal := StyleBoxFlat.new()
-		normal.bg_color = Color("#16283eb3")
-		normal.border_color = Color("#7fdbe6aa")
+		normal.bg_color = Color("#f3fcffe6")
+		normal.border_color = Color("#ffffffe6")
 		normal.set_border_width_all(2)
-		normal.set_corner_radius_all(57)
+		normal.set_corner_radius_all(52)
 		var hover := normal.duplicate()
-		hover.bg_color = Color("#2b4b72d9")
-		hover.border_color = Color("#ffb6e2f0")
+		hover.bg_color = Color("#d8f6fcf6")
+		hover.border_color = Color("#6acae0ff")
 		btn.add_theme_stylebox_override("normal", normal)
 		btn.add_theme_stylebox_override("hover", hover)
 		btn.add_theme_stylebox_override("pressed", hover)
@@ -713,10 +716,8 @@ func _build_ui() -> void:
 	_layer.layer = 24
 	add_child(_layer)
 
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Noto Sans CJK SC"])
 	var theme := Theme.new()
-	theme.default_font = font
+	theme.default_font = SEA_GLASS.font()
 	theme.default_font_size = 15
 
 	_shield = Control.new()
@@ -733,35 +734,39 @@ func _build_ui() -> void:
 	_bar_panel = PanelContainer.new()
 	_bar_panel.theme = theme
 	_bar_panel.visible = false
-	_bar_panel.custom_minimum_size = Vector2(460.0, 460.0)
+	_bar_panel.custom_minimum_size = Vector2(420.0, 420.0)
 	var bstyle := StyleBoxFlat.new()
-	bstyle.bg_color = Color("#0c172680")
-	bstyle.border_color = Color("#8be3ef88")
+	bstyle.bg_color = Color("#d9f4fca6")
+	bstyle.border_color = Color("#ffffffd9")
 	bstyle.set_border_width_all(2)
-	bstyle.set_corner_radius_all(230)
+	bstyle.set_corner_radius_all(210)
 	_bar_panel.add_theme_stylebox_override("panel", bstyle)
 	center.add_child(_bar_panel)
 
 	var wheel_root := Control.new()
-	wheel_root.custom_minimum_size = Vector2(460.0, 460.0)
+	wheel_root.custom_minimum_size = Vector2(420.0, 420.0)
 	wheel_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar_panel.add_child(wheel_root)
 
-	# Translucent central hub button (click to close)
+	# Translucent Sea-Glass central hub button (click to close)
 	var hub := Button.new()
 	hub.text = "信号弹匣\n1~5 / 点击\n中键关闭"
-	hub.position = Vector2(230.0 - 66.0, 230.0 - 66.0)
-	hub.size = Vector2(132.0, 132.0)
+	hub.position = Vector2(210.0 - 60.0, 210.0 - 60.0)
+	hub.size = Vector2(120.0, 120.0)
 	hub.focus_mode = Control.FOCUS_NONE
+	hub.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	hub.add_theme_font_override("font", SEA_GLASS.font())
 	hub.add_theme_font_size_override("font_size", 13)
-	hub.add_theme_color_override("font_color", Color("#ffd6ee"))
+	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+		hub.add_theme_color_override(key, SEA_GLASS.INK)
 	var hstyle := StyleBoxFlat.new()
-	hstyle.bg_color = Color("#13233899")
-	hstyle.border_color = Color("#f6a8d699")
+	hstyle.bg_color = Color("#ffe2ece6")
+	hstyle.border_color = Color("#ffffffeb")
 	hstyle.set_border_width_all(2)
-	hstyle.set_corner_radius_all(66)
+	hstyle.set_corner_radius_all(60)
 	var hhover := hstyle.duplicate()
-	hhover.bg_color = Color("#203754b8")
+	hhover.bg_color = Color("#ffd3e3f5")
+	hhover.border_color = Color("#f09fc2ff")
 	hub.add_theme_stylebox_override("normal", hstyle)
 	hub.add_theme_stylebox_override("hover", hhover)
 	hub.add_theme_stylebox_override("pressed", hhover)
@@ -769,17 +774,17 @@ func _build_ui() -> void:
 	wheel_root.add_child(hub)
 
 	_button_row = Control.new()
-	_button_row.custom_minimum_size = Vector2(460.0, 460.0)
+	_button_row.custom_minimum_size = Vector2(420.0, 420.0)
 	_button_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_button_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wheel_root.add_child(_button_row)
 
-	# Subtle toast banner above magazine
+	# Subtle Sea-Glass toast banner above magazine
 	var toast_center := CenterContainer.new()
 	toast_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast_center.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	toast_center.offset_top = -212.0
-	toast_center.offset_bottom = -172.0
+	toast_center.offset_top = -170.0
+	toast_center.offset_bottom = -132.0
 	_layer.add_child(toast_center)
 
 	_toast_panel = PanelContainer.new()
@@ -787,17 +792,18 @@ func _build_ui() -> void:
 	_toast_panel.visible = false
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tstyle := StyleBoxFlat.new()
-	tstyle.bg_color = Color("#16253ae0")
-	tstyle.border_color = Color("#86dce699")
-	tstyle.set_border_width_all(1)
-	tstyle.set_corner_radius_all(14)
+	tstyle.bg_color = Color("#ebf9fdeb")
+	tstyle.border_color = Color("#ffffffe6")
+	tstyle.set_border_width_all(2)
+	tstyle.set_corner_radius_all(12)
 	tstyle.content_margin_left = 16.0
 	tstyle.content_margin_right = 16.0
 	tstyle.content_margin_top = 6.0
 	tstyle.content_margin_bottom = 6.0
 	_toast_panel.add_theme_stylebox_override("panel", tstyle)
 	_toast_label = Label.new()
-	_toast_label.add_theme_color_override("font_color", Color("#eefbff"))
+	_toast_label.add_theme_font_override("font", SEA_GLASS.font())
+	_toast_label.add_theme_color_override("font_color", SEA_GLASS.INK)
 	_toast_panel.add_child(_toast_label)
 	toast_center.add_child(_toast_panel)
 

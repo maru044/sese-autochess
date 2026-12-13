@@ -342,6 +342,7 @@ func _test_battle(ally: int) -> void:
 		return _home._active.has(row.instance_id) and _tactile._targets.has(_home._active[row.instance_id].avatar.get_instance_id())),
 		"arriving guest VRMs participate once visible")
 	_phase.set_phase(PHASE.Phase.BATTLE)
+	_director._toggle_auto()
 	_director._prepare_roster()
 	if not _check(_director.state == DIRECTOR.State.AWAITING_NEXT_TICK, "the real battle reaches its idle Tick pause"):
 		return

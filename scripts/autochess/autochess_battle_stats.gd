@@ -17,6 +17,7 @@ const HOSTILE_EFFECTS := [&"debuff", &"dot", &"taunt"]
 const BURST_FRACTION := 0.30
 const SUSTAIN_FRACTION := 0.22
 
+var support := preload("res://scripts/autochess/autochess_battle_support.gd").new()
 var latest_tick := 0
 var _units: Dictionary[int, Dictionary] = {}
 var _starting_hp: Dictionary = {}
@@ -50,6 +51,7 @@ func reset(initial_units: Array, catalog: CATALOG = null) -> void:
 		var total: Dictionary = _starting_hp[row.side]
 		total.hp += float(unit.get("max_hp", unit.get("hp", 0.0)))
 		total.count += 1
+	support.reset(_units)
 
 
 func ingest_tick(script: Dictionary) -> bool:
@@ -57,6 +59,7 @@ func ingest_tick(script: Dictionary) -> bool:
 	if tick < 0 or _seen.has(tick):
 		return false
 	_seen[tick] = true
+	support.ingest(script)
 	latest_tick = maxi(latest_tick, tick)
 
 	# Each combatant has at most one action per tick. Persistent skill packets also

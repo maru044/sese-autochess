@@ -20,12 +20,13 @@ var _recent_peaks: Array[Vector2] = []
 
 
 func _ready() -> void:
+	_button.hide()
 	_button.toggled.connect(_set_open)
 	_set_open(false)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+	if event is InputEventKey and event.pressed and not event.echo and KEY_F3 in [event.keycode, event.physical_keycode]:
 		_button.button_pressed = not _button.button_pressed
 		get_viewport().set_input_as_handled()
 

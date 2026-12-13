@@ -1,13 +1,12 @@
 extends CanvasLayer
 
 signal panel_closed
-signal api_settings_requested
 
 const Client := preload("res://scripts/ai/game_llm_client.gd")
-const Style := preload("res://scenes/combat/encounter_ui_style.gd")
-const Card := preload("res://scenes/combat/encounter_card.gd")
-const PAPER_PALETTE := preload("res://scenes/combat/temple_paper_palette.tres")
-const REPLY_PAPER_WASH := .15
+const UI := preload("res://scripts/ui/sea_glass_theme.gd")
+const STYLE := preload("res://scripts/ui/sea_glass_tactics.gd")
+const VIEW := preload("res://scripts/ui/sea_glass_dialogue.gd")
+const SETUP_HINT := "请在标题界面的「API 设置」中配置自由对话。"
 const REPLY_TAG_PREFIXES := [
 	"[color=#", "[/color]", "[i]", "[/i]", "[wave]", "[/wave]", "[rainbow]", "[/rainbow]",
 	"[shake]", "[shake rate=10 level=5]", "[/shake]",
@@ -21,12 +20,18 @@ static var _reply_italics: FontVariation
 
 var client := Client.new()
 var escape_managed := false
-var palette: Style.Palette = PAPER_PALETTE
+var _frame := Control.new()
+var _close: UI.GlassButton
+var _heading: Control
+var _shortcut: Label
+var _progress: Label
+var _reading: Control
+var _status_area: ScrollContainer
 
 var _surface := Control.new()
-var _title := Label.new()
+var _title: Label
 var _scroll := ScrollContainer.new()
-var _messages := Style.column(15)
+var _messages := VIEW.column(38)
 var _turn_views: Array[Dictionary] = []
 var _empty: Label
 var _draft := TextEdit.new()
@@ -67,10 +72,13 @@ func open_panel(route: String, scope: String, context: Dictionary = {}) -> void:
 	_expanded_reports.clear()
 	_reset_transcript()
 	var speaker := str(context.get("npc_name", ""))
-	_title.text = "游戏助手" if route == Client.ASSISTANT else ("自由对话" if speaker.is_empty() else speaker + "  ·  自由对话")
+	_title.text = "游戏助手" if route == Client.ASSISTANT else ("自由对话" if speaker.is_empty() else speaker)
+	_heading.visible = route == Client.DIALOGUE and not speaker.is_empty()
+	_heading.position.x = minf(538,118+UI.font().get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,36).x)
+	_title.size.x = _heading.position.x - 107
 	client.open(route, scope, context)
 	if not client.configured():
-		client.status = "请打开「API 配置」填写连接。"
+		client.status = SETUP_HINT
 		_refresh()
 	show()
 	_draft.grab_focus()
@@ -110,148 +118,122 @@ func _build_ui() -> void:
 	add_child(_surface)
 	_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_surface.mouse_filter = Control.MOUSE_FILTER_STOP
-	var frame := MarginContainer.new()
-	_surface.add_child(frame)
-	frame.anchor_left = .15
-	frame.anchor_right = .85
-	frame.anchor_top = .10
-	frame.anchor_bottom = .90
-	frame.add_theme_constant_override("margin_left", 37)
-	frame.add_theme_constant_override("margin_right", 37)
-	frame.add_theme_constant_override("margin_top", 25)
-	frame.add_theme_constant_override("margin_bottom", 26)
-	var paper := Style.paper_backing(frame, palette)
-	var shadow := ColorRect.new()
-	shadow.color = Color("#233e5430")
-	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	paper.add_child(shadow)
-	paper.move_child(shadow, 0)
-	shadow.show_behind_parent = true
-	shadow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shadow.offset_top = 6
-	shadow.offset_left = 5
-	shadow.offset_right = 5
-	shadow.offset_bottom = 7
-	var dock := Style.column(12)
-	frame.add_child(dock)
+	UI.place(_surface, _frame, Rect2(50, 76, 880, 928))
+	_frame.anchor_top = 0.5
+	_frame.anchor_bottom = 0.5
+	_frame.offset_top = -464
+	_frame.offset_bottom = 464
+	var glass := UI.hud_surface(_frame,34)
+	glass.set_shader_parameter("top_tint",Color("#e3f9ffea"))
+	glass.set_shader_parameter("low_tint",Color("#c6eef6e2"))
+	UI.place(_frame, VIEW.ChatMark.new(), Rect2(36,30,40,40))
+	_title = STYLE.title(_frame, "", 93,15,455,68,36)
+	_heading = Control.new()
+	UI.place(_frame,_heading,Rect2(190,34,155,32))
+	STYLE.line(_heading,Rect2(0,0,1,32))
+	STYLE.title(_heading,"自由对话",21,-17,132,66,25,UI.SECONDARY)
+	_close = UI.button(_frame, "关闭 [Esc]", Rect2(696,24,157,51), close_panel, 22)
 
-	var top := Style.row(12)
-	dock.add_child(top)
-	_title.add_theme_font_override("font", Style.command_font())
-	_title.add_theme_font_size_override("font_size", 34)
-	_title.add_theme_color_override("font_color", palette.speaker)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(_title)
-	_button(top, "API 配置", func(): api_settings_requested.emit())
-	_button(top, "关闭", close_panel).tooltip_text = "Esc"
-	_add_rule(dock)
-
-	var transcript_frame := PanelContainer.new()
-	transcript_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	transcript_frame.add_theme_stylebox_override("panel", _paper_box(Color(palette.paper_face, .52), 24, 18))
-	dock.add_child(transcript_frame)
+	_reading = Control.new()
+	UI.place(_frame,_reading,Rect2(25,96,830,598))
+	VIEW.paper(_reading,Rect2(0,0,830,598),"#fcfefffa","#f7fcfafd","#ffffff",20)
 	_scroll.name = "ChatHistory"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.custom_minimum_size.y = 130
-	transcript_frame.add_child(_scroll)
+	_reading.add_child(_scroll)
+	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scroll.offset_left = 27
+	_scroll.offset_top = 23
+	_scroll.offset_bottom = -22
+	_scroll.offset_right = -12
 	var scrollbar := _scroll.get_v_scroll_bar()
-	scrollbar.add_theme_stylebox_override("scroll", _paper_box(Color(palette.paper_ink, .12), 4, 0))
-	scrollbar.add_theme_stylebox_override("grabber", _paper_box(Color(palette.paper_ink, .47), 4, 4))
-	scrollbar.add_theme_stylebox_override("grabber_highlight", _paper_box(Color(palette.paper_ink, .62), 4, 4))
-	scrollbar.add_theme_stylebox_override("grabber_pressed", _paper_box(Color(palette.paper_ink, .80), 4, 4))
+	for state in ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color({"scroll":"#cce5eb77","grabber":"#8fc6d4","grabber_highlight":"#54a9ba","grabber_pressed":"#36879b"}[state])
+		style.set_corner_radius_all(4)
+		style.set_content_margin_all(4)
+		scrollbar.add_theme_stylebox_override(state,style)
 	scrollbar.value_changed.connect(_on_scroll_moved)
 	scrollbar.changed.connect(_queue_follow_latest)
-	_messages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(_messages)
-	_empty = Style.text_label("输入消息开始对话", 21, palette.secondary, palette)
-	_empty.add_theme_font_override("font", Style.interface_font())
-	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_empty.custom_minimum_size.y = 62
-	_empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_messages.add_child(_empty)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right", 15)
+	_scroll.add_child(margin)
+	margin.add_child(_messages)
+	_empty = UI.label(_messages,"输入消息开始对话",Rect2(0,0,710,70),23,true,UI.SECONDARY)
+	_empty.custom_minimum_size.y = 70
 
-	_status.add_theme_color_override("font_color", palette.accent)
-	_status.add_theme_font_override("font", Style.interface_font())
-	_status.add_theme_font_size_override("font_size", 17)
+	_status_area = ScrollContainer.new()
+	UI.place(_frame,_status_area,Rect2(25,646,830,48))
+	_status_area.mouse_filter = Control.MOUSE_FILTER_STOP
+	_status_area.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_status_row = VIEW.row(10)
+	_status_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status_area.add_child(_status_row)
+	_status.add_theme_color_override("font_color", STYLE.TEAL)
+	_status.add_theme_font_override("font", UI.font())
+	_status.add_theme_font_size_override("font_size", 19)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status_row = Style.row(12)
-	dock.add_child(_status_row)
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_row.add_child(_status)
-	_copy_diagnostic = _button(_status_row, "复制诊断", func(): DisplayServer.clipboard_set(client.diagnostic))
-	_copy_diagnostic.hide()
-	_copy_diagnostic_details = _button(_status_row, "复制详细诊断", func(): DisplayServer.clipboard_set(client.diagnostic + "\n" + client.diagnostic_details))
+	_copy_diagnostic = VIEW.button(_status_row,"复制诊断",func(): DisplayServer.clipboard_set(client.diagnostic),118)
+	_copy_diagnostic_details = VIEW.button(_status_row,"复制详细诊断",func(): DisplayServer.clipboard_set(client.diagnostic + "\n" + client.diagnostic_details),164)
 	_copy_diagnostic_details.tooltip_text = "可能包含本轮输入与口上槽位"
-	_copy_diagnostic_details.hide()
-	_status_row.hide()
+	_status_row.resized.connect(_fit_status)
+	_status_area.hide()
 
-	_actions = Style.row(10)
-	dock.add_child(_actions)
-	_undo = _button(_actions, "倒回", _undo_turn)
-	_retry = _button(_actions, "重新生成", client.retry)
-	_continue = _button(_actions, "续写", client.continue_reply)
+	_actions = VIEW.row(8)
+	UI.place(_frame,_actions,Rect2(25,716,830,48))
+	_undo = VIEW.button(_actions,"倒回",_undo_turn,97)
+	_retry = VIEW.button(_actions,"重新生成",client.retry,144)
+	_continue = VIEW.button(_actions,"续写",client.continue_reply,98)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_actions.add_child(spacer)
-	_previous = _button(_actions, "上一版", func(): client.swipe(-1))
-	_version = Style.text_label("", 17, palette.secondary, palette)
-	_version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_actions.add_child(_version)
-	_next = _button(_actions, "下一版", func(): client.swipe(1))
-	_confirm = _button(_actions, "确认", client.confirm_action)
+	_progress = UI.label(_actions,"",Rect2(),22,true,STYLE.TEAL)
+	_progress.custom_minimum_size.x = 144
+	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_previous = VIEW.button(_actions,"上一版",func():client.swipe(-1),106)
+	_version = UI.label(_actions,"",Rect2(),22)
+	_version.custom_minimum_size.x = 75
+	_next = VIEW.button(_actions,"下一版",func():client.swipe(1),106)
+	_confirm = VIEW.button(_actions,"确认",client.confirm_action)
 	_confirm.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_confirm.hide()
 
-	var prompt := Style.row(12)
-	dock.add_child(prompt)
-	_draft.custom_minimum_size.y = 82
-	_draft.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_draft.placeholder_text = "输入消息 · Ctrl+Enter 发送"
+	var input_frame := Control.new()
+	UI.place(_frame,input_frame,Rect2(25,785,651,115))
+	VIEW.paper(input_frame,Rect2(0,0,651,115),"#fffffffa","#fcfefffa","#76b8c9",17)
+	UI.place(input_frame,_draft,Rect2(20,18,614,82))
+	_draft.mouse_filter = Control.MOUSE_FILTER_STOP
 	_draft.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	_draft.add_theme_font_override("font", Style.interface_font())
-	_draft.add_theme_font_size_override("font_size", 22)
-	_draft.add_theme_color_override("font_color", palette.text)
-	_draft.add_theme_color_override("font_placeholder_color", palette.secondary)
-	_draft.add_theme_color_override("caret_color", palette.speaker)
-	_draft.add_theme_color_override("selection_color", palette.paper_active)
-	_draft.add_theme_stylebox_override("normal", _paper_box(palette.paper_face, 15, 12, .36))
-	var focus := _paper_box(Color.TRANSPARENT, 15, 12, .90)
-	focus.draw_center = false
-	_draft.add_theme_stylebox_override("focus", focus)
-	prompt.add_child(_draft)
-	_send = _button(prompt, "发送", _send_or_stop)
-	_send.custom_minimum_size.x = 132
-	_send.add_theme_font_size_override("font_size", 24)
-	_send.set_featured(true)
+	_draft.add_theme_font_override("font", VIEW.reading())
+	_draft.add_theme_font_size_override("font_size", 24)
+	_draft.add_theme_color_override("font_color", VIEW.INK)
+	_draft.add_theme_color_override("font_placeholder_color", UI.SECONDARY)
+	_draft.add_theme_color_override("caret_color", UI.INK)
+	_draft.add_theme_color_override("selection_color", Color("#ace6ec"))
+	for key in ["focus","normal"]:
+		_draft.add_theme_stylebox_override(key,StyleBoxEmpty.new())
+	_send = STYLE.button(_frame,"发送",Rect2(692,785,163,115),_send_or_stop)
+	_send.add_theme_font_size_override("font_size",29)
+	for state in ["normal","hover","pressed","disabled","hover_pressed"]:
+		var pad := StyleBoxEmpty.new()
+		pad.content_margin_bottom = 28
+		_send.add_theme_stylebox_override(state,pad)
+	var send_mat: ShaderMaterial = _send.get_child(0).material
+	UI.tint(send_mat,UI.PINK)
+	send_mat.set_shader_parameter("cuts",Vector4(17,2,17,2))
+	_shortcut = UI.label(_send,"Ctrl + Enter",Rect2(4,67,155,35),18,true,UI.SECONDARY)
 
-func _add_rule(parent: Container) -> void:
-	var divider := ColorRect.new()
-	divider.color = Color(palette.paper_ink, .44)
-	divider.custom_minimum_size.y = 1
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(divider)
 
-func _paper_box(color: Color, x_padding: float, y_padding: float, ink := 0.0) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.content_margin_left = x_padding
-	box.content_margin_right = x_padding
-	box.content_margin_top = y_padding
-	box.content_margin_bottom = y_padding
-	box.set_corner_radius_all(3)
-	if ink > 0:
-		box.border_color = Color(palette.paper_ink, ink)
-		box.set_border_width_all(1)
-	return box
+func _fit_status() -> void:
+	var height := clampf(_status_row.size.y,48,124) if _status_area.visible else 0.0
+	_status_area.size.y = height
+	_status_area.position.y = 694 - height
+	_reading.size.y = 598 - (height+10 if height > 0 else 0.0)
 
-func _button(parent: Container, label: String, callback: Callable) -> Button:
-	var button := Card.new()
-	button.configure(label, palette, Card.Kind.CONTINUE)
-	button.custom_minimum_size = Vector2(maxf(76, float(label.length()) * 19 + 24), 38)
-	button.pressed.connect(callback)
-	parent.add_child(button)
-	return button
 
 func handle_escape() -> bool:
 	if not visible:
@@ -278,7 +260,7 @@ func _send_or_stop() -> void:
 	if client.pending:
 		client.stop()
 	elif not client.configured():
-		client.status = "请打开「API 配置」填写连接。"
+		client.status = SETUP_HINT
 		_refresh()
 	elif client.send(_draft.text):
 		_draft.clear()
@@ -305,9 +287,14 @@ func _refresh() -> void:
 		_status.text += ("\n" if not _status.text.is_empty() else "") + "%d 个未完成回合未纳入本次上下文。" % client.incomplete_turns
 	_copy_diagnostic.visible = not client.diagnostic.is_empty()
 	_copy_diagnostic_details.visible = not client.diagnostic_details.is_empty()
-	_status_row.visible = not _status.text.is_empty() or _copy_diagnostic.visible
+	_progress.visible = client.pending and _status.text in ["等待模型。","生成中。"]
+	_progress.text = "正在生成…" if client.status == "生成中。" else "等待回复…"
+	_status_area.visible = (not _status.text.is_empty() and not _progress.visible) or _copy_diagnostic.visible
+	_fit_status()
 	_send.text = "停止" if client.pending else "发送"
-	_draft.placeholder_text = "生成中，可先输入下一条消息" if client.pending else "输入消息 · Ctrl+Enter 发送"
+	_shortcut.text = "Esc" if client.pending else "Ctrl + Enter"
+	_close.caption.text = "关闭" if client.pending else "关闭 [Esc]"
+	_draft.placeholder_text = "生成中，可先输入下一条消息" if client.pending else "输入消息"
 	_undo.disabled = last.is_empty() or client.pending
 	_retry.disabled = not client.can_retry()
 	_continue.visible = client.route == Client.DIALOGUE
@@ -320,6 +307,9 @@ func _refresh() -> void:
 		_version.text = "%d / %d" % [last.active + 1, last.replies.size()]
 	_previous.disabled = client.pending
 	_next.disabled = client.pending
+	for button in [_undo,_retry,_continue,_previous,_next]:
+		button.modulate.a = 0.46 if button.disabled else 1.0
+		button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
 
 func _refresh_transcript() -> void:
 	var count := client.history.size()
@@ -352,57 +342,36 @@ func _remove_last_turn() -> void:
 
 func _add_turn(index: int) -> void:
 	var turn: Dictionary = client.history[index]
-	var row := Style.column(10)
+	var row := VIEW.column(22)
 	_messages.add_child(row)
-	var player := _message_card(row, "你", true)
-	var question := _message_text(22, palette.text)
+	var question := _message_text(24, VIEW.INK)
 	question.text = turn.user
-	player.add_child(question)
+	VIEW.question(row,question)
 	var speaker := str(client.context.get("npc_name", "自由对话")) if client.route == Client.DIALOGUE else "游戏助手"
-	var reply_box := _message_card(row, speaker, false)
-	var body := _message_text(22, palette.text)
+	var reply_box := VIEW.speaker(row,speaker)
+	var body := _message_text(25, VIEW.INK)
 	body.bbcode_enabled = client.route == Client.DIALOGUE
 	if body.bbcode_enabled:
 		if _reply_italics == null:
 			_reply_italics = FontVariation.new()
-			_reply_italics.base_font = Style.interface_font()
+			_reply_italics.base_font = VIEW.reading()
 			_reply_italics.variation_transform = Transform2D(Vector2.RIGHT, Vector2(.2, 1), Vector2.ZERO)
 		body.add_theme_font_override("italics_font", _reply_italics)
 		body.add_theme_font_size_override("italics_font_size", body.get_theme_font_size("normal_font_size"))
 	reply_box.add_child(body)
-	var report_button := _button(reply_box, "▸ 查看报告", _toggle_report.bind(index))
+	var tail := VIEW.LiveTail.new()
+	UI.place(body,tail,Rect2())
+	tail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var report_button := VIEW.button(reply_box, "▸ 查看报告", _toggle_report.bind(index),145)
 	report_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var report := _message_text(18, palette.secondary)
+	var report := _message_text(19, UI.SECONDARY)
 	reply_box.add_child(report)
-	var notice := _message_text(18, palette.secondary)
+	var notice := _message_text(19, UI.SECONDARY)
 	reply_box.add_child(notice)
 	_turn_views.append({
-		"root": row, "reply_lane": reply_box.get_parent().get_parent(), "reply_box": reply_box,
+		"root": row, "reply_lane": reply_box, "reply_box": reply_box, "tail": tail,
 		"body": body, "report_button": report_button, "report": report, "notice": notice, "reply_key": Vector2i(index, -1),
 	})
-
-func _message_card(row: VBoxContainer, speaker: String, is_player: bool) -> VBoxContainer:
-	var lane := Style.row(0)
-	row.add_child(lane)
-	var inset := Control.new()
-	inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if is_player:
-		lane.add_child(inset)
-	var card := PanelContainer.new()
-	var tint := palette.paper_face.lerp(palette.paper_wash, .87 if is_player else REPLY_PAPER_WASH)
-	card.add_theme_stylebox_override("panel", _paper_box(tint, 20, 13, .28))
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.size_flags_stretch_ratio = 8.0
-	lane.add_child(card)
-	if not is_player:
-		lane.add_child(inset)
-	var content := Style.column(6)
-	card.add_child(content)
-	var name_label := Style.text_label(speaker, 18, palette.accent if is_player else palette.speaker, palette)
-	name_label.add_theme_font_override("font", Style.interface_font())
-	content.add_child(name_label)
-	return content
 
 func _message_text(point_size: int, color: Color) -> RichTextLabel:
 	var text := RichTextLabel.new()
@@ -413,9 +382,10 @@ func _message_text(point_size: int, color: Color) -> RichTextLabel:
 	text.selection_enabled = true
 	text.context_menu_enabled = true
 	text.add_theme_color_override("default_color", color)
-	text.add_theme_font_override("normal_font", Style.interface_font())
+	text.add_theme_font_override("normal_font", VIEW.reading())
 	text.add_theme_font_size_override("normal_font_size", point_size)
-	text.add_theme_constant_override("line_separation", 5)
+	text.add_theme_constant_override("line_separation", 6)
+	text.add_theme_color_override("selection_color",Color("#94dce7"))
 	return text
 
 func _update_reply(index: int) -> void:
@@ -441,6 +411,9 @@ func _update_reply(index: int) -> void:
 		body += ("\n" if not body.is_empty() else "") + "〔%s〕" % note
 	var notice: String = turn.get("result", {}).get("notice", "")
 	_set_message(view.body, body)
+	view.tail.visible = streaming and not body.is_empty()
+	if view.tail.visible:
+		view.tail.queue_redraw()
 	_set_message(view.notice, notice)
 	view.reply_key = Vector2i(index, reply_index)
 	var has_report: bool = not sections.report.is_empty()
@@ -490,14 +463,14 @@ func _render_reply_bbcode(value: String, streaming: bool) -> String:
 	return "".join(parts)
 
 func _readable_reply_color(color: Color) -> Color:
-	var paper := palette.paper_face.lerp(palette.paper_wash, REPLY_PAPER_WASH)
+	var paper := VIEW.PAPER
 	var background := paper.srgb_to_linear().get_luminance() + .05
 	for step in range(8):
-		var candidate := color.lerp(palette.text, step / 8.0)
+		var candidate := color.lerp(VIEW.INK, step / 8.0)
 		var foreground := candidate.srgb_to_linear().get_luminance() + .05
 		if maxf(background, foreground) >= 4.5 * minf(background, foreground):
 			return candidate
-	return palette.text
+	return VIEW.INK
 
 func _set_message(label: RichTextLabel, value: String) -> void:
 	if label.text != value:

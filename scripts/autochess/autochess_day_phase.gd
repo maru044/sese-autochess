@@ -12,10 +12,7 @@ signal advance_availability_changed
 var battle_exit_guard: Callable
 
 const CLOCK_TEXT := ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00+"]
-const PHASE_LABELS := [
-	"上午·商店购买与敌情侦察", "上午·敌方降临与赛前热身", "中午·战术午餐", "午后·战前准备",
-	"下午·自走棋战斗", "战后·结算、复活与休息",
-]
+const PHASE_LABELS := ["商店", "热身", "午餐", "备战", "战斗", "休息"]
 
 var _phase: int = Phase.MORNING_SHOP
 var _day_index := 1

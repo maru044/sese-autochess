@@ -583,6 +583,7 @@ func _test_live_board(ctrl: F_CTRL, battle: F_CTRL.BATTLE, home: RESIDENTS, shop
 		ctrl._on_action_pressed({"id": "solo_exhibit"})
 		_check(home.autonomous_avatar(id).motion_resource == RESIDENTS.EXHIBIT.CLIP, "the prep owner samples the requested exhibit")
 	phase.set_phase(DAY_PHASE.Phase.BATTLE)
+	battle._toggle_auto()
 	var deadline := Time.get_ticks_msec() + 12000
 	while battle.state == F_CTRL.BATTLE.State.LOADING and Time.get_ticks_msec() < deadline:
 		home._poll_actor_load()

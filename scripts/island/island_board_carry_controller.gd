@@ -1,6 +1,10 @@
 class_name IslandBoardCarryController
 extends Node3D
 
+const HUD := preload("res://scripts/ui/sea_glass_hud.gd")
+
+const STYLE := preload("res://scripts/ui/sea_glass_tactics.gd")
+
 signal busy_changed(active: bool)
 signal unit_placed(id: int)
 
@@ -30,9 +34,10 @@ var _fit: CONTACT
 var _pickup_from := Vector3.ZERO
 var _carry_time := 0.0
 
-var _prompt: Label
+var _prompt: HUD.Strip
 var _shield: Control
-var _picker: CenterContainer
+var _picker: HUD.Strip
+var _close: Button
 var _picker_title: Label
 var _picker_notice: Label
 var _cards: GridContainer
@@ -114,6 +119,7 @@ func handle_key(key: Key) -> bool:
 		_player.set_tactical_input_locked(true)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_shield.show()
+		_prompt.hide()
 		_picker.show()
 		_refresh_picker()
 	else:
@@ -330,21 +336,20 @@ func _update_prompt(cell: Vector2i) -> void:
 	if _notice_time > 0.0 and not _notice.is_empty():
 		text = _notice
 	elif is_carrying():
-		var unit := logic.carried_unit()
 		if cell == LOGIC.NO_CELL:
-			text = "[Q / X] 撤回 %s 至备战席   [Esc / 右键] 放回原格" % _unit_name(unit)
+			text = "[Q / X] 撤回 | [右键] 取消"
 		elif LOGIC.is_friendly_cell(cell):
 			var occupant := _shop.get_board_unit(cell.x, cell.y)
-			var action := "放下" if occupant.is_empty() or cell == logic.source else "换位"
-			text = "[Q] %s   [X] 撤回备战席   [Esc / 右键] 放回原格" % action
+			var action := "落位" if occupant.is_empty() or cell == logic.source else "换位"
+			text = "[Q] %s | [X] 撤回 | [右键] 取消" % action
 		else:
-			text = "请回己方半场落位   [X] 撤回备战席   [Esc / 右键] 放回原格"
+			text = "请回己方半场 | [X] 撤回 | [右键] 取消"
 	elif LOGIC.is_friendly_cell(cell):
 		var unit := _shop.get_board_unit(cell.x, cell.y)
 		if unit.is_empty():
-			text = "[Q] 在此格上阵（备战席 %d）" % _shop.bench.size()
+			text = "[Q] 上阵"
 		else:
-			text = "[Q] 肩扛搬起 %s %d★" % [_unit_name(unit), unit.star]
+			text = "[Q] 搬起 %s %d★" % [_unit_name(unit), unit.star]
 	_prompt.text = text
 	_prompt.visible = not text.is_empty()
 
@@ -364,8 +369,8 @@ func _unit_name(unit: Dictionary) -> String:
 func _message(reason: StringName) -> String:
 	match reason:
 		&"bench_empty": return "备战席暂无棋子。"
-		&"board_full": return "上阵人口已满（%d/%d），可先肩扛棋子按 X 撤回。" % [_shop.board.size(), _shop.level]
-		&"bench_full": return "备战席已满。可以先落位，或按 Esc 放回原格。"
+		&"board_full": return "上阵人口已满（%d/%d）" % [_shop.board.size(), _shop.level]
+		&"bench_full": return "备战席已满"
 		&"enemy_half": return "只能在己方半场落位。"
 		&"tile_occupied": return "这格已有棋子，请关闭菜单后重新选择。"
 		&"battle_roster_locked": return "战斗期间不能调整阵容。"
@@ -374,56 +379,82 @@ func _message(reason: StringName) -> String:
 
 func _refresh_picker() -> void:
 	var cell := logic.picker_cell
-	_picker_title.text = "备战席速选   ·   第 %d 列 / 第 %d 排" % [cell.x + 1, cell.y + 1]
+	_picker_title.text = "第 %d 列 / 第 %d 排" % [cell.x + 1, cell.y + 1]
 	var blocker := logic.deploy_blocker()
-	_picker_notice.visible = not blocker.is_empty()
-	_picker_notice.text = _message(blocker) if not blocker.is_empty() else ""
+	_picker_notice.text = _message(blocker) if not blocker.is_empty() else "还可上阵 %d 人（%d/%d）" % [_shop.level-_shop.board.size(), _shop.board.size(), _shop.level]
+	_picker_notice.add_theme_color_override("font_color",STYLE.TEAL if blocker.is_empty() else STYLE.FOE)
 	for child: Node in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
-	for index in _shop.bench.size():
+	var count := _shop.bench.size()
+	var cols := clampi(count, 1, 4)
+	var notice_width := HUD.GLASS.font().get_string_size(_picker_notice.text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+	var width := maxf(maxf(650, ceilf(notice_width)+464), 36 + cols * 198 + (cols-1) * 10)
+	var height := 62 if count == 0 else 146 if count <= 4 else 222
+	_picker.offset_left = -width * 0.5
+	_picker.offset_right = width * 0.5
+	_picker.size.y = height
+	_close.position.x = width - 118
+	_picker_notice.size.x = width - 464
+	_cards.visible = count > 0
+	_cards.columns = cols
+	var card_width := 338.0 if cols == 1 else 302.0 if cols == 2 else 198.0
+	_cards.position = Vector2((width-cols*card_width-(cols-1)*10)*0.5,60)
+	_cards.size = Vector2.ZERO
+	for index in count:
 		var unit := _shop.bench[index]
 		var config := _shop.get_unit_config(unit.char_id)
-		var prefix := "[%d] " % (index + 1) if index < 8 else ""
-		var card := Button.new()
-		card.text = "%s%s %d★\n%s · %s" % [prefix, config.display_name, unit.star, config.faction_name, config["class_name"]]
-		card.custom_minimum_size = Vector2(142, 51)
-		card.focus_mode = Control.FOCUS_NONE
-		card.disabled = not blocker.is_empty()
-		card.pressed.connect(_deploy.bind(int(unit.instance_id)))
-		_cards.add_child(card)
+		_add_picker_card(index, unit, config, card_width, not blocker.is_empty())
+	# This strip owns the board lane while the prompt is hidden. Keep other lanes stacked.
+	get_tree().call_group(HUD.STRIPS, "reposition")
+
+
+func _add_picker_card(index: int, unit: Dictionary, config: Dictionary, width: float, blocked: bool) -> void:
+	var key := "[%d]" % (index + 1) if index < 8 else ""
+	var card := STYLE.button(_cards, key, Rect2(0,0,width,68), _deploy.bind(int(unit.instance_id)))
+	card.custom_minimum_size = Vector2(width,68)
+	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card.disabled = blocked
+	card.mouse_default_cursor_shape = Control.CURSOR_ARROW if blocked else Control.CURSOR_POINTING_HAND
+	card.add_theme_color_override("font_color",STYLE.TEAL)
+	for state in ["normal","hover","pressed","disabled","focus","hover_pressed"]:
+		var inset := StyleBoxEmpty.new()
+		inset.content_margin_left = 17
+		card.add_theme_stylebox_override(state,inset)
+	var face: ShaderMaterial = card.get_child(0).material
+	if blocked:
+		face.set_shader_parameter("top_tint",Color("#deedf0db"))
+		face.set_shader_parameter("low_tint",Color("#cadfe7db"))
+		face.set_shader_parameter("edge_tint",Color("#b0cbd3"))
+	else:
+		card.mouse_entered.connect(HUD.GLASS.tint.bind(face, HUD.GLASS.SELECTED))
+		card.mouse_exited.connect(HUD.GLASS.tint.bind(face, HUD.GLASS.CLEAR))
+	var cost := int(config.cost)
+	if cost > 0 and cost <= STYLE.COLORS.size():
+		STYLE.line(card,Rect2(6,17,6,34))
+		var stripe := ColorRect.new()
+		stripe.color = STYLE.COLORS[cost-1]
+		HUD.GLASS.place(card,stripe,Rect2(7,18,4,32))
+	STYLE.line(card,Rect2(50,12,1,44))
+	var stars := "★".repeat(int(unit.star))
+	var title := String(config.display_name)
+	var font_size := 21
+	var available := width-67.0
+	var star_width := 16.0*stars.length()
+	while font_size>14 and HUD.GLASS.font().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x + star_width + 6 > available:
+		font_size -= 1
+	var name_width := ceilf(HUD.GLASS.font().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)+2
+	var start := 55.0+(width-60-name_width-star_width-5)*0.5
+	STYLE.title(card,title,start,5,name_width,31,font_size,STYLE.SUB if blocked else STYLE.INK)
+	STYLE.title(card,stars,start+name_width+5,5,star_width+3,31,16,STYLE.GOLD)
+	HUD.GLASS.label(card,"%s · %s" % [config.faction_name,config["class_name"]],Rect2(55,35,width-60,25),16,true,STYLE.SUB)
 
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 9
 	add_child(layer)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Noto Sans CJK SC"])
-	var theme := Theme.new()
-	theme.default_font = font
-	theme.default_font_size = 15
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("#102132ee")
-	panel_style.border_color = Color("#72d3dcaa")
-	panel_style.set_border_width_all(1)
-	panel_style.set_corner_radius_all(13)
-	for margin: StringName in [&"content_margin_left", &"content_margin_right", &"content_margin_top", &"content_margin_bottom"]:
-		panel_style.set(margin, 12.0)
-
-	var hint := CenterContainer.new()
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(hint)
-	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	hint.offset_top = -72
-	hint.offset_bottom = -30
-	_prompt = Label.new()
-	_prompt.theme = theme
-	_prompt.add_theme_color_override("font_color", Color("#e6fafa"))
-	_prompt.add_theme_stylebox_override("normal", panel_style)
-	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.add_child(_prompt)
-	_prompt.hide()
+	_prompt = HUD.strip(layer, HUD.Lane.BOARD)
 
 	_shield = Control.new()
 	_shield.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -431,36 +462,20 @@ func _build_ui() -> void:
 	_shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shield.hide()
 
-	_picker = CenterContainer.new()
-	_picker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(_picker)
-	_picker.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_picker.offset_top = -250
-	_picker.offset_bottom = -44
-	var panel := PanelContainer.new()
-	panel.theme = theme
-	panel.add_theme_stylebox_override("panel", panel_style)
-	_picker.add_child(panel)
-	var stack := VBoxContainer.new()
-	stack.custom_minimum_size.x = 440
-	panel.add_child(stack)
-	var header := HBoxContainer.new()
-	stack.add_child(header)
-	_picker_title = Label.new()
-	_picker_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_picker_title)
-	var close := Button.new()
-	close.text = "关闭"
-	close.focus_mode = Control.FOCUS_NONE
-	close.pressed.connect(interrupt)
-	header.add_child(close)
-	_picker_notice = Label.new()
-	_picker_notice.add_theme_color_override("font_color", Color("#ffe0a1"))
-	stack.add_child(_picker_notice)
+	_picker = HUD.strip(layer,HUD.Lane.BOARD,650)
+	_picker.name = "QuickBenchPicker"
+	_picker.size.y = 146
+	HUD.GLASS.hud_surface(_picker,24)
+	STYLE.mark(_picker,"board",20,18,25)
+	STYLE.title(_picker,"备战席速选",53,10,122,40,22)
+	_picker_title = STYLE.title(_picker,"",181,11,162,39,18,STYLE.SUB)
+	_picker_notice = STYLE.title(_picker,"",328,11,201,39,18,STYLE.TEAL,true)
+	_close = STYLE.button(_picker,"关闭 [Q]",Rect2(532,13,100,35),interrupt)
+	_close.add_theme_font_size_override("font_size",17)
 	_cards = GridContainer.new()
-	_cards.columns = 4
-	stack.add_child(_cards)
-	_picker.hide()
+	_cards.add_theme_constant_override("h_separation",10)
+	_cards.add_theme_constant_override("v_separation",8)
+	_picker.add_child(_cards)
 
 
 func _exit_tree() -> void:

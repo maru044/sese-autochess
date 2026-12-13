@@ -281,6 +281,7 @@ func _test_director() -> void:
 	director.bind(shop, phase, home, fixture.board, fixture.court)
 	director.set_process(false)
 	phase.set_phase(PHASE.Phase.BATTLE)
+	director._toggle_auto()
 	director._prepare_roster()
 	await process_frame
 	await process_frame
@@ -300,8 +301,8 @@ func _test_director() -> void:
 	director._tick_script = settled
 	director._finish_tick()
 	var tile: Vector3 = director._execution_pair.home
-	_check(director.state == DIRECTOR.State.EXECUTION_RESOLVE and director._next.disabled
-		and not director.next_tick() and director._execution_banner.visible, "death queues a nonblocking presentation and locks Tick advancement")
+	_check(director.state == DIRECTOR.State.EXECUTION_RESOLVE
+		and not director.next_tick() and not director._execution_banner.visible, "death queues a nonblocking presentation, locks Tick advancement, and keeps execution banner hidden")
 	_check(not killer.weapon._visible and not victim.weapon._visible, "paired presentation hides both weapons")
 	_check(solo.fall_duration > 0.0 and not solo.downed and solo.avatar.motion_resource.get_file().begins_with("death_"),
 		"an out-of-range death starts its solo clip in parallel")
@@ -320,15 +321,12 @@ func _test_director() -> void:
 	var paired_low := minf(killer.board_contact.lowest_y(), victim.board_contact.lowest_y())
 	_check(absf(paired_low - floor_y - EXECUTION.BOARD_CLEARANCE) < 0.002,
 		"the live pair stage keeps its lowest contact above the tile with a shared root")
-	var skip := InputEventKey.new()
-	skip.physical_keycode = KEY_SPACE
-	skip.pressed = true
-	root.push_input(skip, true)
+	director.skip_execution()
 	director.advance_playback(DIRECTOR.EXECUTION_RETURN_TIME + 0.01)
 	director.advance_playback(solo.fall_duration + STEP)
 	_check(solo.downed and solo.avatar.motion_resource == EXECUTION.path(EXECUTION.BREATHING), "solo death transitions to breathing")
 	_check(director.state == DIRECTOR.State.AWAITING_NEXT_TICK and killer.weapon._visible and not victim.weapon._visible
-		and killer.anchor.global_position.is_equal_approx(tile), "Space skips safely, returns attacker and restores only their weapon")
+		and killer.anchor.global_position.is_equal_approx(tile), "script skips safely, returns attacker and restores only their weapon")
 	_check(_on_board(victim.board_contact.lowest_y() - victim.floor_y) and _on_board(solo.board_contact.lowest_y() - solo.floor_y),
 		"paired and solo defeats settle onto the real tile surface without hovering")
 	var down_time := victim.avatar.time
@@ -352,8 +350,7 @@ func _test_director() -> void:
 	director._finish_tick()
 	_check(director._execution_pair.pack == EXECUTION.FINAL, "elimination chooses the final hold pack")
 	director.advance_playback(EXECUTION.ALIGN_TIME)
-	var skip_button := director._execution_banner.find_children("*", "Button", true, false)[0] as Button
-	skip_button.pressed.emit()
+	director.skip_execution()
 	director.advance_playback(STEP)
 	_check(director.state == DIRECTOR.State.REPORT and not killer.weapon._visible and not final_victim.weapon._visible
 		and killer.avatar.motion_resource == EXECUTION.path(EXECUTION.FINAL)

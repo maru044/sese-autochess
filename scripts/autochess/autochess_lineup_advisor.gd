@@ -5,6 +5,7 @@ const CATALOG := preload("res://scripts/autochess/autochess_catalog.gd")
 
 class Synergy:
 	var title: String
+	var tiers: Array
 	var mask: int
 	var low: int
 	var high: int
@@ -50,6 +51,7 @@ func recommend(shop: SHOP, current: Dictionary) -> Array[Dictionary]:
 			continue
 		var synergy := Synergy.new()
 		synergy.title = config.name
+		synergy.tiers = config.tiers
 		synergy.mask = mask
 		synergy.low = low
 		synergy.high = int(config.tiers[1].count)
@@ -65,6 +67,12 @@ func recommend(shop: SHOP, current: Dictionary) -> Array[Dictionary]:
 		var candidate: Dictionary = _best_by_result[signature]
 		var plan := _describe(candidate, signature)
 		if not plan.is_empty():
+			var ids: Array[int] = []
+			for i in available.size():
+				if int(candidate.mask) & (1 << i):
+					ids.append(int(available[i].instance_id))
+			plan.ids = ids
+			plan.snapshot = shop.lineup_snapshot()
 			results.append(plan)
 	results.sort_custom(_prefer)
 	return results
@@ -111,6 +119,7 @@ func _consider(mask: int, stars: int) -> void:
 
 func _describe(candidate: Dictionary, signature: int) -> Dictionary:
 	var gained := PackedStringArray()
+	var improvements: Array[Dictionary] = []
 	var lost := PackedStringArray()
 	var gain_steps := 0
 	var loss_steps := 0
@@ -121,6 +130,8 @@ func _describe(candidate: Dictionary, signature: int) -> Dictionary:
 			var threshold: int = synergy.high if rank == 2 else synergy.low
 			var action := "升至" if synergy.current_rank > 0 else "激活"
 			gained.append("%s %s %d 人档" % [synergy.title, action, threshold])
+			improvements.append({"name": synergy.title, "before": _bit_counts[synergy.mask & _board_mask],
+				"after": _bit_counts[synergy.mask & int(candidate.mask)], "tier": synergy.tiers[rank-1], "action": action})
 			gain_steps += rank - synergy.current_rank
 		elif rank < synergy.current_rank:
 			lost.append("%s %s" % [synergy.title, "降至 %d 人档" % synergy.low if rank == 1 else "失效"])
@@ -138,7 +149,7 @@ func _describe(candidate: Dictionary, signature: int) -> Dictionary:
 		elif (mask & bit) == 0 and (_board_mask & bit) != 0:
 			outgoing.append(_unit_labels[i])
 	candidate.merge({
-		"signature": signature, "gained": gained, "lost": lost,
+		"signature": signature, "gained": gained, "lost": lost, "improvements": improvements,
 		"gains": gain_steps, "losses": loss_steps,
 		"incoming": incoming, "outgoing": outgoing,
 	})

@@ -1,5 +1,7 @@
 extends Node3D
 
+const HUD := preload("res://scripts/ui/sea_glass_hud.gd")
+
 signal slot_clicked(index: int)
 signal slot_interact(index: int)
 signal purchase_requested(index: int, character_id: StringName, cost: int)
@@ -104,8 +106,7 @@ var _terminal: Marker3D
 var _player: CharacterBody3D
 var _home: HOME
 var _parking: Node3D
-var _prompt: PanelContainer
-var _prompt_text: Label
+var _prompt: HUD.Strip
 var _inspection: INSPECTION_CARD
 var _inspected_slot := -1
 var _inspection_dirty := true
@@ -113,13 +114,13 @@ var _inspection_suppressed := false
 var _inspection_preview_slot := -1
 var _prompt_kind: StringName = &""
 var _day_phase: DAY_PHASE
-var _top_right_hud: PanelContainer
+var _top_right_hud: Control
 var _phase_button: Button
 var _hud_stats: Label
-var _hud_bench: HFlowContainer
-var _bench_labels: Array[Label] = []
-var _hud_font: SystemFont
-var _income_notice: PanelContainer
+var _hud_level: Label
+var _hud_gold: Label
+var _experience: ProgressBar
+var _income_notice: Control
 var _income_heading: Label
 var _income_detail: Label
 var _income_timer: Timer
@@ -212,9 +213,9 @@ func _on_phase_changed(_old: int, _new: int, _day: int) -> void:
 func _refresh_phase_control() -> void:
 	if _phase_button == null:
 		return
-	_phase_button.visible = _day_phase != null
-	if _day_phase != null:
-		_phase_button.disabled = not _day_phase.can_advance_phase()
+	_phase_button.disabled = _day_phase == null or not _day_phase.can_advance_phase()
+	_phase_button.visible = not _phase_button.disabled
+	_top_right_hud.size.y = 214 if _phase_button.visible else 154
 
 
 func is_ready_to_refresh() -> bool:
@@ -411,13 +412,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			request_next_phase()
 			get_viewport().set_input_as_handled()
 			return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_F and _near_terminal():
+		if code == KEY_F and has_refresh_focus():
 			var result := _shop.buy_exp()
 			if not result.ok:
 				_show_result(result)
 			get_viewport().set_input_as_handled()
-		elif event.physical_keycode == KEY_E:
+		elif code == KEY_E:
 			var index := _nearest_offer_slot()
 			if _use_terminal(index):
 				request_refresh()
@@ -766,6 +766,10 @@ func has_world_interact_target() -> bool:
 	return _near_terminal() or _nearest_offer_slot() >= 0
 
 
+func has_refresh_focus() -> bool:
+	return not _inspection_suppressed and _use_terminal(_nearest_offer_slot())
+
+
 func _near_terminal() -> bool:
 	if not is_instance_valid(_player):
 		return false
@@ -798,92 +802,53 @@ func _use_terminal(slot_index: int) -> bool:
 
 
 func _build_prompt() -> void:
-	_hud_font = SystemFont.new()
-	_hud_font.font_names = PackedStringArray(["Microsoft YaHei UI", "Noto Sans CJK SC"])
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var screen := Control.new()
-	layer.add_child(screen)
-	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bottom := CenterContainer.new()
-	screen.add_child(bottom)
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -76
-	bottom.offset_bottom = -16
-	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt = PanelContainer.new()
-	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom.add_child(_prompt)
-	_prompt.add_theme_stylebox_override("panel", _panel_style(Color("#1a2435e8")))
-	_prompt_text = _make_label(23, Color("#fff1fa"))
-	_prompt.add_child(_prompt_text)
-	_prompt.hide()
+	_prompt = HUD.strip(layer, HUD.Lane.SHOP)
 	_inspection = INSPECTION_CARD.new()
-	screen.add_child(_inspection)
+	layer.add_child(_inspection)
 	_inspection.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var persistent := CanvasLayer.new()
 	persistent.layer = 11
 	add_child(persistent)
-	var hud := PanelContainer.new()
-	_top_right_hud = hud
-	persistent.add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	hud.offset_left = -364
-	hud.offset_right = -24
-	hud.offset_top = 24
-	hud.offset_bottom = 24
-	hud.mouse_filter = Control.MOUSE_FILTER_STOP
-	hud.add_theme_stylebox_override("panel", _panel_style(Color("#172032d9")))
-	var body := VBoxContainer.new()
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_theme_constant_override("separation", 7)
-	hud.add_child(body)
-	_hud_stats = _make_label(18, Color("#fff1fa"))
-	body.add_child(_hud_stats)
-	_hud_bench = HFlowContainer.new()
-	_hud_bench.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_bench.add_theme_constant_override("h_separation", 5)
-	_hud_bench.add_theme_constant_override("v_separation", 5)
-	body.add_child(_hud_bench)
-	_phase_button = Button.new()
-	_phase_button.text = "下一时段 -> (T)"
-	_phase_button.focus_mode = Control.FOCUS_NONE
-	_phase_button.mouse_filter = Control.MOUSE_FILTER_STOP
-	_phase_button.add_theme_font_override("font", _hud_font)
-	_phase_button.add_theme_font_size_override("font_size", 17)
-	_phase_button.custom_minimum_size.y = 31
-	_phase_button.pressed.connect(request_next_phase)
-	body.add_child(_phase_button)
+	_top_right_hud = Control.new()
+	persistent.add_child(_top_right_hud)
+	_top_right_hud.name = "PlayerStatus"
+	_top_right_hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_top_right_hud.offset_left = -364
+	_top_right_hud.offset_right = -20
+	_top_right_hud.offset_top = 20
+	_top_right_hud.offset_bottom = 234
+	HUD.GLASS.hud_surface(_top_right_hud, 26)
+	_hud_stats = HUD.GLASS.label(_top_right_hud, "", Rect2(26, 10, 294, 38), 26, false, HUD.INK)
+	_hud_level = HUD.GLASS.label(_top_right_hud, "", Rect2(26, 50, 294, 34), 22, false, HUD.INK)
+	_experience = ProgressBar.new()
+	_experience.show_percentage = false
+	HUD.GLASS.place(_top_right_hud, _experience, Rect2(26, 88, 290, 10))
+	_experience.add_theme_stylebox_override("background", HUD.GLASS.box(Color("#a4c9d390"), Color.WHITE, 4))
+	_experience.add_theme_stylebox_override("fill", HUD.GLASS.box(Color("#37ccd7"), Color.WHITE, 4))
+	_hud_gold = HUD.GLASS.label(_top_right_hud, "", Rect2(26, 105, 294, 36), 22, false, HUD.INK)
+	_phase_button = HUD.button(_top_right_hud, "下一时段 [T]", Rect2(20, 148, 304, 48), request_next_phase, true)
 	_build_income_notice(persistent)
-	_refresh_phase_control()
 
 
-func get_top_right_hud() -> PanelContainer:
+func get_top_right_hud() -> Control:
 	return _top_right_hud
 
 
 func _build_income_notice(layer: CanvasLayer) -> void:
-	var positioner := CenterContainer.new()
-	positioner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(positioner)
-	positioner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	positioner.offset_top = 24
-	positioner.offset_bottom = 106
-	_income_notice = PanelContainer.new()
+	_income_notice = Control.new()
+	layer.add_child(_income_notice)
 	_income_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_income_notice.add_theme_stylebox_override("panel", _panel_style(Color("#122033ee"), 20, 10))
-	positioner.add_child(_income_notice)
-	var body := VBoxContainer.new()
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_theme_constant_override("separation", 4)
-	_income_notice.add_child(body)
-	_income_heading = _make_label(21, Color("#ffd58d"))
-	_income_detail = _make_label(17, Color("#fff1fa"))
-	for label in [_income_heading, _income_detail]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		body.add_child(label)
+	_income_notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_income_notice.offset_left = -365
+	_income_notice.offset_right = 365
+	_income_notice.offset_top = 26
+	_income_notice.offset_bottom = 137
+	HUD.GLASS.hud_surface(_income_notice, 26)
+	_income_heading = HUD.GLASS.label(_income_notice, "", Rect2(0, 6, 730, 50), 30, true, HUD.INK)
+	_income_detail = HUD.GLASS.label(_income_notice, "", Rect2(0, 55, 730, 44), 23, true, HUD.INK)
 	_income_notice.hide()
 	_income_timer = Timer.new()
 	_income_timer.one_shot = true
@@ -893,7 +858,7 @@ func _build_income_notice(layer: CanvasLayer) -> void:
 
 
 func _show_daily_income(result: Dictionary) -> void:
-	_income_heading.text = "Day %d  ·  跨日收入 +%dG" % [result.day, result.income]
+	_income_heading.text = "第 %d 天 · 今日收入 +%dG" % [result.day, result.income]
 	var streak := "连胜 / 连败奖励"
 	if result.win_streak > 0:
 		streak = "连胜奖励"
@@ -906,58 +871,19 @@ func _show_daily_income(result: Dictionary) -> void:
 	_income_timer.start()
 
 
-func _panel_style(background: Color, horizontal := 14, vertical := 8) -> StyleBoxFlat:
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = background
-	panel.set_corner_radius_all(9)
-	panel.content_margin_left = horizontal
-	panel.content_margin_right = horizontal
-	panel.content_margin_top = vertical
-	panel.content_margin_bottom = vertical
-	return panel
-
-
-func _make_label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", _hud_font)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	return label
-
-
 func _update_hud() -> void:
 	_inspection_dirty = true
 	var next_exp := _shop.get_exp_to_next()
 	var xp := "%d/%d EXP" % [_shop.exp, next_exp] if next_exp > 0 else "已满级"
-	var phase := ""
+	var phase := "10:00 商店"
 	if _day_phase != null:
-		phase = " · %s %s\n" % [_day_phase.get_clock_text(), _day_phase.get_phase_label()]
-	else:
-		phase = "  |  "
-	_hud_stats.text = "Day %d%sLv.%d (%s)\n金币 %dG  |  免费刷新 %d\n备战席 %d/%d" % [
-		_shop.day, phase, _shop.level, xp, _shop.gold, _shop.free_refreshes, _shop.bench.size(), _shop.get_bench_capacity(),
-	]
+		phase = "%s %s" % [_day_phase.get_clock_text().trim_suffix("+"), _day_phase.get_phase_label()]
+	_hud_stats.text = "第 %d 天 · %s" % [_shop.day, phase]
+	_hud_level.text = "Lv.%d · %s" % [_shop.level, xp]
+	_experience.max_value = maxi(1, next_exp)
+	_experience.value = _shop.exp if next_exp > 0 else 1
+	_hud_gold.text = "金币 %dG · 免费刷新 %d" % [_shop.gold, _shop.free_refreshes]
 	_refresh_phase_control()
-	if _bench_labels.is_empty():
-		var style := _panel_style(Color("#ffffff18"), 7, 3)
-		for index in _shop.get_bench_capacity():
-			var tag := PanelContainer.new()
-			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tag.add_theme_stylebox_override("panel", style)
-			var label := _make_label(15, Color.WHITE)
-			tag.add_child(label)
-			_hud_bench.add_child(tag)
-			_bench_labels.append(label)
-	for index in _bench_labels.size():
-		var label := _bench_labels[index]
-		label.get_parent().visible = index < _shop.bench.size()
-		if index >= _shop.bench.size():
-			continue
-		var unit: Dictionary = _shop.bench[index]
-		var data := _catalog.get_unit(unit.char_id)
-		label.add_theme_color_override("font_color", DISPLAY_COLORS[int(data.cost) - 1])
-		label.text = "%s %d★" % [data.display_name, unit.stars]
 
 
 func set_inspection_suppressed(suppressed: bool) -> void:
@@ -1069,17 +995,13 @@ func _update_prompt() -> void:
 		_prompt.visible = kind != &""
 		match kind:
 			&"notice":
-				_prompt_text.text = _notice
+				_prompt.text = _notice
 			&"loading":
-				_prompt_text.text = "召唤商店载入失败" if _load_failed else "正在准备召唤，请稍候"
+				_prompt.text = "召唤商店载入失败" if _load_failed else "正在准备召唤"
 			&"terminal":
-				var price := "%dG" % _shop.get_refresh_price()
-				if _shop.free_refreshes > 0:
-					price = "免费 %d 次" % _shop.free_refreshes
-				var xp := "[F] 购买 %d EXP (%dG)" % [_shop.get_exp_purchase_amount(), _shop.get_exp_price()]
-				if _shop.get_exp_to_next() == 0:
-					xp = "人口已满级"
-				_prompt_text.text = "[E] 刷新召唤商店 (%s)  |  %s  |  金币 %dG" % [price, xp, _shop.gold]
+				var price := "(免费)" if _shop.free_refreshes > 0 else "%dG" % _shop.get_refresh_price()
+				var xp := "[F] 买经验 %dG" % _shop.get_exp_price() if _shop.get_exp_to_next() > 0 else "已满级"
+				_prompt.text = "[E] 刷新 %s | %s" % [price, xp]
 	_inspection_dirty = false
 
 

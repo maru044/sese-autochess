@@ -235,6 +235,87 @@ func deploy_from_bench(bench_index: int, x: int, y: int) -> Dictionary:
 	return _finish(operation, true, &"", {"instance_id": incoming.instance_id}, true)
 
 
+# A mask only identifies pieces in the exact order in which it was computed.
+# Include positions: a move can leave the roster IDs/level entirely unchanged.
+func lineup_snapshot() -> Array:
+	var snapshot := [level, board.size(), get_bench_capacity()]
+	for piece in board + bench:
+		snapshot.append([piece.instance_id, piece.char_id, piece.star, piece.get("x", -1), piece.get("y", -1)])
+	return snapshot
+
+
+func apply_lineup(plan: Dictionary) -> Dictionary:
+	const OP := &"apply_lineup"
+	if battle_roster_locked:
+		return _finish(OP, false, &"battle_roster_locked")
+	if plan.get("snapshot", []) != lineup_snapshot():
+		return _finish(OP, false, &"stale_lineup")
+	var wanted: Array = plan.get("ids", [])
+	if wanted.size() != mini(level, board.size() + bench.size()) or wanted.size() < 3:
+		return _finish(OP, false, &"invalid_lineup")
+	var used := {}
+	var ids := {}
+	var next_board: Array[Dictionary] = []
+	var next_bench: Array[Dictionary] = []
+	var leaving: Array[Dictionary] = []
+	for source in board + bench:
+		var id := int(source.instance_id)
+		if id < 1 or ids.has(id) or get_unit_config(source.char_id).is_empty():
+			return _finish(OP, false, &"invalid_lineup")
+		ids[id] = true
+		if not source.has("x"):
+			continue
+		if not _valid_deploy_cell(source.x, source.y):
+			return _finish(OP, false, &"invalid_cell")
+		var piece: Dictionary = source.duplicate(true)
+		if id in wanted:
+			var pos := Vector2i(piece.x, piece.y)
+			if used.has(pos):
+				return _finish(OP, false, &"invalid_cell")
+			used[pos] = true
+			next_board.append(piece)
+		else:
+			_clear_coordinates(piece)
+			leaving.append(piece)
+	for source in bench:
+		var piece: Dictionary = source.duplicate(true)
+		if piece.instance_id not in wanted:
+			next_bench.append(piece)
+			continue
+		var cell := _lineup_cell(get_unit_config(piece.char_id).class_id, used)
+		if cell.x < 0:
+			return _finish(OP, false, &"invalid_cell")
+		used[cell] = true
+		_set_coordinates(piece, cell.x, cell.y)
+		next_board.append(piece)
+		if not leaving.is_empty():
+			next_bench.append(leaving.pop_front())
+	next_bench.append_array(leaving)
+	if next_board.size() != wanted.size() or next_bench.size() > get_bench_capacity() or next_board.size() + next_bench.size() != ids.size():
+		return _finish(OP, false, &"invalid_lineup")
+	# Single transaction: never buy, sell, merge or emit intermediate rosters.
+	board.assign(next_board)
+	bench.assign(next_bench)
+	return _finish(OP, true, &"", {}, true)
+
+
+func _lineup_cell(role: String, used: Dictionary) -> Vector2i:
+	var preferred := 4
+	match role:
+		"striker": preferred = 3
+		"caster", "support": preferred = 2
+		"sniper": preferred = 1
+	var columns := [1,8,0,9,2,7,3,6,4,5] if role == "striker" else [4,5,3,6,2,7,1,8,0,9]
+	for distance in DEPLOY_ROWS:
+		for y in DEPLOY_ROWS:
+			if absi(y - preferred) == distance:
+				for x in columns:
+					var cell := Vector2i(x, y)
+					if not used.has(cell):
+						return cell
+	return Vector2i(-1, -1)
+
+
 func move_board_unit(from_x: int, from_y: int, to_x: int, to_y: int) -> Dictionary:
 	if battle_roster_locked:
 		return _finish(&"move_board_unit", false, &"battle_roster_locked")

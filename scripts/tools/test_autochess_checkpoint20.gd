@@ -350,11 +350,9 @@ func test_real_board() -> void:
 	for i in 10:board.get_enemy_wave();board.get_enemy_stats(-1)
 	check(board.is_enemy_intel_hidden() and board.get_enemy_wave().is_empty() and home.get_enemy_visitors().is_empty(),"10:00 has no simulated wave or live guest")
 	check(board._wanted.keys().all(func(id):return id>0) and board._active.keys().all(func(id):return id>0) and ai.decided_day<1,"10:00 repeated reads never decide or create a crimson hologram")
-	check(terminal._difficulty_row.visible and terminal._difficulty.item_count==4 and morning_label=="11:00 敌方降临后揭晓","real TAB terminal gives four configured settings and hides morning intel")
-	if terminal._difficulty.item_count!=4:
-		world.queue_free()
-		return
-	terminal._difficulty.item_selected.emit(2)
+	check(terminal.find_child("OpponentDifficulty",true,false)==null and morning_label=="11:00 敌方降临后揭晓","no duplicate difficulty in Tab; hidden morning intel")
+	board.set_ai_difficulty("hard")
+
 	check(ai.get_difficulty_id()=="hard" and ai.decided_day<1,"morning selector does not operate the shop")
 	day.advance_phase(shop)
 	var wave:=board.get_enemy_wave()
@@ -370,7 +368,7 @@ func test_real_board() -> void:
 	check(terminal._enemy_traits.text.contains("今日敌方羁绊"),"TAB reveals intel after arrival")
 	var first_id:=int(wave[0].instance_id)
 	var prev:=board.get_enemy_stats(first_id);var treasury:=ai.shop.gold
-	terminal._difficulty.item_selected.emit(3)
+	board.set_ai_difficulty("nightmare")
 	var peak:=board.get_enemy_stats(first_id)
 	check(board.get_enemy_wave()==expected and ai.shop.gold==treasury and peak.max_hp==prev.max_hp and peak.atk==prev.atk and ai.get_difficulty_id()=="nightmare","change after lock preserves scouting attributes, economy and placement")
 	day.advance_phase(shop);day.advance_phase(shop)
@@ -385,7 +383,7 @@ func test_real_board() -> void:
 	for u in expected:
 		var id:=int(u.instance_id);var preview:=board.get_enemy_stats(id)
 		check(actual.has(id) and actual[id].char_id==u.char_id and actual[id].star==u.star and actual[id].max_hp==preview.max_hp and actual[id].hp==preview.hp and actual[id].atk==preview.atk,"actual 14:00 HP, max HP and ATK match scouting: "+str(u.char_id))
-	terminal._difficulty.item_selected.emit(0)
+	board.set_ai_difficulty("casual")
 	check(director._engine.get_units().any(func(u:Dictionary):return u.id==first_id and u.max_hp==peak.max_hp and u.atk==peak.atk),"changing difficulty cannot mutate fighters already in combat")
 	director.resolve_remaining();director.enter_rest()
 	var player_result:=shop.get_battle_outcome(1);var opponent_result:=ai.shop.get_battle_outcome(1)
@@ -396,7 +394,7 @@ func test_real_board() -> void:
 	check(ai.shop.gold==settled,"director cannot settle the opponent twice")
 	day.advance_phase(shop)
 	check(shop.day==2 and board.get_enemy_wave().is_empty() and home.get_enemy_visitors().is_empty() and ai.decided_day==1,"day two morning hides yesterday's wave without deciding")
-	terminal._difficulty.item_selected.emit(3)
+	board.set_ai_difficulty("nightmare")
 	var expected_ai := AI.new()
 	check(expected_ai.restore_snapshot(ai.snapshot()), "independent arrival oracle restores the same opponent")
 	var expected_wave := expected_ai.decide_day(2)

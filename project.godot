@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="色色自走棋"
-run/main_scene="res://scenes/clover_island.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 run/max_fps=60
 config/icon="res://icon.svg"

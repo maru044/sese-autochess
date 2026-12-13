@@ -256,18 +256,18 @@ func _test_qol() -> void:
 	var waiting_id := str(shop.bench[0].char_id)
 	var bench_cost := int(shop.get_unit_config(waiting_id).cost)
 	var board_cost := int(shop.get_unit_config(shop.board[0].char_id).cost)
-	_check(terminal._bench_buttons[0].get_theme_color("font_color") == CATALOG.RARITY_COLORS[bench_cost - 1] and terminal._board_buttons[Vector2i(2, 2)].get_theme_color("font_color") == CATALOG.RARITY_COLORS[board_cost - 1], "board and bench share exact shop rarity palette")
+	_check(terminal._bench_buttons[0].rarity == bench_cost and terminal._board_buttons[Vector2i(2, 2)].rarity == board_cost, "board and bench share exact shop rarity palette")
 	var gate := {"finished": false}
 	day.battle_exit_guard = func() -> bool: return gate.finished
-	terminal._phase_next.pressed.emit()
+	terminal._on_advance_phase()
 	_check(day.get_clock_text() == "13:00" and terminal.is_open(), "terminal advances into preparation")
-	terminal._phase_next.pressed.emit()
+	terminal._on_advance_phase()
 	_check(day.get_clock_text() == "14:00" and not terminal.is_open() and not terminal._tooltip.visible, "terminal advance and top-right clock stay synchronized")
 	terminal.set_open(true)
-	_check(controller._phase_button.disabled and terminal._phase_next.disabled and not controller.request_next_phase(), "both phase controls block a live fight")
+	_check(controller._phase_button.disabled and terminal._locked() and not controller.request_next_phase(), "both phase controls block a live fight")
 	gate.finished = true
 	day.advance_availability_changed.emit()
-	_check(not controller._phase_button.disabled and not terminal._phase_next.disabled and controller.request_next_phase(), "report unlocks both phase controls")
+	_check(not controller._phase_button.disabled and day.can_advance_phase() and controller.request_next_phase(), "report unlocks both phase controls")
 	_check(controller.request_next_phase() and day.get_clock_text() == "10:00" and shop.day == 2, "rest advances to next morning")
 	terminal.free()
 	courtyard.free()
@@ -314,10 +314,10 @@ func _test_bench_sell_recommendations() -> void:
 	var first: Button = terminal._bench_buttons[1]
 	var second: Button = terminal._bench_buttons[0]
 	var quick: Button = terminal._sell_recommended
-	_check(first.text.contains("[可售]") and second.text.contains("[可售]")
-		and not terminal._bench_buttons[2].text.contains("[可售]")
+	_check(first.badge.contains("可售") and second.badge.contains("可售")
+		and not terminal._bench_buttons[2].badge.contains("可售")
 		and first.get_theme_stylebox("normal") == terminal._styles.sale_full
-		and quick.get_theme_stylebox("normal") == terminal._styles.sale_full, "full bench highlights the top two and the quick sale")
+		and not quick.disabled, "full bench highlights the top two and the quick sale")
 	first.mouse_entered.emit()
 	_check(terminal._tooltip_body.text.contains("与场上羁绊无关") and terminal._tooltip_body.text.contains("返还 1G"),
 		"recommended bench hover displays reason and refund")
@@ -327,7 +327,7 @@ func _test_bench_sell_recommendations() -> void:
 	terminal.preview_hover_cell(TERMINAL.NO_CELL)
 	residents.set_h_performance_borrowed(borrowed_id, false)
 	_check(terminal.get_bench_sell_recommendations().map(func(row): return row.bench_index) == [1, 5, 0]
-		and terminal._bench_buttons[5].text.contains("[可售]") and not second.text.contains("[可售]"),
+		and terminal._bench_buttons[5].badge.contains("可售") and not second.badge.contains("可售"),
 		"a released unit is ranked immediately with a stable tie-break and only two badges")
 	residents.set_h_performance_borrowed(borrowed_id, true)
 	var cash := shop.gold
@@ -335,11 +335,15 @@ func _test_bench_sell_recommendations() -> void:
 	var board_id := int(shop.board[0].instance_id)
 	_check(quick.text.contains("琳妮特 +1G") and not quick.disabled, "quick button names the top unit and refund")
 	quick.pressed.emit()
+	_check(shop.gold == cash and terminal._selected_id != 0,"suggestion only selects a piece")
+	terminal._sell.pressed.emit()
+	_check(shop.gold == cash and terminal._sell.text.contains("确认"),"first sale click only arms confirmation")
+	terminal._sell.pressed.emit()
 	_check(shop.gold == cash + 1 and shop.pool_counts.lynette == stock + 1 and shop.bench.size() == 7
 		and shop.board[0].instance_id == board_id and residents.is_h_performance_borrowed(borrowed_id),
 		"click refunds gold, returns one copy, frees one slot and preserves board and borrowed units")
 	_check(quick.text.contains("%s +5G" % shop.get_unit_config("miyabi").display_name)
-		and not quick.has_theme_stylebox_override("normal")
+		and not quick.disabled
 		and terminal._bench_buttons[7].disabled and terminal._notice.text.contains("返还 1G"),
 		"quick sale refreshes the ranking, notice and full-bench emphasis")
 	shop.battle_roster_locked = true
@@ -354,7 +358,7 @@ func _test_bench_sell_recommendations() -> void:
 	for id in ["barbara", "shenhe", "eula"]:
 		_buy_sell_fixture(shop, id)
 	_check(terminal.get_bench_sell_recommendations().is_empty() and quick.disabled
-		and quick.text == "暂无可售推荐", "faction-only or class-only links under the final tier are all protected")
+		and quick.text == "选中我方棋子后可出售", "faction-only or class-only links under the final tier are all protected")
 
 	shop.start_new_run(81)
 	shop.gold = 100

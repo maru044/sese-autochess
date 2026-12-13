@@ -1,4 +1,6 @@
 extends Node3D
+
+const HUD := preload("res://scripts/ui/sea_glass_hud.gd")
 ## Owns the temporary physics bodies, drag assignments and B1 aftercare for one battle.
 
 signal speech_bug_cue(kind: String, hauler_id: int, target_name: String)
@@ -128,7 +130,7 @@ var master_carry_mode: StringName
 var _master_pickup_from := Vector3.ZERO
 var _master_grasp_offset := Vector3.ZERO
 var _master_grasp_time := 0.0
-var _hint: Label
+var _hint: HUD.Strip
 var _hover: Dictionary = {}
 var _effects: Node3D
 var _corridor := PackedVector3Array()
@@ -1300,19 +1302,7 @@ func _on_player_respawned() -> void:
 func _build_hint() -> void:
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	_hint = Label.new()
-	hud.add_child(_hint)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.offset_left = -460.0
-	_hint.offset_right = 460.0
-	_hint.offset_top = -170.0
-	_hint.offset_bottom = -134.0
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.add_theme_font_size_override("font_size", 20)
-	_hint.add_theme_color_override("font_outline_color", Color("#102332"))
-	_hint.add_theme_constant_override("outline_size", 8)
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.hide()
+	_hint = HUD.strip(hud, HUD.Lane.RECOVERY)
 
 
 func _update_hint() -> void:
@@ -1320,10 +1310,9 @@ func _update_hint() -> void:
 		return
 	_hint.visible = master_body != 0 or not _hover.is_empty()
 	if master_body != 0:
-		_hint.text = "%s · %s  [E / Esc] 放下肢体  |  拖入 B1 复活 SPA 池即可复苏" % [
-			bodies[master_body].name, CORPSE.GRABBABLE.get(_master_limb, "怀中" if master_carry_mode == &"princess" else "肩上")]
+		_hint.text = "[E] 放下 %s" % bodies[master_body].name
 	elif not _hover.is_empty():
-		_hint.text = "[E] 抓住 %s 的%s" % [bodies[_hover.id].name, CORPSE.GRABBABLE[_hover.limb]]
+		_hint.text = "[E] 拖动 %s" % bodies[_hover.id].name
 
 
 func _ripple(point: Vector3, tint: Color) -> void:

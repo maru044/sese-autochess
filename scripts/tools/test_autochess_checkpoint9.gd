@@ -115,9 +115,9 @@ func _verify_morning() -> void:
 	button.mouse_entered.emit()
 	var info := _terminal.format_unit_tooltip(scout)
 	var stats := _board.get_enemy_stats(scout.instance_id)
-	var border: StyleBoxFlat = button.get_theme_stylebox("disabled")
-	_check(button.disabled and button.text.contains(info.name) and button.text.contains(info.stars)
-		and border.border_color == TERMINAL.CATALOG.RARITY_COLORS[info.cost - 1], "read-only enemy tiles show names, stars and rarity borders")
+	_check(button.disabled and button.caption == info.name and button.role.contains(info.stars)
+		and button.rarity == info.cost, "read-only enemy tiles show names, stars and rarity markers")
+
 	_check(_terminal._tooltip.visible and _terminal._tooltip_body.text.contains(info.skill_name)
 		and _terminal._tooltip_body.text.contains("闪避") and not info.has("refund"), "hover shows enemy skill and combat stats without sale controls")
 	_check(_board._selected == cell and _board.get_inspection_range(cell).size() == SHOP.range_cells(cell.x, cell.y, stats.range).size(),
@@ -214,7 +214,7 @@ func _verify_battle_and_rollover(guests: Array[Dictionary]) -> void:
 	_phase.advance_phase(_shop)
 	await process_frame
 	await process_frame
-	_check(_phase.get_clock_text() == "14:00" and _director.state == DIRECTOR.State.AWAITING_NEXT_TICK
+	_check(_phase.get_clock_text() == "14:00" and _director.auto_play and _director.state in [DIRECTOR.State.MOVING, DIRECTOR.State.ACTING]
 		and anchors.keys().all(func(id: int) -> bool: return _director._fighters[id].anchor == anchors[id]),
 		"battle takes ownership of the three existing enemy VRMs")
 	_director.resolve_remaining()

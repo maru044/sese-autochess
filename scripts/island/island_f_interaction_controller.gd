@@ -1,5 +1,7 @@
 class_name IslandFInteractionController
 extends Node
+
+const HUD := preload("res://scripts/ui/sea_glass_hud.gd")
 ## F-key character interaction menu, max-2 follower controller, split Light/Honban H with COC D100 check,
 ## Replace-Top ("换我上"), props, matchmaking Yuri, context-adaptive menus, and LLM dialogue integration.
 
@@ -43,9 +45,9 @@ var _battle: BATTLE
 var _external_blocked: Callable = Callable()
 
 var _layer: CanvasLayer
-var _prompt_panel: PanelContainer
-var _prompt_label: Label
+var _prompt_panel: HUD.Strip
 var _menu_panel: PanelContainer
+var _menu_scroll: ScrollContainer
 var _modal_surface: Control
 var _card_title: Label
 var _card_sub: Label
@@ -250,15 +252,17 @@ func _process(delta: float) -> void:
 	candidates = candidates.filter(func(row: Dictionary) -> bool:
 		return not logic.select_target([row], _player.global_position,forward).is_empty() and _f_target_visible(row))
 	_hover_target = logic.select_target(candidates, _player.global_position, forward)
-	if is_instance_valid(_prompt_panel) and is_instance_valid(_prompt_label):
+	if is_instance_valid(_prompt_panel):
 		if _hover_target.is_empty():
 			_prompt_panel.visible = false
 		else:
-			_prompt_label.text = "[F] 与 %s 互动" % str(_hover_target.get("display_name", "角色"))
+			_prompt_panel.text = "[F] 与 %s 互动" % str(_hover_target.get("display_name", "角色"))
 			_prompt_panel.visible = true
 
 
 func _is_externally_blocked() -> bool:
+	if is_instance_valid(_shop_controller) and _shop_controller.has_refresh_focus():
+		return true
 	if _external_blocked.is_valid() and bool(_external_blocked.call()):
 		return true
 	if is_instance_valid(_h_interaction) and (_h_interaction.assignment_active or not _h_interaction.get_master_anchor().is_empty()):
@@ -755,6 +759,7 @@ func open_menu_for_target(target: Dictionary) -> void:
 				_held_resident_id = id
 	_show_feedback("")
 	_refresh_menu_ui()
+	_menu_scroll.scroll_vertical = 0
 	_menu_panel.show()
 	_sync_player_lock()
 	menu_open_changed.emit(true)
@@ -1266,33 +1271,7 @@ func _build_ui() -> void:
 	theme.default_font_size = 16
 
 	# 1. Bottom-center proximity prompt
-	_prompt_panel = PanelContainer.new()
-	_prompt_panel.theme = theme
-	_prompt_panel.visible = false
-	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt_panel.anchor_left = 0.5
-	_prompt_panel.anchor_right = 0.5
-	_prompt_panel.anchor_top = 1.0
-	_prompt_panel.anchor_bottom = 1.0
-	_prompt_panel.offset_left = -140.0
-	_prompt_panel.offset_right = 140.0
-	_prompt_panel.offset_top = -126.0
-	_prompt_panel.offset_bottom = -84.0
-	var pstyle := StyleBoxFlat.new()
-	pstyle.bg_color = Color("#132032e6")
-	pstyle.border_color = Color("#74d6deaa")
-	pstyle.set_border_width_all(1)
-	pstyle.set_corner_radius_all(18)
-	pstyle.content_margin_left = 18.0
-	pstyle.content_margin_right = 18.0
-	pstyle.content_margin_top = 8.0
-	pstyle.content_margin_bottom = 8.0
-	_prompt_panel.add_theme_stylebox_override("panel", pstyle)
-	_prompt_label = Label.new()
-	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.add_theme_color_override("font_color", Color("#e8fbff"))
-	_prompt_panel.add_child(_prompt_label)
-	_layer.add_child(_prompt_panel)
+	_prompt_panel = HUD.strip(_layer, HUD.Lane.INTERACTION)
 
 	_modal_surface = Control.new()
 	_modal_surface.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1300,7 +1279,7 @@ func _build_ui() -> void:
 	_modal_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_surface.hide()
 
-	# 2. Compact right-side F interaction menu
+	# 2. Compact right-side Sea-Glass F interaction menu
 	_menu_panel = PanelContainer.new()
 	_menu_panel.theme = theme
 	_menu_panel.visible = false
@@ -1308,63 +1287,99 @@ func _build_ui() -> void:
 	_menu_panel.anchor_right = 1.0
 	_menu_panel.anchor_top = 0.5
 	_menu_panel.anchor_bottom = 0.5
-	_menu_panel.offset_left = -384.0
-	_menu_panel.offset_right = -24.0
-	_menu_panel.offset_top = -255.0
-	_menu_panel.offset_bottom = 255.0
-	var mstyle := StyleBoxFlat.new()
-	mstyle.bg_color = Color("#111d2ef2")
-	mstyle.border_color = Color("#6fd2dcaa")
-	mstyle.set_border_width_all(1)
-	mstyle.set_corner_radius_all(14)
-	mstyle.content_margin_left = 18.0
-	mstyle.content_margin_right = 18.0
-	mstyle.content_margin_top = 16.0
-	mstyle.content_margin_bottom = 16.0
-	_menu_panel.add_theme_stylebox_override("panel", mstyle)
+	_menu_panel.offset_left = -364.0
+	_menu_panel.offset_right = -20.0
+	_menu_panel.offset_top = -220.0
+	_menu_panel.offset_bottom = -220.0
+	# The glass is also a child of the panel. Inset only the content branch.
+	_menu_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_menu_panel.minimum_size_changed.connect(func(): _menu_panel.size.y = _menu_panel.get_combined_minimum_size().y)
 	_layer.add_child(_menu_panel)
+	var menu_glass := HUD.GLASS.hud_surface(_menu_panel, 24)
+	menu_glass.set_shader_parameter("top_tint", Color("#e6f9ffea"))
+	menu_glass.set_shader_parameter("low_tint", Color("#c8eff7e2"))
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
-	_menu_panel.add_child(vbox)
-
+	var content := MarginContainer.new()
+	for edge in ["left", "right", "top", "bottom"]:
+		content.add_theme_constant_override("margin_" + edge, 20 if edge in ["left","right"] else 18)
+	_menu_panel.add_child(content)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 7)
+	content.add_child(stack)
 	var hdr := HBoxContainer.new()
-	vbox.add_child(hdr)
+	hdr.add_theme_constant_override("separation", 10)
+	stack.add_child(hdr)
 	_card_title = Label.new()
 	_card_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_card_title.add_theme_font_size_override("font_size", 21)
-	_card_title.add_theme_color_override("font_color", Color("#fff4fa"))
+	_card_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_card_title.add_theme_font_override("font", HUD.GLASS.font())
+	_card_title.add_theme_font_size_override("font_size", 22)
+	_card_title.add_theme_color_override("font_color", HUD.INK)
 	hdr.add_child(_card_title)
 	var close_btn := _make_menu_button("✕", close_menu)
-	close_btn.custom_minimum_size = Vector2(36.0, 32.0)
+	close_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	close_btn.custom_minimum_size = Vector2(36, 34)
+	close_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	for state in ["normal", "hover"]:
+		var box := close_btn.get_theme_stylebox(state)
+		box.content_margin_left = 4
+		box.content_margin_right = 4
 	hdr.add_child(close_btn)
 
+	# Keep the header accessible when a long list or feedback expands.
+	_menu_scroll = ScrollContainer.new()
+	_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stack.add_child(_menu_scroll)
+	var bar := _menu_scroll.get_v_scroll_bar()
+	for state in ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#c0e5ed" if state == "scroll" else "#65aec0")
+		style.set_content_margin_all(3)
+		style.set_corner_radius_all(3)
+		bar.add_theme_stylebox_override(state, style)
+	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 7)
+	_menu_scroll.add_child(vbox)
+	vbox.minimum_size_changed.connect(func():
+		_menu_scroll.custom_minimum_size.y = minf(510.0, vbox.get_combined_minimum_size().y))
+
 	_card_sub = Label.new()
+	_card_sub.add_theme_font_override("font", HUD.GLASS.font())
 	_card_sub.add_theme_font_size_override("font_size", 14)
-	_card_sub.add_theme_color_override("font_color", Color("#b8d7e6"))
+	_card_sub.add_theme_color_override("font_color", HUD.GLASS.SECONDARY)
 	_card_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_card_sub)
 
 	_desire_label = Label.new()
-	_desire_label.add_theme_font_size_override("font_size", 13)
-	_desire_label.add_theme_color_override("font_color", Color("#ffb7da"))
+	_desire_label.add_theme_font_override("font", HUD.GLASS.font())
+	_desire_label.add_theme_font_size_override("font_size", 14)
+	_desire_label.add_theme_color_override("font_color", Color("#b2497a"))
 	vbox.add_child(_desire_label)
 
 	_desire_bar = ProgressBar.new()
 	_desire_bar.max_value = 100.0
 	_desire_bar.show_percentage = false
-	_desire_bar.custom_minimum_size.y = 10.0
+	_desire_bar.custom_minimum_size.y = 9
+	var track := HUD.GLASS.box(Color("#c6dce6aa"), Color.WHITE, 5)
+	track.set_border_width_all(1)
+	var fill := HUD.GLASS.box(Color("#f08ab8"), Color.WHITE, 5)
+	fill.set_border_width_all(1)
+	_desire_bar.add_theme_stylebox_override("background", track)
+	_desire_bar.add_theme_stylebox_override("fill", fill)
 	vbox.add_child(_desire_bar)
 
 	_feedback_label = Label.new()
 	_feedback_label.visible = false
 	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_feedback_label.add_theme_font_override("font", HUD.GLASS.font())
 	_feedback_label.add_theme_font_size_override("font_size", 14)
-	_feedback_label.add_theme_color_override("font_color", Color("#ffe3a3"))
+	_feedback_label.add_theme_color_override("font_color", Color("#1d6b82"))
 	vbox.add_child(_feedback_label)
 
 	_action_box = VBoxContainer.new()
-	_action_box.add_theme_constant_override("separation", 6)
+	_action_box.add_theme_constant_override("separation", 7)
 	vbox.add_child(_action_box)
 
 	_items_box = VBoxContainer.new()
@@ -1378,7 +1393,6 @@ func _build_ui() -> void:
 	llm_panel.escape_managed = true
 	add_child(llm_panel)
 	llm_panel.panel_closed.connect(_on_llm_panel_closed)
-	llm_panel.api_settings_requested.connect(open_api_settings)
 
 	_api_layer = CanvasLayer.new()
 	_api_layer.name = "VillaApiSettingsLayer"
@@ -1397,19 +1411,28 @@ func _make_menu_button(caption: String, callback: Callable) -> Button:
 	var btn := Button.new()
 	btn.text = caption
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn.custom_minimum_size.y = 36.0
+	btn.custom_minimum_size.y = 37.0
+	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.add_theme_color_override("font_color", Color("#eef9ff"))
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_override("font", HUD.GLASS.font())
+	btn.add_theme_font_size_override("font_size", 16)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		btn.add_theme_color_override(key, HUD.INK)
+	var is_primary := caption.begins_with("自由对话") or caption.begins_with("换我上")
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#1d324bcc")
-	normal.border_color = Color("#5db4c466")
+	normal.bg_color = Color("#ffe0eae8" if is_primary else "#f4fcffe0")
+	normal.border_color = Color("#f5b6cfdd" if is_primary else "#ffffffdd")
 	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(8)
+	normal.set_corner_radius_all(9)
+	normal.content_margin_top = 5
+	normal.content_margin_bottom = 5
 	normal.content_margin_left = 12.0
 	normal.content_margin_right = 12.0
 	var hover := normal.duplicate()
-	hover.bg_color = Color("#2a4a6be6")
-	hover.border_color = Color("#8ee6f2bb")
+	hover.bg_color = Color("#ffd1e1f6" if is_primary else "#daf5fcf5")
+	hover.border_color = Color("#ec92b8ff" if is_primary else "#6acae0ff")
+	hover.set_border_width_all(2)
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", hover)
 	btn.add_theme_stylebox_override("pressed", hover)

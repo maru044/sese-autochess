@@ -80,6 +80,17 @@ var _time_in_deep_water := 0.0
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		set_process(false)
+		set_physics_process(false)
+		player = PLAYER_SCENE.instantiate()
+		add_child(player)
+		player.set_physics_process(false)
+		_escape_menu = ESCAPE_MENU.new()
+		_escape_menu.name = "IslandEscapeMenu"
+		add_child(_escape_menu)
+		_attach_autochess()
+		return
 	ground_samples = FileAccess.get_file_as_bytes(ISLAND_BED).to_float32_array()
 	if ground_samples.size() != GROUND_SAMPLES * GROUND_SAMPLES or island_model == null:
 		push_error("Missing Blender island geometry or baked seabed.")
@@ -103,6 +114,20 @@ func _ready() -> void:
 	lounge.install(self)
 
 
+static func release_pending_springs(host: Node) -> void:
+	# The VRM adapter defers parenting until idle. A scene switch can win that race.
+	for controller in host.find_children("VRMSpringBoneController*", "Node", true, false):
+		if controller is VRMSpringBoneController:
+			var adapter = controller.spring_bone_adapter
+			if adapter != null and is_instance_valid(adapter.simulation) and adapter.simulation.get_parent() == null:
+				adapter.cleanup()
+
+
+func _exit_tree() -> void:
+	release_pending_springs(self)
+	super._exit_tree()
+
+
 func _attach_autochess() -> void:
 	var controller := $Landscape/Structures/SummoningShop/ShopController as SUMMONING_SHOP
 	controller.bind_player(player)
@@ -111,17 +136,25 @@ func _attach_autochess() -> void:
 	var flags := OS.get_cmdline_user_args()
 	var fixed_waves := flags.has("--fixed-waves") or flags.has("--fixed-wave")
 	for flag in flags:
-		if flag.ends_with("-preview"):
+		if "-preview" in flag:
 			fixed_waves = true
 			break
 	var opponent: AUTOCHESS_AI
+	var startup := get_node_or_null("/root/DisplayStartup")
+	var launch: Dictionary = startup.consume_launch() if startup != null else {"mode": ""}
 	if not fixed_waves:
 		opponent = AUTOCHESS_AI.new()
-		if "--autochess-continue" in flags:
-			var restored := AUTOCHESS_CHECKPOINT.restore_startup(AUTOCHESS_CHECKPOINT.read_checkpoint(), shop, day_phase)
+		if launch.mode == "new_game":
+			opponent.set_difficulty(launch.difficulty)
+		elif launch.mode == "load_slot" or "--autochess-continue" in flags:
+			var slot: String = launch.slot if launch.mode == "load_slot" else "auto"
+			var restored := AUTOCHESS_CHECKPOINT.restore_startup(AUTOCHESS_CHECKPOINT.read_slot(slot), shop, day_phase)
 			if restored != null:
 				opponent = restored
 				controller.sync_restored_offers()
+			elif launch.mode == "load_slot":
+				_return_to_title.call_deferred()
+				return
 			else:
 				push_warning("Autochess continuation is unavailable; starting a fresh run.")
 	controller.bind_day_phase(day_phase)
@@ -133,14 +166,14 @@ func _attach_autochess() -> void:
 		_checkpoint_shop = shop
 		_checkpoint_phase = day_phase
 		_checkpoint_board = board_view
-		# Explicit launch modes opt in; normal play never silently resumes or
-		# overwrites a previous checkpoint merely by opening the island.
-		if "--autochess-save" in flags or "--autochess-continue" in flags:
+		if launch.mode != "" or DisplayServer.get_name() != "headless" or "--autochess-save" in flags or "--autochess-continue" in flags:
 			shop.transaction_finished.connect(func(_operation, result):
 				if result.ok:
 					_queue_autochess_save())
 			day_phase.phase_changed.connect(func(_previous, _next, _day): _queue_autochess_save())
 			board_view.enemy_difficulty_changed.connect(_queue_autochess_save)
+			if launch.mode == "new_game":
+				_queue_autochess_save()
 	var residents := AUTOCHESS_RESIDENTS.new()
 	residents.name = "AutochessHomeResidents"
 	add_child(residents)
@@ -198,7 +231,9 @@ func _attach_autochess() -> void:
 	_battle_director.preview = battle
 	add_child(_battle_director)
 	_battle_director.bind(shop, day_phase, residents, board_view, central_courtyard)
-	_battle_director.set_top_right_hud(controller.get_top_right_hud())
+	terminal.bind_entry(controller.get_top_right_hud(), _escape_menu.toggle_tactics)
+	_battle_director.set_top_right_hud(terminal.entry)
+	_battle_director.post_battle_roster_ready.connect(func(_roster): terminal.set_open(false))
 	if daily_slots != null and b1_pool_water != null:
 		_spa_recovery = SPA_RECOVERY.new()
 		_spa_recovery.name = "IslandPostbattleSpaRecovery"
@@ -263,13 +298,15 @@ func _attach_autochess() -> void:
 		speech)
 	tactile.resident_contact_requested.connect(signal_mag.on_tactile_requested)
 	controller.f_ui_blocked = func() -> bool: return f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()
-	_battle_director.f_ui_blocked = func() -> bool: return f_interact.is_ui_open() or signal_mag.is_open()
+	_battle_director.f_ui_blocked = func() -> bool:
+		return terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active or f_interact.is_ui_open() or signal_mag.is_open()
 	signal_mag.open_changed.connect(func(open: bool):
 		if open:
 			tactile.interrupt()
 			speech.clear_all())
 	f_interact.world_modal_opening.connect(func(): signal_mag.cancel_all())
-	_escape_menu.api_configuration_requested.connect(f_interact.open_api_settings)
+	_escape_menu.save_requested.connect(_save_from_pause)
+	_escape_menu.title_requested.connect(_return_to_title)
 	terminal.open_changed.connect(func(open: bool):
 		if open:
 			f_interact.close_interaction_ui())
@@ -348,8 +385,29 @@ func _attach_autochess() -> void:
 func save_autochess_run(path: String = AUTOCHESS_CHECKPOINT.RUN_PATH) -> bool:
 	if not is_instance_valid(_checkpoint_board):
 		return false
+	if path == AUTOCHESS_CHECKPOINT.RUN_PATH:
+		return _save_slot("auto")
 	var state := AUTOCHESS_CHECKPOINT.capture(_checkpoint_shop, _checkpoint_phase, _checkpoint_board.get_ai_opponent())
 	return AUTOCHESS_CHECKPOINT.write_checkpoint(state, path)
+
+
+func _save_slot(id: String) -> bool:
+	return is_instance_valid(_checkpoint_board) and AUTOCHESS_CHECKPOINT.save_slot(
+		id, _checkpoint_shop, _checkpoint_phase, _checkpoint_board.get_ai_opponent())
+
+
+func _save_from_pause(id: String) -> void:
+	_escape_menu.show_status("已保存至槽位 " + id.right(1) if _save_slot(id) else "保存失败，请检查磁盘空间")
+
+
+func _return_to_title() -> void:
+	if is_instance_valid(_checkpoint_board) and not _save_slot("auto"):
+		_escape_menu.show_status("自动保存失败，请重试")
+		return
+	_escape_menu.dismiss()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 func _queue_autochess_save() -> void:
@@ -1179,6 +1237,8 @@ func _setup_pavilion_materials_and_collision(reef_material: ShaderMaterial) -> v
 		if mname.contains("12_CurtainWallFrames") or mname.contains("13_GlassRailingFrames"):
 			continue
 		mesh.create_trimesh_collision()
+		if mname == "11_Partitions":
+			preload("res://scripts/island/l1_fluted_partition.gd").new().install(mesh)
 		if mname.begins_with("03_Glass") or mname in ["B1_Spa_Stair_Glass", "B1_Spa_Landing_Glass", "B1_Spa_Layered_Reef_Facing"] or mname.contains("Spiral_Bridge_GlassRailing"):
 			for shape_node: CollisionShape3D in mesh.find_children("*", "CollisionShape3D", true, false):
 				var glazing_shape := shape_node.shape as ConcavePolygonShape3D

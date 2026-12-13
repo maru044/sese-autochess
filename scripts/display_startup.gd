@@ -1,6 +1,27 @@
 extends Node
 
+const SETTINGS := preload("res://scripts/ui/game_settings_store.gd")
+var settings := SETTINGS.new()
+var pending_launch_mode := ""
+var pending_difficulty := "standard"
+var pending_slot_id := "auto"
+var title_seen := false
+
+
+func consume_launch() -> Dictionary:
+	var request := {"mode": pending_launch_mode, "difficulty": pending_difficulty, "slot": pending_slot_id}
+	pending_launch_mode = ""
+	pending_difficulty = "standard"
+	pending_slot_id = "auto"
+	return request
+
+
 func _ready() -> void:
+	var saved := settings.read()
+	var explicit_size := "--resolution" in OS.get_cmdline_args()
+	settings.apply(get_window(), saved and not explicit_size)
+	if saved or explicit_size:
+		return
 	if not OS.has_feature("pc") or Engine.is_embedded_in_editor() or DisplayServer.get_name() == "headless":
 		return
 
