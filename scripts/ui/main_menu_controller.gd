@@ -63,6 +63,9 @@ func _ready() -> void:
 		navigation.append(item)
 	_notice = UI.label(_layout, "", Rect2(15, 765, 390, 45), 21)
 	_refresh_slots()
+	if startup.has_meta(&"checkpoint_history_trimmed"):
+		startup.remove_meta(&"checkpoint_history_trimmed")
+		_notice.text = "自动存档已裁剪部分对话记录"
 
 
 func _exit_tree() -> void:

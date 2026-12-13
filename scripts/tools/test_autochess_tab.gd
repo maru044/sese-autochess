@@ -109,7 +109,7 @@ func _both_full() -> void:
 func _run() -> void:
 	_both_full()
 	pictures = "--tab-images" in OS.get_cmdline_user_args()
-	if pictures:
+	if pictures or DisplayServer.get_name() == "headless":
 		root.mode = Window.MODE_WINDOWED
 		root.size = Vector2i(1920,1080)
 	await _frames()

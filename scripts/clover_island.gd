@@ -20,6 +20,7 @@ const TACTILE_INTERACTION := preload("res://scripts/island/island_tactile_intera
 const AUTONOMOUS_H := preload("res://scripts/island/island_autonomous_h_controller.gd")
 const SPEECH_BUBBLES := preload("res://scripts/island/island_speech_bubble_controller.gd")
 const F_INTERACTION := preload("res://scripts/island/island_f_interaction_controller.gd")
+const ASSISTANT_TOOLS := preload("res://scripts/ai/island_assistant_tools.gd")
 const BOARD_CARRY := preload("res://scripts/island/island_board_carry_controller.gd")
 const SIGNAL_MAGAZINE := preload("res://scripts/island/island_signal_magazine_controller.gd")
 const SPA_CAPTURE_DIR := "D:/角色卡/自走棋/效果图/godot_preview/spa_drag"
@@ -59,6 +60,8 @@ var _checkpoint_shop: AUTOCHESS_SHOP
 var _checkpoint_phase: AUTOCHESS_DAY_PHASE
 var _checkpoint_board: AUTOCHESS_BOARD_VIEW
 var _checkpoint_save_pending := false
+var _last_auto_notice := ""
+var _last_auto_notice_at := 0
 var _h_interaction: H_INTERACTION
 var _daily_interaction: DAILY_INTERACTION
 var _spa_recovery: SPA_RECOVERY
@@ -140,6 +143,8 @@ func _attach_autochess() -> void:
 			fixed_waves = true
 			break
 	var opponent: AUTOCHESS_AI
+	var assistant_history := []
+	var dialogue_history := []
 	var startup := get_node_or_null("/root/DisplayStartup")
 	var launch: Dictionary = startup.consume_launch() if startup != null else {"mode": ""}
 	if not fixed_waves:
@@ -148,9 +153,16 @@ func _attach_autochess() -> void:
 			opponent.set_difficulty(launch.difficulty)
 		elif launch.mode == "load_slot" or "--autochess-continue" in flags:
 			var slot: String = launch.slot if launch.mode == "load_slot" else "auto"
-			var restored := AUTOCHESS_CHECKPOINT.restore_startup(AUTOCHESS_CHECKPOINT.read_slot(slot), shop, day_phase)
+			var saved := AUTOCHESS_CHECKPOINT.read_slot(slot)
+			var restored := AUTOCHESS_CHECKPOINT.restore_startup(saved, shop, day_phase)
 			if restored != null:
 				opponent = restored
+				if saved.get("assistant_history") is Array:
+					assistant_history = saved.assistant_history
+				if saved.get("dialogue_history") is Array:
+					dialogue_history = saved.dialogue_history
+				if saved.get("history_trimmed", false) == true:
+					_escape_menu.show_checkpoint_notice("此存档已达容量上限，部分对话记录未完整保留。")
 				controller.sync_restored_offers()
 			elif launch.mode == "load_slot":
 				_return_to_title.call_deferred()
@@ -290,6 +302,23 @@ func _attach_autochess() -> void:
 		controller, _spa_recovery, tactile, speech,
 		func() -> bool: return terminal.is_open() or _escape_menu.is_open() or board_carry.is_busy() or signal_mag.is_open(), _battle_director)
 	_escape_menu.f_interaction = f_interact
+	var tools := ASSISTANT_TOOLS.new()
+	tools.name = "IslandAssistantTools"
+	add_child(tools)
+	tools.bind(f_interact, board_view)
+	var restored_threads := {}
+	if not assistant_history.is_empty():
+		restored_threads["assistant/island_assistant"] = assistant_history
+	if not dialogue_history.is_empty():
+		restored_threads["dialogue/%s/cloud_api" % F_INTERACTION.DIALOGUE_SHARED_SCOPE] = dialogue_history
+	if not restored_threads.is_empty():
+		f_interact.llm_panel.client.restore_threads(restored_threads)
+	if opponent != null and (launch.mode != "" or DisplayServer.get_name() != "headless"):
+		f_interact.llm_panel.panel_closed.connect(func():
+			if f_interact.llm_panel.client.route in [F_INTERACTION.LLM_CLIENT.ASSISTANT, F_INTERACTION.LLM_CLIENT.DIALOGUE]:
+				_queue_autochess_save())
+	controller.assistant_requested.connect(f_interact.open_assistant)
+	_escape_menu.assistant_requested.connect(f_interact.open_assistant)
 	_escape_menu.signal_magazine = signal_mag
 	signal_mag.bind(player, residents, _h_interaction, autonomous, day_phase, _daily_interaction, f_interact,
 		func() -> bool:
@@ -388,26 +417,55 @@ func save_autochess_run(path: String = AUTOCHESS_CHECKPOINT.RUN_PATH) -> bool:
 	if path == AUTOCHESS_CHECKPOINT.RUN_PATH:
 		return _save_slot("auto")
 	var state := AUTOCHESS_CHECKPOINT.capture(_checkpoint_shop, _checkpoint_phase, _checkpoint_board.get_ai_opponent())
+	if not state.is_empty():
+		state.assistant_history = _assistant_history()
+		state.dialogue_history = _dialogue_history()
 	return AUTOCHESS_CHECKPOINT.write_checkpoint(state, path)
 
 
-func _save_slot(id: String) -> bool:
+func _assistant_history() -> Array:
+	var interaction := get_node_or_null("IslandFInteraction") as F_INTERACTION
+	if interaction == null:
+		return []
+	return interaction.llm_panel.client.save_threads().get("assistant/island_assistant", [])
+
+
+func _dialogue_history() -> Array:
+	var interaction := get_node_or_null("IslandFInteraction") as F_INTERACTION
+	if interaction == null:
+		return []
+	return interaction.llm_panel.client.save_threads().get("dialogue/%s/cloud_api" % F_INTERACTION.DIALOGUE_SHARED_SCOPE, [])
+
+
+func _save_slot(id: String, report: Dictionary = {}) -> bool:
 	return is_instance_valid(_checkpoint_board) and AUTOCHESS_CHECKPOINT.save_slot(
-		id, _checkpoint_shop, _checkpoint_phase, _checkpoint_board.get_ai_opponent())
+		id, _checkpoint_shop, _checkpoint_phase, _checkpoint_board.get_ai_opponent(),
+		_assistant_history(), _dialogue_history(), report)
 
 
 func _save_from_pause(id: String) -> void:
-	_escape_menu.show_status("已保存至槽位 " + id.right(1) if _save_slot(id) else "保存失败，请检查磁盘空间")
+	var report := {}
+	if not _save_slot(id, report):
+		_escape_menu.show_status("保存失败，请检查磁盘空间")
+		return
+	var message := "已保存至槽位 " + id.right(1)
+	if report.trimmed:
+		message += "，容量不足，部分对话已裁剪"
+	_escape_menu.show_status(message)
 
 
 func _return_to_title() -> void:
-	if is_instance_valid(_checkpoint_board) and not _save_slot("auto"):
+	var report := {}
+	if is_instance_valid(_checkpoint_board) and not _save_slot("auto", report):
 		_escape_menu.show_status("自动保存失败，请重试")
 		return
+	var startup := get_node_or_null("/root/DisplayStartup")
 	_escape_menu.dismiss()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	var changed := get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	if changed == OK and startup != null and report.get("trimmed", false):
+		startup.set_meta(&"checkpoint_history_trimmed", true)
 
 
 func _queue_autochess_save() -> void:
@@ -419,8 +477,21 @@ func _queue_autochess_save() -> void:
 
 func _write_deferred_autochess_save() -> void:
 	_checkpoint_save_pending = false
-	if is_inside_tree() and not save_autochess_run():
+	if not is_inside_tree():
+		return
+	var report := {}
+	var notice := ""
+	if not _save_slot("auto", report):
 		push_warning("Could not save the local autochess checkpoint.")
+		notice = "自动保存失败，本局进度仍在。请按 Esc 手动保存。"
+	elif report.trimmed:
+		notice = "自动存档容量不足，部分对话已裁剪。本局记录不受影响。"
+	# Phase changes and shop transactions can trigger consecutive autosaves.
+	var now := Time.get_ticks_msec()
+	if not notice.is_empty() and (notice != _last_auto_notice or now - _last_auto_notice_at >= 30000):
+		_escape_menu.show_checkpoint_notice(notice)
+		_last_auto_notice_at = now
+	_last_auto_notice = notice
 
 
 func _run_enemy_arrival_preview(shop: AUTOCHESS_SHOP, phase: AUTOCHESS_DAY_PHASE,
@@ -867,6 +938,9 @@ func _run_h_preview(shop: AUTOCHESS_SHOP, controller: SUMMONING_SHOP) -> void:
 
 
 func _h_preview_camera(location: Vector3, target: Vector3, fov: float) -> void:
+	if not is_instance_valid(review_camera):
+		review_camera = Camera3D.new()
+		add_child(review_camera)
 	review_camera.global_position = location
 	review_camera.look_at(target)
 	review_camera.fov = fov

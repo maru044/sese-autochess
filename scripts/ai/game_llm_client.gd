@@ -19,6 +19,7 @@ const CHARACTER_NAME_TO_ID := {
 	"胡桃": "hutao",
 }
 static var _roster_name_to_id: Dictionary = {}
+static var _roster_by_id: Dictionary = {}
 const PLAYER_PROFILE_FILE := "玩家人设.md"
 const LOCAL_PLAYER_PROFILE := "user://" + PLAYER_PROFILE_FILE
 const DIALOGUE_MAX_TOKENS := 20000
@@ -75,6 +76,11 @@ var _route := ASSISTANT
 var _thread_id := ""
 var _threads := {}
 var _action_offers := {}
+var _generation := 0
+var _on_delta: Callable
+var _on_result: Callable
+var assistant_state: Callable
+var _request_state := ""
 var _tool_registry := ToolRegistry.new()
 var _assistant_prompts := AssistantPrompts.new()
 var _request_tools: Dictionary = {}
@@ -99,8 +105,6 @@ var _unicode_escape := RegEx.create_from_string(
 
 func _ready() -> void:
 	add_child(_transport)
-	_transport.delta_received.connect(_receive_delta)
-	_transport.finished.connect(_receive_result)
 	_assistant_retry_timer = Timer.new()
 	_assistant_retry_timer.one_shot = true
 	_assistant_retry_timer.timeout.connect(_retry_assistant_request)
@@ -232,12 +236,20 @@ func register_tool(name: String, description: String, parameters: Dictionary, ha
 func save_threads() -> Dictionary:
 	return _normalize_saved_threads(_threads)
 
+func clear_assistant_thread(scope: String) -> void:
+	var key := ASSISTANT + "/" + scope
+	if key == _thread_id:
+		stop()
+		history = []
+	_threads.erase(key)
+
 func pending_draft() -> String:
 	if pending and _operation == "send" and not history.is_empty() and not history.back().has("result"):
 		return history.back().user
 	return ""
 
 func restore_threads(threads: Variant) -> void:
+	stop()
 	_threads = _normalize_saved_threads(threads)
 
 func _normalize_saved_threads(value: Variant) -> Dictionary:
@@ -268,13 +280,24 @@ func _normalize_saved_threads(value: Variant) -> Dictionary:
 						if part is Dictionary and part.get("text") is String:
 							saved_reply.continuations.append(_saved_fragment(part))
 				replies.append(saved_reply)
-			var incomplete: bool = turn.result.get("incomplete", false) == true
+			var truncated: bool = turn.result.get("save_truncated", false) == true
+			var incomplete: bool = truncated or turn.result.get("incomplete", false) == true
 			var notice := "本轮回复未完成" if incomplete else ""
+			if truncated:
+				notice = "存档容量不足，本轮仅保留片段，不参与后续对话。"
+				for reply: Dictionary in replies:
+					reply.note = notice
 			var saved_turn := {
 				"user": turn.user, "replies": replies, "active": active,
 				"action_committed": turn.get("action_committed", false) == true,
 				"result": {"status": notice, "notice": notice, "incomplete": incomplete},
 			}
+			if truncated:
+				saved_turn.result["save_truncated"] = true
+			for field: String in ["speaker_id", "speaker_name", "switched_from"]:
+				var val: Variant = turn.get(field, "")
+				if val is String and not val.is_empty():
+					saved_turn[field] = val
 			# Older saves could already contain local replies under a cloud thread key.
 			if id.begins_with(DIALOGUE + "/") and id.ends_with("/" + SOURCE_CLOUD_API) and _is_cloud_turn(turn):
 				saved_turn["source"] = SOURCE_CLOUD_API
@@ -303,12 +326,96 @@ func _saved_fragment(fragment: Dictionary) -> Dictionary:
 static func _is_cloud_turn(turn: Dictionary) -> bool:
 	return turn.get("source", "") == SOURCE_CLOUD_API
 
+func _last_effective_dialogue_speaker() -> Dictionary:
+	for i in range(history.size() - 1, -1, -1):
+		var previous: Dictionary = history[i]
+		if _session_dialogue_source == SOURCE_CLOUD_API and not _is_cloud_turn(previous):
+			continue
+		if previous.active < 0 or previous.active >= previous.replies.size():
+			continue
+		var reply: Dictionary = previous.replies[previous.active]
+		if not str(reply.get("note", "")).is_empty():
+			continue
+		var body: String = reply_sections(reply, "", false, true).body
+		if body.strip_edges().is_empty():
+			continue
+		return {
+			"id": str(previous.get("speaker_id", "")),
+			"name": str(previous.get("speaker_name", "")),
+		}
+	return {}
+
+
+func _turn_matches_current_speaker(turn: Dictionary) -> bool:
+	if route != DIALOGUE:
+		return true
+	var sid := str(turn.get("speaker_id", "")).strip_edges()
+	if not sid.is_empty():
+		return str(CHARACTER_ID_ALIASES.get(sid, sid)) == _resolve_character_id()
+	# Unattributed legacy turns are readable, never owned by the open panel.
+	var sname := str(turn.get("speaker_name", "")).strip_edges()
+	return not sname.is_empty() and sname == str(context.get("npc_name", "")).strip_edges()
+
+
+func can_edit_last_turn() -> bool:
+	if pending or history.is_empty():
+		return false
+	var last: Dictionary = history.back()
+	return not last.get("result", {}).get("save_truncated", false) and _turn_matches_current_speaker(last)
+
+
+func draft_key() -> String:
+	# Conversation history is shared, but unsent text belongs to one addressee.
+	if route != DIALOGUE:
+		return _thread_id
+	var sid := _resolve_character_id()
+	if not sid.is_empty():
+		return _thread_id + "/id:" + sid
+	var sname := str(context.get("npc_name", "")).strip_edges()
+	return _thread_id + "/name:" + sname if not sname.is_empty() else ""
+
+
+static func dialogue_speaker_label(turn: Dictionary) -> String:
+	var sname := str(turn.get("speaker_name", "")).strip_edges()
+	if not sname.is_empty():
+		return sname
+	var sid := str(turn.get("speaker_id", "")).strip_edges()
+	if not sid.is_empty():
+		_ensure_roster_name_map()
+		return str(_roster_by_id.get(sid, {}).get("display_name", "未知角色"))
+	return "未知角色"
+
+
+func _format_dialogue_user_content(turn: Dictionary) -> String:
+	var text := str(turn.get("user", ""))
+	if route != DIALOGUE:
+		return text
+	var sname := dialogue_speaker_label(turn)
+	var switched_from := str(turn.get("switched_from", ""))
+	if not switched_from.is_empty() and sname != "未知角色":
+		return "[场景切换：当前对话对象已从 %s 切换为 %s]\n%s" % [switched_from, sname, text]
+	return "[当前对话对象：%s]\n%s" % [sname, text]
+
+
 func send(text: String) -> bool:
 	if pending or text.strip_edges().is_empty() or not _can_start():
 		return false
-	return _start("send", {
+	var turn := {
 		"user": text, "replies": [], "active": -1, "action_committed": false,
-	})
+	}
+	if route == DIALOGUE:
+		var cid := _resolve_character_id()
+		var npc_name := str(context.get("npc_name", "")).strip_edges()
+		if not cid.is_empty():
+			turn["speaker_id"] = cid
+		if not npc_name.is_empty():
+			turn["speaker_name"] = npc_name
+		var prev := _last_effective_dialogue_speaker()
+		var prev_id := str(prev.get("id", ""))
+		var prev_name := str(prev.get("name", ""))
+		if not prev_name.is_empty() and (prev_id != cid or prev_name != npc_name):
+			turn["switched_from"] = prev_name
+	return _start("send", turn)
 
 func retry() -> void:
 	if not can_retry() or not _can_start():
@@ -316,7 +423,7 @@ func retry() -> void:
 	_start("retry", history.back())
 
 func can_retry() -> bool:
-	if pending or history.is_empty() or history.back().action_committed:
+	if not can_edit_last_turn() or history.back().action_committed:
 		return false
 	return _session_dialogue_source != SOURCE_CLOUD_API or _is_cloud_turn(history.back())
 
@@ -326,7 +433,7 @@ func continue_reply() -> void:
 	_start("continue", history.back())
 
 func can_continue_reply() -> bool:
-	if route != DIALOGUE or pending or history.is_empty():
+	if route != DIALOGUE or not can_edit_last_turn():
 		return false
 	if _session_dialogue_source == SOURCE_CLOUD_API and not _is_cloud_turn(history.back()):
 		return false
@@ -334,7 +441,7 @@ func can_continue_reply() -> bool:
 	return not body.strip_edges().is_empty()
 
 func undo() -> Variant:
-	if pending or history.is_empty():
+	if not can_edit_last_turn():
 		return null
 	var removed: Dictionary = history.pop_back()
 	if _action_offers.get(_thread_id, {}).get("turn", -1) == history.size():
@@ -344,12 +451,13 @@ func undo() -> Variant:
 	return removed.user
 
 func swipe(step: int) -> void:
-	if pending or history.is_empty():
+	if not can_edit_last_turn():
 		return
 	var turn: Dictionary = history.back()
 	if turn.replies.size() < 2:
 		return
 	turn.active = wrapi(turn.active + step, 0, turn.replies.size())
+	_action_offers.clear()
 	changed.emit()
 
 func active_reply() -> Dictionary:
@@ -362,6 +470,9 @@ func is_continuing() -> bool:
 	return pending and _operation == "continue"
 
 func stop() -> void:
+	_generation += 1
+	_action_offers.clear()
+	_tool_turn.clear()
 	if pending:
 		_assistant_retry_timer.stop()
 		_transport.cancel()
@@ -388,6 +499,9 @@ func _restore_last_status() -> void:
 	incomplete_turns = result.get("incomplete_turns", 0)
 
 func _start(operation: String, turn: Dictionary) -> bool:
+	_generation += 1
+	_action_offers.clear()
+	_request_state = _state_key()
 	_operation = operation
 	partial = ""
 	_dialogue_escape_tail = ""
@@ -450,7 +564,7 @@ func _build_request_history(operation: String, turn: Dictionary, remaining: int)
 	omitted_turns = 0
 	incomplete_turns = 0
 	_retained_turns = 0
-	var current := [{"role": "user", "content": turn.user}]
+	var current := [{"role": "user", "content": _format_dialogue_user_content(turn)}]
 	if operation == "continue":
 		current.append({"role": "assistant", "content": reply_sections(active_reply(), "", false, true).body})
 	for row: Dictionary in current:
@@ -476,7 +590,7 @@ func _build_request_history(operation: String, turn: Dictionary, remaining: int)
 			if previous.get("result", {}).get("incomplete", false):
 				incomplete_turns += 1
 			continue
-		var user_row := {"role": "user", "content": previous.user}
+		var user_row := {"role": "user", "content": _format_dialogue_user_content(previous)}
 		var reply_row := {"role": "assistant", "content": content}
 		if omitted_turns > 0:
 			omitted_turns += 1
@@ -502,6 +616,8 @@ static func _text_tokens(content: String) -> int:
 
 static func _message_tokens(message: Dictionary) -> int:
 	var cost := 6 + _text_tokens(str(message.get("content", "")))
+	if message.has("reasoning_content"):
+		cost += _text_tokens(message.reasoning_content)
 	if message.has("tool_calls"):
 		cost += _text_tokens(JSON.stringify(message.tool_calls))
 	if message.has("tool_call_id"):
@@ -537,6 +653,10 @@ static func _ensure_roster_name_map() -> void:
 				var dname := str(u.get("display_name", "")).strip_edges()
 				if not cid.is_empty() and not dname.is_empty():
 					_roster_name_to_id[dname] = cid
+					_roster_by_id[cid] = u
+					var alias_id := str(CHARACTER_ID_ALIASES.get(cid, cid))
+					if alias_id != cid:
+						_roster_by_id[alias_id] = u
 
 func _resolve_character_id() -> String:
 	var c_id: String = str(context.get("character_id", "")).strip_edges()
@@ -570,6 +690,25 @@ func _load_persona_entry(char_id: String) -> Dictionary:
 		return {}
 	return {"depth": depth, "name": entry_name, "content": content}
 
+func _build_fallback_persona_entry(char_id: String) -> Dictionary:
+	_ensure_roster_name_map()
+	var unit: Dictionary = _roster_by_id.get(char_id, {})
+	if unit.is_empty():
+		return {}
+	var dname := str(unit.get("display_name", char_id))
+	var faction := str(unit.get("faction_name", ""))
+	var cls := str(unit.get("class_name", ""))
+	var cost := int(unit.get("cost", 1))
+	var sname := str(unit.get("skill_name", ""))
+	var sdesc := str(unit.get("skill_summary", ""))
+	var lines := PackedStringArray([
+		"# 角色基础档案：%s" % dname,
+		"- 阵营 / 职业：%s · %s（%d 费，招牌技能「%s」：%s）" % [faction, cls, cost, sname, sdesc],
+		"- 演绎指引：请结合 %s 在原作中的性格、声线与口癖，融入本作轻松日常、外冷内淫、平等识趣的氛围；服从棋盘摆布与橱窗展示，面对对手压制时带有克制轻度的娇嗔乞命感，不做极端情绪或哭腔描写。" % dname,
+	])
+	return {"depth": 850, "name": "角色设定 · " + dname, "content": "\n".join(lines)}
+
+
 func _parsed_dialogue_prompts(entries: Array = []) -> Dictionary:
 	var list: Array
 	if not entries.is_empty():
@@ -579,6 +718,8 @@ func _parsed_dialogue_prompts(entries: Array = []) -> Dictionary:
 		var char_id := _resolve_character_id()
 		if not char_id.is_empty():
 			var persona_entry := _load_persona_entry(char_id)
+			if persona_entry.is_empty():
+				persona_entry = _build_fallback_persona_entry(char_id)
 			if not persona_entry.is_empty():
 				list.append(persona_entry)
 	var head_prompt := DIALOGUE_SYSTEM.content
@@ -899,7 +1040,7 @@ static func _merge_dialogue_messages(messages: Array) -> Array[Dictionary]:
 	return merged
 
 func payload() -> Dictionary:
-	var body := {"model": _request_profile.get("model", ""), "messages": _request_messages, "stream": route == DIALOGUE}
+	var body := {"model": _request_profile.get("model", ""), "messages": _request_messages, "stream": true}
 	if route == DIALOGUE:
 		body["max_tokens"] = DIALOGUE_MAX_TOKENS
 		if _request_profile.get("include_stream_usage", false):
@@ -911,7 +1052,21 @@ func payload() -> Dictionary:
 func _dispatch() -> void:
 	if not pending:
 		return
-	var error: String = _transport.start(_request_profile.url, _request_profile.key, payload())
+	_generation += 1
+	if _transport.has_signal("delta_received") and _transport.has_signal("finished"):
+		if _on_delta.is_valid() and _transport.delta_received.is_connected(_on_delta):
+			_transport.delta_received.disconnect(_on_delta)
+		if _on_result.is_valid() and _transport.finished.is_connected(_on_result):
+			_transport.finished.disconnect(_on_result)
+		_on_delta = _receive_delta.bind(_generation)
+		_on_result = _receive_result.bind(_generation)
+		_transport.delta_received.connect(_on_delta)
+		_transport.finished.connect(_on_result)
+	var error: String
+	if route == ASSISTANT:
+		error = _transport.start(_request_profile.url, _request_profile.key, payload(), true)
+	else:
+		error = _transport.start(_request_profile.url, _request_profile.key, payload())
 	if not error.is_empty() and not _schedule_assistant_retry(error):
 		_complete(error)
 
@@ -943,10 +1098,17 @@ func _retry_assistant_request() -> void:
 		changed.emit()
 		_dispatch()
 
-func _receive_delta(text: String) -> void:
+func _receive_delta(text: String, generation := -1) -> void:
+	if generation != -1 and generation != _generation:
+		return
+	if pending and route == ASSISTANT:
+		partial += text
+		status = "生成中"
+		changed.emit()
+		return
 	if pending and route == DIALOGUE:
 		partial += _decode_dialogue_fragment(text)
-		status = "生成中。"
+		status = "生成中"
 		changed.emit()
 
 func _decode_dialogue_fragment(fragment: String, final := false) -> String:
@@ -991,9 +1153,10 @@ func _decode_dialogue_fragment(fragment: String, final := false) -> String:
 	output.append(incoming.substr(cursor))
 	return "".join(output)
 
-func _receive_result(message: Dictionary, error: String) -> void:
-	if not pending:
+func _receive_result(message: Dictionary, error: String, generation := -1) -> void:
+	if not pending or (generation != -1 and generation != _generation):
 		return
+	_generation += 1
 	var calls: Variant = message.get("tool_calls", [])
 	if not error.is_empty():
 		if route == ASSISTANT and message.get("content") is String and (calls == null or calls == []):
@@ -1008,10 +1171,10 @@ func _receive_result(message: Dictionary, error: String) -> void:
 			_complete(format_error)
 			return
 	if calls is Array and not calls.is_empty():
-		if not _allows_tools() or calls.size() > 8:
+		if not _allows_tools() or calls.size() > 8 or message.get("finish_reason") != "tool_calls" or message.get("refusal"):
 			_complete("此请求未开放工具调用或调用次数已达上限。")
 			return
-		_follow_tools(calls, message.get("content"))
+		_follow_tools(calls, message)
 		return
 	if route == ASSISTANT and message.get("content") is String:
 		partial = message.content
@@ -1020,7 +1183,8 @@ func _receive_result(message: Dictionary, error: String) -> void:
 func _allows_tools() -> bool:
 	return route == ASSISTANT and not _request_tools.is_empty() and _tool_rounds < MAX_TOOL_ROUNDS
 
-func _follow_tools(calls: Array, text: Variant) -> void:
+func _follow_tools(calls: Array, message: Dictionary) -> void:
+	var generation := _generation
 	var accepted: Array = []
 	var ids := {}
 	for call: Variant in calls:
@@ -1031,14 +1195,28 @@ func _follow_tools(calls: Array, text: Variant) -> void:
 		var function: Dictionary = call.function
 		if id.strip_edges().is_empty() or ids.has(id) or not function.get("name") is String \
 				or function.name.strip_edges().is_empty() or not function.get("arguments") is String \
-				or call.get("type", "function") != "function":
+				or call.get("type") != "function" or function.arguments.to_utf8_buffer().size() > Transport.MAX_ARGUMENT_BYTES \
+				or not Transport._parse_json(function.arguments) is Dictionary:
 			_complete("模型返回了格式无效的工具调用。")
 			return
 		ids[id] = true
 		accepted.append({"id": id, "type": "function", "function": {"name": function.name, "arguments": function.arguments}})
-	_request_messages.append({"role": "assistant", "content": text, "tool_calls": accepted})
+	var request := {"role": "assistant", "content": message.get("content"), "tool_calls": accepted}
+	if message.get("reasoning_content") is String:
+		request.reasoning_content = message.reasoning_content
+	_request_messages.append(request)
+	partial = ""
 	for call: Dictionary in accepted:
+		status = "正在查询局势" if call.function.name.begins_with("get_") else "正在核对安排条件"
+		changed.emit()
+		if generation != _generation:
+			return
+		if _request_state != _state_key():
+			stop()
+			return
 		var result := ToolRegistry.execute(_request_tools, call.function.name, call.function.arguments, _tool_turn)
+		if generation != _generation:
+			return
 		if not result.has("error") and not _tool_turn.has("empty_reply_notice"):
 			_tool_turn["empty_reply_notice"] = "工具已返回结果，游戏助手未提供说明。"
 		_request_messages.append({"role": "tool", "tool_call_id": call.id, "content": JSON.stringify(result)})
@@ -1050,7 +1228,8 @@ func _follow_tools(calls: Array, text: Variant) -> void:
 		return
 	status = "正在根据游戏状态组织回复。"
 	changed.emit()
-	_dispatch()
+	if generation == _generation:
+		_dispatch()
 
 func _fit_tool_context() -> bool:
 	var cost := ASSISTANT_OUTPUT_TOKEN_RESERVE
@@ -1068,18 +1247,31 @@ func _fit_tool_context() -> bool:
 		_request_messages = [_request_messages.front()] + _request_messages.slice(first)
 	return cost <= _context_limit_tokens
 
+func _state_key() -> String:
+	return str(assistant_state.call()) if route == ASSISTANT and assistant_state.is_valid() else ""
+
 func action_offer() -> Dictionary:
 	var offer: Dictionary = _action_offers.get(_thread_id, {}) if route == ASSISTANT else {}
-	return {} if offer.is_empty() else {"id": offer.id, "label": offer.label, "turn": offer.turn}
+	if offer.is_empty():
+		return {}
+	if offer.generation != _generation or offer.turn != history.size() - 1 or offer.state != _state_key() \
+			or not offer.confirm.is_valid() or (offer.has("validate") and (not offer.validate.is_valid() or not offer.validate.call())):
+		_action_offers.erase(_thread_id)
+		return {}
+	return {"id": offer.id, "label": offer.label, "turn": offer.turn, "detail": offer.get("detail", "")}
 
 func confirm_action() -> void:
 	if pending or route != ASSISTANT:
 		return
-	var offer: Dictionary = _action_offers.get(_thread_id, {})
-	if offer.is_empty():
+	if action_offer().is_empty():
+		status = "提议已失效，请重新安排。"
+		changed.emit()
 		return
-	var confirm: Callable = offer.confirm
-	var response: Variant = confirm.call() if confirm.is_valid() else null
+	var offer: Dictionary = _action_offers.get(_thread_id, {})
+	_action_offers.erase(_thread_id)
+	var response: Variant = offer.confirm.call()
+	if offer.generation != _generation:
+		return
 	var result: Dictionary = response if response is Dictionary else {}
 	if result.get("ok", false):
 		var turn: Dictionary = history[offer.turn]
@@ -1118,22 +1310,16 @@ func _complete(error: String) -> void:
 	var notice := ""
 	if not final_error.is_empty() and partial.is_empty():
 		notice = ("续写 · " if _operation == "continue" else "") + final_error
-	var offer: Dictionary = _tool_turn.get("offer", {}) if route == ASSISTANT else {}
+	var offer: Dictionary = _tool_turn.get("offer", {}) if route == ASSISTANT and final_error.is_empty() and _request_state == _state_key() else {}
 	if route == ASSISTANT and final_error.is_empty() and body.strip_edges().is_empty() and offer.is_empty():
 		status = _tool_turn.get("empty_reply_notice", "游戏助手没有返回文字。")
 		notice = status
 	if not offer.is_empty():
-		var previous := action_offer()
-		if not final_error.is_empty():
-			status += offer.get("retry_suffix", " · 操作提议仍可确认。")
-		elif not previous.is_empty() and previous.id != offer.id:
-			status = offer.get("replaced", "已替换上一条待确认的操作提议。")
-		elif body.strip_edges().is_empty():
-			status = offer.get("pending", "已有待确认的操作提议。")
+		status = offer.get("detail", "已有待确认的操作提议。")
+		offer.generation = _generation
+		offer.state = _request_state
 		offer["turn"] = history.size() - 1
 		_action_offers[_thread_id] = offer
-		if body.strip_edges().is_empty():
-			notice = status
 	if not final_error.is_empty() and final_error != "已停止":
 		var details: Dictionary = _transport.failure_details
 		var stage := "整理上下文" if final_error == CONTEXT_OVERFLOW else str(details.get("stage", "处理回复"))
@@ -1164,7 +1350,7 @@ func _complete(error: String) -> void:
 			print("[LLM 报错] %sZ\n%s" % [Time.get_datetime_string_from_system(true), diagnostic])
 			push_error("[LLM 报错] %sZ · %s" % [Time.get_datetime_string_from_system(true), summary if not summary.is_empty() else final_error])
 	turn.result = {
-		"status": status, "diagnostic": diagnostic, "notice": notice, "incomplete": not final_error.is_empty(),
+		"status": status if offer.is_empty() else "", "diagnostic": diagnostic, "notice": notice, "incomplete": not final_error.is_empty(),
 		"omitted_turns": omitted_turns, "incomplete_turns": incomplete_turns,
 	}
 	pending = false

@@ -29,6 +29,7 @@ signal world_modal_opening
 
 var logic: LOGIC = LOGIC.new()
 var llm_panel: LLM_PANEL
+var assistant_tools: Node
 var api_settings: API_SETTINGS
 
 var _player: PLAYER
@@ -109,6 +110,18 @@ func is_ui_open() -> bool:
 	var llm_vis := is_instance_valid(llm_panel) and llm_panel.visible
 	var api_vis := is_instance_valid(api_settings) and api_settings.visible
 	return _menu_open or llm_vis or api_vis
+
+
+func open_assistant() -> void:
+	if is_ui_open() or not is_instance_valid(llm_panel) or not is_instance_valid(assistant_tools):
+		return
+	if (_external_blocked.is_valid() and _external_blocked.call()) or _h_interaction.assignment_active:
+		return
+	if is_instance_valid(_spa_recovery) and _spa_recovery.master_body != 0:
+		return
+	_chat_target = {}
+	llm_panel.open_panel(LLM_CLIENT.ASSISTANT, "island_assistant", {"npc_name": "游戏助手"})
+	_sync_player_lock()
 
 
 func open_api_settings() -> void:
@@ -223,6 +236,9 @@ func _process(delta: float) -> void:
 	_prune_followers()
 
 	if _menu_open or (is_instance_valid(llm_panel) and llm_panel.visible):
+		if not _menu_open and llm_panel.client.route == LLM_CLIENT.ASSISTANT:
+			_prompt_panel.hide()
+			return
 		var focused := _active_target if _menu_open else _chat_target
 		var live := _resolve_live_target(focused)
 		if live.is_empty():
@@ -1135,6 +1151,10 @@ func _flush_speech() -> void:
 	_pending_speech.clear()
 
 
+static func dialogue_action_name(profile: Dictionary) -> String:
+	return H_CTRL.clean_action_name(profile)
+
+
 func build_llm_context(target: Dictionary) -> Dictionary:
 	var id := int(target.get("instance_id", 0))
 	var day_text := "Day %d · %s" % [_phase._day_index, _phase.get_clock_text()] if _phase != null else "Day 1 · 10:00"
@@ -1155,8 +1175,9 @@ func build_llm_context(target: Dictionary) -> Dictionary:
 		var anim_id := str(h_group.get("animation", ""))
 		var action := _h_interaction.catalog.get_animation_profile(anim_id) if is_instance_valid(_h_interaction) else {}
 		var anchor := _h_interaction.catalog.get_anchor(anchor_id) if is_instance_valid(_h_interaction) else {}
-		h_desc = "正在 %s 与 %s 进行亲密互动（动作：%s）" % [
-			str(anchor.get("display_name", anchor_id)), "、".join(partners), str(action.get("display_name", anim_id))]
+		var with_whom := "" if partners.is_empty() else "与" + "、".join(partners)
+		h_desc = "正在%s%s进行亲密互动（动作：%s）" % [
+			anchor.get("name", "现场"), with_whom, dialogue_action_name(action)]
 	var tac := logic.get_tactile_memory_tag(id, _clock)
 	var tac_desc := "刚才被 Master 摸到轻颤高潮，余韵未消" if tac == "climax" else ("刚才被 Master 揉胸/揉胯下挑逗过，脸颊微红" if tac == "aroused" else "")
 	var battle_mem := "今天 14:00 战败后刚被送进 B1 SPA 池无损复苏" if bool(target.get("revived_today", false)) else ""
@@ -1166,7 +1187,10 @@ func build_llm_context(target: Dictionary) -> Dictionary:
 	var fc_str := "%s · %s · %d★" % [faction, cls, star] if not faction.is_empty() else "%d★" % star
 	var sname := str(target.get("skill_name", ""))
 	var sdesc := str(target.get("skill_summary", ""))
-	return {
+	var extra := {"nearby_characters": "", "follower_state": "", "run_and_battle_summary": "", "context_role_note": ""}
+	if is_instance_valid(assistant_tools):
+		extra.merge(assistant_tools.dialogue_context(target), true)
+	return extra.merged({
 		"character_id": str(target.get("char_id", "")),
 		"npc_name": str(target.get("display_name", "角色")),
 		"faction_and_class": fc_str,
@@ -1180,7 +1204,10 @@ func build_llm_context(target: Dictionary) -> Dictionary:
 		"h_partner_and_action": h_desc,
 		"recent_tactile_memory": tac_desc,
 		"today_battle_memory": battle_mem,
-	}
+	})
+
+
+const DIALOGUE_SHARED_SCOPE := "villa_story"
 
 
 func _open_llm_chat(target: Dictionary) -> void:
@@ -1188,11 +1215,8 @@ func _open_llm_chat(target: Dictionary) -> void:
 		_show_feedback("LLM 对话面板尚未初始化。")
 		return
 	var ctx := build_llm_context(target)
-	var scope := str(target.get("char_id", ""))
-	if scope.is_empty():
-		scope = str(target.get("instance_id", 0))
 	_chat_target = target
-	llm_panel.open_panel(LLM_CLIENT.DIALOGUE, scope, ctx)
+	llm_panel.open_panel(LLM_CLIENT.DIALOGUE, DIALOGUE_SHARED_SCOPE, ctx)
 	close_menu(true)
 	_sync_player_lock()
 

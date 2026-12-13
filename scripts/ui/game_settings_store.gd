@@ -52,7 +52,10 @@ func apply(window: Window, resize := true) -> void:
 			var volume := float(values[bus.to_lower()]) / 100.0
 			AudioServer.set_bus_mute(index, volume == 0.0)
 			AudioServer.set_bus_volume_db(index, linear_to_db(maxf(0.0001, volume)))
+	window.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][values.quality]
 	if DisplayServer.get_name() == "headless":
+		if resize and MODES[values.mode] == Window.MODE_WINDOWED:
+			window.size = RESOLUTIONS[values.resolution]
 		return
 	if resize and not Engine.is_embedded_in_editor():
 		window.mode = MODES[values.mode]
@@ -62,7 +65,6 @@ func apply(window: Window, resize := true) -> void:
 			window.move_to_center()
 		window.scaling_3d_scale = 1.0 if window.mode == Window.MODE_WINDOWED else minf(1.0, float(resolution.y) / window.size.y)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if values.vsync else DisplayServer.VSYNC_DISABLED)
-	window.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][values.quality]
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][values.quality], true)
 	RenderingServer.environment_set_ssao_quality([RenderingServer.ENV_SSAO_QUALITY_LOW,
 		RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_HIGH][values.quality],

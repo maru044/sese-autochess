@@ -116,6 +116,8 @@ var _prompt_kind: StringName = &""
 var _day_phase: DAY_PHASE
 var _top_right_hud: Control
 var _phase_button: Button
+signal assistant_requested
+var assistant_button: Button
 var _hud_stats: Label
 var _hud_level: Label
 var _hud_gold: Label
@@ -830,6 +832,11 @@ func _build_prompt() -> void:
 	_experience.add_theme_stylebox_override("fill", HUD.GLASS.box(Color("#37ccd7"), Color.WHITE, 4))
 	_hud_gold = HUD.GLASS.label(_top_right_hud, "", Rect2(26, 105, 294, 36), 22, false, HUD.INK)
 	_phase_button = HUD.button(_top_right_hud, "下一时段 [T]", Rect2(20, 148, 304, 48), request_next_phase, true)
+	assistant_button = HUD.button(_top_right_hud, "助手 [M]", Rect2(0, 0, 148, 50), assistant_requested.emit)
+	assistant_button.name = "AssistantEntry"
+	assistant_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
+	assistant_button.offset_top = 12
+	assistant_button.offset_bottom = 62
 	_build_income_notice(persistent)
 
 

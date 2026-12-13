@@ -45,12 +45,18 @@ static func _metadata(payload: Dictionary, id: String, timestamp: float) -> Dict
 	}
 
 
-static func save_slot(id: String, shop: SHOP, phase: DAY, ai: AI) -> bool:
+static func save_slot(id: String, shop: SHOP, phase: DAY, ai: AI,
+		assistant_history: Array = [], dialogue_history: Array = [], report: Dictionary = {}) -> bool:
+	report.clear()
 	var payload := capture(shop, phase, ai)
 	if id not in SLOTS or payload.is_empty():
 		return false
 	payload.meta = _metadata(payload, id, Time.get_unix_time_from_system())
-	return write_checkpoint(payload, slot_path(id))
+	if not assistant_history.is_empty():
+		payload.assistant_history = assistant_history
+	if not dialogue_history.is_empty():
+		payload.dialogue_history = dialogue_history
+	return write_checkpoint(payload, slot_path(id), report)
 
 
 static func read_slot(id: String) -> Dictionary:
@@ -109,22 +115,122 @@ static func capture(shop: SHOP, phase: DAY, ai: AI) -> Dictionary:
 	return {"schema": SCHEMA, "phase": stage, "player": player, "opponent": ai.snapshot()}
 
 
-static func write_checkpoint(payload: Dictionary, path: String = RUN_PATH) -> bool:
+static func _latest_for_budget(turn: Dictionary, budget: int) -> Dictionary:
+	if var_to_bytes(turn).size() <= budget:
+		return turn
+	# Drop alternate generations before touching the active answer or its continuations.
+	var copy := turn.duplicate()
+	var replies: Array = turn.get("replies", [])
+	var active := int(turn.get("active", -1))
+	if active >= 0 and active < replies.size() and replies[active] is Dictionary:
+		copy.replies = [replies[active]]
+		copy.active = 0
+		if var_to_bytes(copy).size() <= budget:
+			return copy
+	# A very large turn is for display only. Keep a bounded preview, leaving room for
+	# earlier complete turns instead of spending an entire slot on unusable context.
+	var notice := "存档容量不足，本轮仅保留片段，不参与后续对话。"
+	copy.result = {"save_truncated": true, "incomplete": true, "notice": notice, "status": notice}
+	copy.user = str(turn.get("user", "")).left(2000)
+	copy.replies = []
+	copy.active = -1
+	if active >= 0 and active < replies.size() and replies[active] is Dictionary:
+		var reply: Dictionary = replies[active]
+		var preview := str(reply.get("text", "")).left(8192)
+		for part: Dictionary in reply.get("continuations", []):
+			if preview.length() >= 8192:
+				break
+			preview += str(part.get("text", "")).left(8192 - preview.length())
+		copy.replies = [{"text": preview, "note": notice}]
+		copy.active = 0
+	return copy if var_to_bytes(copy).size() <= budget else {}
+
+
+static func _fit_history_budget(entries: Array, budget: int) -> Dictionary:
+	var kept: Array = []
+	var used := 0
+	for i in range(entries.size() - 1, -1, -1):
+		var turn: Dictionary = entries[i]
+		if kept.is_empty():
+			turn = _latest_for_budget(turn, budget)
+		var size := var_to_bytes(turn).size()
+		if turn.is_empty() or used + size > budget:
+			break
+		kept.append(turn)
+		used += size
+	kept.reverse()
+	return {"kept": kept, "used": used}
+
+
+static func _trim_histories(original: Dictionary) -> Dictionary:
+	var payload := original.duplicate()
+	var dialogue: Array = original.get("dialogue_history", [])
+	var assistant: Array = original.get("assistant_history", [])
+	if dialogue.is_empty() and assistant.is_empty():
+		return {}
+	payload["history_trimmed"] = true
+	for key in ["dialogue_history", "assistant_history"]:
+		if original.has(key):
+			payload[key] = []
+	# store_var encodes a four-byte length followed by the Variant. Only array
+	# elements are missing from this exact base size; the empty headers are in it.
+	var budget := MAX_BYTES - 4 - var_to_bytes(payload).size()
+	if budget <= 0:
+		return {}
+	var d_last := 0 if dialogue.is_empty() else var_to_bytes(dialogue.back()).size()
+	var a_last := 0 if assistant.is_empty() else var_to_bytes(assistant.back()).size()
+	# Reserve both latest turns first. Only use 70:30 for competing demands;
+	# a short or absent thread never strands the other thread's capacity.
+	var a_budget := int(budget * 0.3)
+	if d_last + a_last <= budget:
+		a_budget = clampi(a_budget, a_last, budget - d_last)
+	else:
+		a_budget = clampi(a_budget, maxi(0, budget - d_last), mini(budget, a_last))
+	var a := _fit_history_budget(assistant, a_budget)
+	var d := _fit_history_budget(dialogue, budget - int(a.used))
+	if budget - int(d.used) > a_budget:
+		a = _fit_history_budget(assistant, budget - int(d.used))
+	# Do not overwrite a readable slot with an apparently successful empty history.
+	if (not dialogue.is_empty() and d.kept.is_empty()) or (not assistant.is_empty() and a.kept.is_empty()):
+		return {}
+	if not dialogue.is_empty():
+		payload.dialogue_history = d.kept
+	if not assistant.is_empty():
+		payload.assistant_history = a.kept
+	return payload
+
+
+static func write_checkpoint(payload: Dictionary, path: String = RUN_PATH, report: Dictionary = {}) -> bool:
+	report.clear()
 	if payload.is_empty() or not _safe_path(path):
+		return false
+	var encoded := var_to_bytes(payload)
+	var trimmed := encoded.size() + 4 > MAX_BYTES
+	if trimmed:
+		payload = _trim_histories(payload)
+		if payload.is_empty():
+			return false
+		encoded = var_to_bytes(payload)
+	if encoded.is_empty() or encoded.size() + 4 > MAX_BYTES:
 		return false
 	var temporary := path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_var(payload)
+	# Identical to store_var; reuse the exact bytes checked above.
+	file.store_32(encoded.size())
+	file.store_buffer(encoded)
 	file.flush()
-	var stored := file.get_error() == OK
+	var stored := file.get_error() == OK and file.get_position() == encoded.size() + 4
 	file.close()
 	if not stored:
 		return false
 	var from := ProjectSettings.globalize_path(temporary)
 	var dest := ProjectSettings.globalize_path(path)
-	return DirAccess.rename_absolute(from, dest) == OK
+	if DirAccess.rename_absolute(from, dest) != OK:
+		return false
+	report["trimmed"] = trimmed
+	return true
 
 
 static func read_checkpoint(path: String = RUN_PATH) -> Dictionary:

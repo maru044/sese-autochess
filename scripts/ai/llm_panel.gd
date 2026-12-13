@@ -47,10 +47,11 @@ var _next: Button
 var _version: Label
 var _confirm: Button
 var _action_turn := -1
+var _offer_check := 0.0
 var _copy_diagnostic: Button
 var _copy_diagnostic_details: Button
 var _drafts := {}
-var _thread_id := ""
+var _draft_key := ""
 var _expanded_reports := {}
 var _follow_latest := true
 var _follow_queued := false
@@ -66,9 +67,6 @@ func _ready() -> void:
 func open_panel(route: String, scope: String, context: Dictionary = {}) -> void:
 	if visible:
 		return
-	var source_suffix := ("/" + client.get_dialogue_source()) if route == Client.DIALOGUE else ""
-	_thread_id = route + "/" + scope + source_suffix
-	_draft.text = _drafts.get(_thread_id, "")
 	_expanded_reports.clear()
 	_reset_transcript()
 	var speaker := str(context.get("npc_name", ""))
@@ -77,6 +75,9 @@ func open_panel(route: String, scope: String, context: Dictionary = {}) -> void:
 	_heading.position.x = minf(538,118+UI.font().get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,36).x)
 	_title.size.x = _heading.position.x - 107
 	client.open(route, scope, context)
+	_draft_key = client.draft_key()
+	_draft.text = _drafts.get(_draft_key, "") if not _draft_key.is_empty() else ""
+	_draft.clear_undo_history()
 	if not client.configured():
 		client.status = SETUP_HINT
 		_refresh()
@@ -87,7 +88,8 @@ func close_panel() -> void:
 	if not visible:
 		return
 	client.stop()
-	_drafts[_thread_id] = _draft.text
+	if not _draft_key.is_empty():
+		_drafts[_draft_key] = _draft.text
 	get_viewport().gui_release_focus()
 	hide()
 	panel_closed.emit()
@@ -102,12 +104,16 @@ func is_world_input_locked() -> bool:
 
 func save_snapshot() -> Dictionary:
 	var drafts := _drafts.duplicate()
-	if visible and not _thread_id.is_empty():
-		drafts[_thread_id] = _draft.text if not _draft.text.is_empty() else client.pending_draft()
+	if visible and not _draft_key.is_empty():
+		drafts[_draft_key] = _draft.text if not _draft.text.is_empty() else client.pending_draft()
 	return {"threads": client.save_threads(), "drafts": drafts}
 
 func restore_snapshot(snapshot: Dictionary) -> void:
 	client.restore_threads(snapshot.get("threads", {}))
+	# A snapshot predating a speaker's first draft must not inherit their later text.
+	for key: String in _drafts.keys():
+		if key.begins_with(Client.DIALOGUE + "/"):
+			_drafts.erase(key)
 	var drafts: Variant = snapshot.get("drafts", {})
 	if drafts is Dictionary:
 		for id: Variant in drafts:
@@ -287,15 +293,16 @@ func _refresh() -> void:
 		_status.text += ("\n" if not _status.text.is_empty() else "") + "%d 个未完成回合未纳入本次上下文。" % client.incomplete_turns
 	_copy_diagnostic.visible = not client.diagnostic.is_empty()
 	_copy_diagnostic_details.visible = not client.diagnostic_details.is_empty()
-	_progress.visible = client.pending and _status.text in ["等待模型。","生成中。"]
-	_progress.text = "正在生成…" if client.status == "生成中。" else "等待回复…"
+	_progress.visible = client.pending and _status.text in ["等待模型。","生成中"]
+	_progress.text = "正在生成" if client.status == "生成中" else "等待回复"
 	_status_area.visible = (not _status.text.is_empty() and not _progress.visible) or _copy_diagnostic.visible
 	_fit_status()
 	_send.text = "停止" if client.pending else "发送"
 	_shortcut.text = "Esc" if client.pending else "Ctrl + Enter"
 	_close.caption.text = "关闭" if client.pending else "关闭 [Esc]"
 	_draft.placeholder_text = "生成中，可先输入下一条消息" if client.pending else "输入消息"
-	_undo.disabled = last.is_empty() or client.pending
+	var can_edit := client.can_edit_last_turn()
+	_undo.disabled = not can_edit
 	_retry.disabled = not client.can_retry()
 	_continue.visible = client.route == Client.DIALOGUE
 	_continue.disabled = not client.can_continue_reply()
@@ -305,8 +312,8 @@ func _refresh() -> void:
 	_version.visible = has_versions
 	if has_versions:
 		_version.text = "%d / %d" % [last.active + 1, last.replies.size()]
-	_previous.disabled = client.pending
-	_next.disabled = client.pending
+	_previous.disabled = not can_edit
+	_next.disabled = not can_edit
 	for button in [_undo,_retry,_continue,_previous,_next]:
 		button.modulate.a = 0.46 if button.disabled else 1.0
 		button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
@@ -347,7 +354,7 @@ func _add_turn(index: int) -> void:
 	var question := _message_text(24, VIEW.INK)
 	question.text = turn.user
 	VIEW.question(row,question)
-	var speaker := str(client.context.get("npc_name", "自由对话")) if client.route == Client.DIALOGUE else "游戏助手"
+	var speaker := Client.dialogue_speaker_label(turn) if client.route == Client.DIALOGUE else "游戏助手"
 	var reply_box := VIEW.speaker(row,speaker)
 	var body := _message_text(25, VIEW.INK)
 	body.bbcode_enabled = client.route == Client.DIALOGUE
@@ -492,6 +499,18 @@ func _detach_action() -> void:
 		_confirm.reparent(_actions, false)
 	_action_turn = -1
 
+func _process(delta: float) -> void:
+	if not visible or _action_turn < 0:
+		return
+	_offer_check -= delta
+	if _offer_check > 0:
+		return
+	_offer_check = 0.25
+	if client.action_offer().is_empty():
+		client.status = "局势已变化，请重新安排。"
+		_refresh()
+
+
 func _refresh_action() -> void:
 	var offer := client.action_offer()
 	var index: int = offer.get("turn", -1)
@@ -507,6 +526,7 @@ func _refresh_action() -> void:
 			_confirm.show()
 	if _action_turn >= 0:
 		_confirm.text = offer.label
+		_confirm.tooltip_text = offer.detail
 		_confirm.custom_minimum_size.x = float(_confirm.text.length()) * 19 + 24
 	_confirm.disabled = client.pending
 

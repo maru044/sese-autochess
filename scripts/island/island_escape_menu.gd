@@ -11,6 +11,7 @@ const SIGNAL_MAGAZINE := preload("res://scripts/island/island_signal_magazine_co
 
 signal save_requested(id: String)
 signal title_requested
+signal assistant_requested
 
 var daily_interaction: DAILY
 var spa_recovery: SPA_RECOVERY
@@ -40,6 +41,9 @@ var _time: Label
 var _economy: Label
 var _status: Label
 var _save_status: Label
+var _save_toast: Control
+var _save_message: Label
+var _save_fade: Tween
 var _help_scroll: ScrollContainer
 var _prior_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var _was_paused := false
@@ -117,6 +121,13 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not event.pressed or event.echo:
+		return
+	if key == KEY_M:
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus is LineEdit or focus is TextEdit:
+			return
+		assistant_requested.emit()
+		get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(board_carry) and board_carry.handle_key(key):
 		get_viewport().set_input_as_handled()
@@ -203,6 +214,29 @@ func show_status(message: String) -> void:
 		_refresh_slots()
 	else:
 		_status.text = message
+
+
+func show_checkpoint_notice(message: String) -> void:
+	# Sibling of the normally hidden pause screen. Never capture focus or pause play.
+	if not is_instance_valid(_save_toast):
+		_save_toast = Control.new()
+		_save_toast.name = "CheckpointNotice"
+		UI.place(self, _save_toast, Rect2(0, 0, 600, 54))
+		_save_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE)
+		_save_toast.offset_top = 36
+		_save_toast.offset_bottom = 90
+		var rect := Rect2(Vector2.ZERO, _save_toast.size)
+		UI.sheet(_save_toast, rect, UI.BANNER)
+		_save_message = UI.label(_save_toast, "", rect, 21, true, STYLE.FOE)
+	if _save_fade and _save_fade.is_valid():
+		_save_fade.kill()
+	_save_message.text = message
+	_save_toast.modulate.a = 1.0
+	_save_toast.show()
+	_save_fade = create_tween()
+	_save_fade.tween_interval(4.5)
+	_save_fade.tween_property(_save_toast, "modulate:a", 0.0, 0.35)
+	_save_fade.tween_callback(_save_toast.hide)
 
 
 func dismiss() -> void:
@@ -328,7 +362,8 @@ func _build_pause(page: Control) -> void:
 	STYLE.title(page, "游戏已暂停", 466, 24, 275, 52, 29)
 	_time = STYLE.title(page, "", 425, 85, 320, 46, 26)
 	_economy = STYLE.title(page, "", 425, 135, 320, 42, 22, UI.SECONDARY)
-	UI.button(page, "继续游戏", Rect2(425,207,323,76), _resume, 32, UI.PINK, false, 21).name = "ContinueGame"
+	UI.button(page, "继续游戏", Rect2(425,195,323,58), _resume, 28, UI.PINK, false, 19).name = "ContinueGame"
+	UI.button(page, "游戏助手 [M]", Rect2(425,260,323,50), _resume_assistant, 23).name = "OpenAssistant"
 	STYLE.line(page, Rect2(0,318,748,1))
 	STYLE.title(page, "返回标题时会自动保存进度", 0,335,720,40,21,UI.SECONDARY)
 	UI.button(page, "返回标题界面", Rect2(0,390,370,68), title_requested.emit, 26).name = "ReturnTitle"
@@ -336,6 +371,11 @@ func _build_pause(page: Control) -> void:
 	exit.name = "ExitGame"
 	exit.add_theme_font_size_override("font_size", 24)
 	_status = STYLE.title(page, "", 0,461,740,34,20,STYLE.FOE)
+
+
+func _resume_assistant() -> void:
+	_resume()
+	assistant_requested.emit()
 
 
 func _update_pause() -> void:

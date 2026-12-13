@@ -41,6 +41,12 @@ var _buffer := PackedByteArray()
 var _data := PackedStringArray()
 var _after_cr := false
 var _stream_finish := ""
+const MAX_ARGUMENT_BYTES := 32768
+var _allow_tools := false
+var _calls := {}
+var _reasoning := ""
+var _answer := ""
+var _serial := 0
 var _request_sent_ms := -1
 var _first_content_ms := -1
 var _last_content_ms := -1
@@ -78,8 +84,10 @@ static func endpoint(raw: String, resource := "/chat/completions") -> Dictionary
 		path = path.trim_suffix("/models")
 	return {"host": host, "port": port, "path": path + resource, "secure": secure}
 
-func start(url: String, key: String, payload: Dictionary) -> String:
-	return _start_request(url, key, payload, false)
+func start(url: String, key: String, payload: Dictionary, allow_tools: bool = false) -> String:
+	var error := _start_request(url, key, payload, false)
+	_allow_tools = error.is_empty() and allow_tools and _stream
+	return error
 
 func fetch_models(url: String, key: String) -> String:
 	return _start_request(url, key, {}, true)
@@ -119,6 +127,11 @@ func _start_request(url: String, key: String, payload: Dictionary, fetching_mode
 	return ""
 
 func cancel() -> void:
+	_serial += 1
+	_allow_tools = false
+	_calls.clear()
+	_reasoning = ""
+	_answer = ""
 	if _client != null:
 		_client.close()
 	_client = null
@@ -289,6 +302,7 @@ static func _non_sse_error(text: String) -> String:
 	return "接口未返回 SSE 流式数据。请检查接口或代理的流式设置。"
 
 func _read_stream(chunk: PackedByteArray) -> void:
+	var serial := _serial
 	var chunk_text := ""
 	for byte in chunk:
 		if _after_cr:
@@ -313,6 +327,8 @@ func _read_stream(chunk: PackedByteArray) -> void:
 				if raw.strip_edges() == "[DONE]":
 					if not chunk_text.is_empty():
 						delta_received.emit(chunk_text)
+					if serial != _serial:
+						return
 					_finish_stream(true)
 					return
 				var event: Variant = _parse_json(raw)
@@ -333,6 +349,9 @@ func _read_stream(chunk: PackedByteArray) -> void:
 					_finish_stream_error(chunk_text, "模型返回了无效的流式选项。")
 					return
 				var choice: Dictionary = choices[0]
+				if _allow_tools and (choices.size() != 1 or choice.get("index", 0) != 0 or not _stream_finish.is_empty()):
+					_finish_stream_error(chunk_text, "助手回复的分段顺序异常。")
+					return
 				if choice.get("finish_reason") is String and not choice.finish_reason.is_empty():
 					_stream_finish = choice.finish_reason
 					_deadline = Time.get_ticks_msec() + STREAM_END_GRACE_MS
@@ -352,7 +371,11 @@ func _read_stream(chunk: PackedByteArray) -> void:
 					_content_events += 1
 					if _stream_finish.is_empty():
 						_deadline = _last_content_ms + RESPONSE_TIMEOUT_MS
-				if delta.get("tool_calls") or delta.get("function_call"):
+				if _allow_tools:
+					if not _append_assistant(delta):
+						_finish_stream_error(chunk_text, "助手返回的工具片段无效。")
+						return
+				elif delta.get("tool_calls") or delta.get("function_call"):
 					_finish_stream_error(chunk_text, "自由对话入口只接收文本回复。")
 					return
 			elif line.begins_with("data:"):
@@ -367,6 +390,76 @@ func _read_stream(chunk: PackedByteArray) -> void:
 			return
 	if not chunk_text.is_empty():
 		delta_received.emit(chunk_text)
+
+func _append_assistant(delta: Dictionary) -> bool:
+	if delta.get("function_call") != null or delta.get("refusal") not in [null, ""]:
+		return false
+	if delta.get("content") is String:
+		_answer += delta.content
+	if delta.get("reasoning_content") != null:
+		if not delta.reasoning_content is String:
+			return false
+		_reasoning += delta.reasoning_content
+	var fragments: Variant = delta.get("tool_calls")
+	if fragments == null:
+		return true
+	if not fragments is Array:
+		return false
+	for part in fragments:
+		if not part is Dictionary:
+			return false
+		var index: Variant = part.get("index")
+		if typeof(index) not in [TYPE_FLOAT, TYPE_INT] or index < 0 or index >= 8 or index != int(index):
+			return false
+		var call: Dictionary = _calls.get_or_add(int(index), {"id": "", "type": "", "function": {"name": "", "arguments": ""}})
+		for key in ["id", "type"]:
+			if part.get(key) == null:
+				continue
+			if not part[key] is String:
+				return false
+			var fragment: String = part[key]
+			if key == "id" and not call.id.is_empty() and not fragment.is_empty():
+				if fragment.begins_with("call_") or fragment == call.id or _parse_json(call.function.arguments) is Dictionary:
+					return false
+			call[key] += fragment
+		if call.id.length() > 256 or not "function".begins_with(call.type):
+			return false
+		if part.get("function") != null:
+			if not part.function is Dictionary:
+				return false
+			for key in ["name", "arguments"]:
+				if part.function.get(key) == null:
+					continue
+				if not part.function[key] is String:
+					return false
+				call.function[key] += part.function[key]
+			if call.function.name.length() > 64 or call.function.arguments.to_utf8_buffer().size() > MAX_ARGUMENT_BYTES:
+				return false
+	return true
+
+
+func _finish_assistant(done: bool) -> void:
+	var err := "助手回复不完整，未执行工具。"
+	if not done or _stream_finish not in ["stop", "tool_calls"] or (_stream_finish == "stop") != _calls.is_empty():
+		_finish({}, OUTPUT_LIMIT_ERROR if _stream_finish == "length" else err)
+		return
+	var message := {"content": _answer, "finish_reason": _stream_finish}
+	if not _reasoning.is_empty():
+		message.reasoning_content = _reasoning
+	var seen := {}
+	var ordered := []
+	for i in _calls.size():
+		var call: Dictionary = _calls.get(i, {})
+		if call.is_empty() or call.type != "function" or call.id.strip_edges().is_empty() or seen.has(call.id) \
+				or call.function.name.strip_edges().is_empty() or not _parse_json(call.function.arguments) is Dictionary:
+			_finish({}, err)
+			return
+		seen[call.id] = true
+		ordered.append(call)
+	if not ordered.is_empty():
+		message.tool_calls = ordered
+	_finish(message, "")
+
 
 func _capture_stream_usage(event: Dictionary) -> void:
 	for field: String in STREAM_USAGE_FIELDS:
@@ -387,9 +480,11 @@ static func _capture_token_count(counts: Dictionary, name: String, value: Varian
 		counts[name] = int(value)
 
 func _finish_stream_error(visible_text: String, error: String, stage := "解析流式事件") -> void:
+	var serial := _serial
 	if not visible_text.is_empty():
 		delta_received.emit(visible_text)
-	_finish({}, error, false, stage)
+	if serial == _serial:
+		_finish({}, error, false, stage)
 
 func _read_json() -> void:
 	var result: Variant = _parse_json(_buffer.get_string_from_utf8())
@@ -464,6 +559,9 @@ static func _has_refusal(message: Dictionary) -> bool:
 	return refusal is String and not refusal.strip_edges().is_empty()
 
 func _finish_stream(done := false) -> void:
+	if _allow_tools:
+		_finish_assistant(done)
+		return
 	if not done and not _saw_sse:
 		var prefix := _response_prefix(_buffer)
 		if _saw_non_sse_line or (not prefix.is_empty() and not _is_sse_line(prefix) and not "data:".begins_with(prefix)):
