@@ -97,6 +97,10 @@ func _ready() -> void:
 		player.respawned.connect(player.actor.sand_foot_contact.clear_footprints)
 	_update_footprint_surface()
 	_build_tree_shadows()
+	var lounge := preload("res://scripts/island/l1_lounge_lighting.gd").new()
+	lounge.name = "LoungeLighting"
+	add_child(lounge)
+	lounge.install(self)
 
 
 func _attach_autochess() -> void:
