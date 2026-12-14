@@ -1,6 +1,16 @@
 class_name IslandCentaurMountController
 extends CharacterBody3D
 
+signal hoof_changed(mode: String)
+signal hoof_landed(point: Vector3)
+var _hoof := ""
+
+func _hoof_mode(mode: String) -> void:
+	if mode != _hoof:
+		_hoof = mode
+		hoof_changed.emit(mode)
+
+
 const ACTIONS := preload("res://scripts/characters/centaur_riding/riding_actions.gd")
 const LEAP := preload("res://scripts/tools/centaur_rider_jump.gd")
 const SHOP := preload("res://scripts/island/hillside_token_shop.gd")
@@ -331,6 +341,7 @@ func _notice(line: String) -> void:
 
 func jump() -> void:
 	if active() and not _blocked.call() and rider.stage==ACTIONS.Stage.RIDING and not _braking and flight<0:
+		_hoof_mode("")
 		flight = 0
 		rig._play(0)
 
@@ -342,6 +353,7 @@ func _animate(dt: float) -> void:
 	var gait := 0 if flight >= 0.0 else (2 if speed > 3.5 else (1 if stride > 0.08 else 0))
 	var backing := gait == 1 and velocity.dot(global_basis.z) < -0.03
 	rig.player.speed_scale = -1.0 if backing else 1.0
+	_hoof_mode(["","horse_walk","horse_gallop"][gait])
 	if gait != rig.active_mode:
 		rig._play(gait)
 	var cadence := clampf(stride / WALK, 0.46, 1.08) if gait == 1 else 1.0
@@ -360,6 +372,7 @@ func _animate(dt: float) -> void:
 		rider.sample(3,flight,dt)
 		if flight>=LEAP.DURATION:
 			_leap.finish()
+			hoof_landed.emit(global_position)
 			rig.horse.position.z = 0
 			flight = -1.0
 			_landing = 0.18
@@ -464,6 +477,7 @@ func _physics_process(dt: float) -> void:
 		rig._advance(dt)
 		return
 	if _blocked.call() or _master.tactical_input_locked:
+		_hoof_mode("")
 		return
 	if _approaching:
 		_approach(dt)
@@ -524,6 +538,7 @@ func _restore(point: Vector3, yaw: float) -> void:
 	_master.actor.set_state(&"idle")
 	_master.is_riding_amber = false
 	_master.set_physics_process(_saved.physics)
+	_hoof_mode("")
 	_saved.clear()
 	velocity = Vector3.ZERO
 	_timeout = 0

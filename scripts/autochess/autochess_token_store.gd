@@ -1,6 +1,8 @@
 class_name AutochessTokenStore
 extends RefCounted
 
+signal item_bought(id: String)
+signal gift_given(id: String)
 signal changed
 signal token_awarded(day: int, total: int)
 
@@ -55,6 +57,7 @@ func buy(id: String) -> bool:
 		gift_count += 1
 	else:
 		unlocked[id] = true
+	item_bought.emit(id)
 	changed.emit()
 	return true
 
@@ -69,6 +72,7 @@ func consume_gift(char_id: String, day: int) -> bool:
 	gift_count -= 1
 	honban_affinity[char_id] = mini(60, get_honban_bonus(char_id) + 15)
 	recent_gift_chars[char_id] = day
+	gift_given.emit(char_id)
 	changed.emit()
 	return true
 

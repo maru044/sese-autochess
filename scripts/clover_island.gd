@@ -351,6 +351,20 @@ func _attach_autochess() -> void:
 	controller.assistant_requested.connect(f_interact.open_assistant)
 	_escape_menu.assistant_requested.connect(f_interact.open_assistant)
 	_escape_menu.signal_magazine = signal_mag
+	var audio := preload("res://scripts/audio/island_audio_manager.gd").new()
+	audio.name = "IslandAudioManager"
+	add_child(audio)
+	audio.add_to_group(&"sea_glass_audio")
+	audio.bind_island(player,residents,board_view,b1_pool_water,mount,shop,day_phase)
+	audio.courtyard_sand = _in_courtyard_sand
+	_battle_director.sound_cue.connect(audio.play_battle)
+	_h_interaction.speech_performance_started.connect(audio.on_group)
+	_h_interaction.speech_performance_ended.connect(audio.stop_voice)
+	autonomous.speech_activity_started.connect(audio.on_solo)
+	autonomous.pulse_started.connect(audio.on_solo)
+	autonomous.speech_activity_ended.connect(audio.stop_voice)
+	tactile.sound_contact.connect(audio.start_tactile_voice)
+	tactile.sound_end.connect(audio.stop_tactile_voice)
 	var keeper := ESCAPE_MENU.KEEPER.new()
 	keeper.name = "TokenShopKeeper"
 	hillside_token_shop.add_child(keeper)

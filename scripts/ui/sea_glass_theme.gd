@@ -125,6 +125,12 @@ static func hud_surface(host: Control, cut: float, pink := false) -> ShaderMater
 	return material
 
 
+static func connect_click(item: BaseButton) -> void:
+	item.pressed.connect(func():
+		if item.is_inside_tree():
+			item.get_tree().call_group(&"sea_glass_audio", &"play_ui", "ui_click"))
+
+
 static func button(parent: Node, caption: String, rect: Rect2, action: Callable, pixels := 28,
 		kind := CLEAR, navigation := false, cut := 14.0) -> GlassButton:
 	var item := GlassButton.new()
@@ -146,6 +152,7 @@ static func button(parent: Node, caption: String, rect: Rect2, action: Callable,
 		item.face.set_shader_parameter("cuts", Vector4(25 if rect.size.y > 70 else 20, 2, 30, 2))
 	var inset := 44 if navigation else 0
 	item.caption = label(item, caption, Rect2(inset,-2,rect.size.x-inset,rect.size.y), pixels, not navigation)
+	connect_click(item)
 	item.pressed.connect(item.release_focus)
 	if action.is_valid():
 		item.pressed.connect(action)

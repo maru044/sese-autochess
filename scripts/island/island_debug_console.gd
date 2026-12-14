@@ -2,7 +2,9 @@ extends ColorRect
 ## Local debug-build console. Commands mutate the same store the merchant uses.
 const UI := preload("res://scripts/ui/sea_glass_theme.gd")
 const STORE := preload("res://scripts/autochess/autochess_token_store.gd")
-const PANEL_SIZE := Vector2(752, 246)
+const PANEL_SIZE := Vector2(752, 484)
+const AUDIO := preload("res://scripts/audio/island_audio_manager.gd")
+var preview := AUDIO.new()
 var _store: STORE
 var _panel: Control
 var _line: LineEdit
@@ -15,6 +17,9 @@ var _prior_pause := false
 
 func bind(store: STORE) -> void:
 	_store = store
+	add_child(preview)
+	preview.process_mode = Node.PROCESS_MODE_ALWAYS
+	preview.played.connect(func(_key,path,db): _status.text = "%s    %.1f dB" % [path.get_file(),db])
 	color = Color("#0b24447b")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -37,6 +42,8 @@ func bind(store: STORE) -> void:
 	UI.button(_panel, "+10 令牌", Rect2(156, 146, 130, 38), _submit.bind("token add 10"), 20)
 	UI.button(_panel, "命令帮助", Rect2(297, 146, 128, 38), _submit.bind("help"), 20)
 	_status = UI.label(_panel, "", Rect2(24, 194, 704, 33), 21, false)
+	var lines := UI.label(_panel, _sfx_list(), Rect2(25,233,706,232), 16, false, UI.SECONDARY)
+	lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_store.changed.connect(_refresh)
 	resized.connect(_layout)
 	_layout()
@@ -60,7 +67,7 @@ func open() -> void:
 	_prior_mouse = Input.mouse_mode
 	_prior_focus = get_viewport().gui_get_focus_owner()
 	_refresh()
-	_status.text = "命令：help、token、token add <数量>。"
+	_status.text = "输入 sfx list 查看试听命令，或输入 token 查询余额。"
 	_line.clear()
 	show()
 	get_tree().paused = true
@@ -92,8 +99,10 @@ func _submit(command: String) -> void:
 		return
 	_line.clear()
 	_line.grab_focus()
-	if words.size() == 1 and words[0] == "help":
-		_status.text = "token 查余额；token add 1–9999 增加令牌。"
+	if words[0] == "sfx":
+		_sfx(words)
+	elif words.size() == 1 and words[0] == "help":
+		_status.text = "token 查余额；token add 1–9999 增加令牌；sfx list 试听。"
 	elif words.size() == 1 and words[0] == "token":
 		_status.text = "当前余额：%d 枚。" % _store.tokens
 	elif words.size() == 3 and words[0] == "token" and words[1] == "add":
@@ -104,3 +113,29 @@ func _submit(command: String) -> void:
 			_status.text = "已增加 %d 枚令牌，余额 %d 枚。" % [raw.to_int(), _store.tokens]
 	else:
 		_status.text = "未知命令。输入 help 查看可用命令。"
+
+
+func _sfx_list() -> String:
+	var lines := PackedStringArray()
+	for family in ["ambient","step","ui","battle","h"]:
+		var options := AUDIO.keys_for(family)
+		if family=="ambient":
+			options.append_array(PackedStringArray(AUDIO.AMBIENCE.keys()))
+		lines.append("sfx %s   %s" % [family,"  ".join(options)])
+	return "\n".join(lines)
+
+
+func _sfx(words: PackedStringArray) -> void:
+	if words.size()==2 and words[1]=="stop":
+		preview.stop_all()
+		_status.text = "试听已停止。"
+	elif words.size()==2 and words[1]=="list":
+		_status.text = "从下方任选一项，例如 sfx step sand。输入 sfx stop 停止试听。"
+	elif words.size()==3 and words[1]=="ambient" and words[2] in AUDIO.AMBIENCE:
+		preview.preview(words[2])
+		var gains: Vector2 = AUDIO.AMBIENCE[words[2]]
+		_status.text = "海浪 %.1f dB    风吹树叶 %.1f dB" % [gains.x,gains.y]
+	elif words.size()==3 and words[2] in AUDIO.keys_for(words[1]):
+		preview.preview(words[2])
+	else:
+		_status.text = "没找到这条音效。输入 sfx list 查看用法。"

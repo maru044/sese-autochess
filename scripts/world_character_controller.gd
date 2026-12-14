@@ -4,6 +4,8 @@ extends CharacterBody3D
 signal respawned
 signal signal_wave_requested
 signal landed(impact_speed: float)
+signal stride(point: Vector3, running: bool, landing: bool)
+var _step_distance := 0.0
 signal braked(travel: Vector2)
 
 const SURFACE_MOTION := preload("res://scripts/surface_motion.gd")
@@ -342,6 +344,17 @@ func _physics_process(delta: float) -> void:
 		landing_time = 0.22
 		if impact_speed > 2.0:
 			landed.emit(impact_speed)
+	if not is_on_floor() or tactical_input_locked or is_riding_amber:
+		_step_distance = 0
+	elif not was_grounded and impact_speed > 2.0:
+		_step_distance = 0
+		stride.emit(global_position,running,true)
+	else:
+		var interval := 1.05 if running else 0.78
+		_step_distance += travel.length()
+		if _step_distance >= interval:
+			_step_distance = fmod(_step_distance,interval)
+			stride.emit(global_position,running,false)
 	var speed := travel.length() / delta
 	var brake_speed := running_speed * 0.65
 	if (was_grounded and is_on_floor() and direction.is_zero_approx() and speed < brake_speed

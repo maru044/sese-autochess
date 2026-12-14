@@ -3,6 +3,7 @@ extends Node3D
 
 const HUD := preload("res://scripts/ui/sea_glass_hud.gd")
 
+signal sound_cue(key: String, point: Vector3)
 signal post_battle_roster_ready(roster: Dictionary)
 signal tactile_pause_ended
 
@@ -527,6 +528,7 @@ func _start_fall(fighter: Fighter, snap := false, pack := "death_yixuan_clean") 
 	_switch_presentation(fighter, EXECUTION.path(pack), false, false)
 	fighter.avatar.apply_pose_blend(0.0)
 	EXECUTION.fit_board_pose(fighter.floor_y, fighter.anchor, fighter.board_contact)
+	sound_cue.emit("battle_moan", fighter.anchor.global_position)
 
 
 func _start_breathing(fighter: Fighter, preserve_position := true) -> void:
@@ -677,6 +679,8 @@ func _launch_effects() -> void:
 		var start := source.anchor.global_position
 		var finish := target.anchor.global_position
 		var tint := source.vfx_tint
+		var cue := "melee_swing" if source.projectile_style=="none" else "ranged_launch"
+		sound_cue.emit("ultimate" if action.kind==&"skill" else cue,start)
 		if action.kind == &"skill":
 			_float_text(start + Vector3.UP * (source.status_height + 0.20), action.skill_name, tint, 1.45)
 			if not source.skill_has_strike:
@@ -1290,6 +1294,8 @@ func _fighter_tint(id: int, fallback: Color) -> Color:
 
 
 func _show_impact() -> void:
+	for death in _tick_script.deaths:
+		sound_cue.emit("fall",_world(death.cell))
 	var directional := _showcase_tags()
 	var sample_directional := directional.duplicate(false)
 	_roster_healed.clear()
@@ -1312,6 +1318,10 @@ func _show_impact() -> void:
 		damage_by_target[event.target_id] = amount
 		var bespoke: bool = directional.has(_packet_key(event)) or (wards.has(event.target_id) and event.absorbed > 0.0 and event.amount <= 0.0)
 		var receiver: Fighter = _fighters.get(event.target_id)
+		if receiver != null and event.amount + event.absorbed > 0.0 and event.kind != &"hp_cost":
+			var attacker: Fighter = _fighters.get(event.source_id)
+			var melee := attacker != null and attacker.projectile_style=="none"
+			sound_cue.emit("melee_hit" if melee else "ranged_hit",receiver.anchor.global_position)
 		if event.absorbed > 0.0 and (sample_directional.has(_packet_key(event)) or (wards.has(event.target_id) and receiver != null and receiver.character == &"noelle")):
 			explicit_block[event.target_id] = true
 		if event.amount + event.absorbed > 0.0 and event.kind != &"hp_cost" and not impact_tints.has(event.target_id) and not bespoke:
@@ -1340,6 +1350,7 @@ func _show_impact() -> void:
 	for entry in _tick_script.heals:
 		if entry.amount > 0.0:
 			var fighter: Fighter = _fighters[entry.target_id]
+			sound_cue.emit("heal",fighter.anchor.global_position)
 			if not healing_rings.has(entry.target_id):
 				healing_rings[entry.target_id] = true
 				if melodic.has(entry.target_id):
@@ -1354,6 +1365,7 @@ func _show_impact() -> void:
 	for entry in _tick_script.shields:
 		if entry.amount > 0.0:
 			var fighter: Fighter = _fighters[entry.target_id]
+			sound_cue.emit("shield",fighter.anchor.global_position)
 			protected_units[entry.target_id] = true
 			_float_text(fighter.anchor.global_position + Vector3.UP * (fighter.status_height + 0.58), "护盾 +%d" % roundi(entry.amount), SHIELD, 1.65)
 	for id in protected_units:
@@ -1533,6 +1545,7 @@ func _start_next_execution() -> void:
 	_fit_pair_to_board(attacker, victim)
 	job.duration = EXECUTION.duration(job.pack, true)
 	_execution_pair = job
+	sound_cue.emit("battle_moan", victim.anchor.global_position)
 	var names := {}
 	for unit in _tick_script.units:
 		if unit.id in [job.killer, job.victim]:
@@ -1915,6 +1928,7 @@ func _show_report() -> void:
 	_update_hud()
 	_hud.hide()
 	var won: bool = _tick_script.winner == &"player"
+	sound_cue.emit("battle_win" if won else "battle_loss",Vector3.INF)
 	var prev := _shop.get_battle_outcome(_day_index - 1)
 	var streak := 1
 	if not prev.is_empty():
@@ -1927,6 +1941,8 @@ func _show_report() -> void:
 		_tick_script.bounty_gold, "连胜" if won else "连败", streak,
 	]
 	_report_text.text += "\n阵营羁绊 +%dG  |  次日免费刷新 +%d" % [_tick_script.faction_gold, _tick_script.faction_free_refreshes]
+	if won and _shop != null and _shop.token_store != null:
+		_report_text.text += "\n四叶草令牌 +1（当前 %d 枚）" % _shop.token_store.tokens
 	_report.show()
 	_stats_panel.show()
 	_stats_panel.show_report(_tick_script)
@@ -2042,11 +2058,11 @@ func _build_hud() -> void:
 	_report.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_report.offset_left = -365
 	_report.offset_right = 365
-	_report.offset_top = -155
-	_report.offset_bottom = 155
+	_report.offset_top = -170
+	_report.offset_bottom = 170
 	HUD.GLASS.hud_surface(_report, 35)
-	_report_text = HUD.GLASS.label(_report, "", Rect2(12, 18, 706, 170), 30, true, HUD.INK)
-	HUD.button(_report, "进入休息 [Enter]", Rect2(159, 206, 412, 73), enter_rest, true)
+	_report_text = HUD.GLASS.label(_report, "", Rect2(12, 18, 706, 200), 30, true, HUD.INK)
+	HUD.button(_report, "进入休息 [Enter]", Rect2(159, 236, 412, 73), enter_rest, true)
 	_report.hide()
 	_stats = STATS.new()
 	_stats_panel = STATS_PANEL.new()

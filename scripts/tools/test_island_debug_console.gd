@@ -48,6 +48,7 @@ func _exercise() -> void:
 	p.velocity = Vector3.ZERO
 	p.camera_pivot.rotation = Vector3(-.2,deg_to_rad(-150),0)
 	p._camera_target_pitch = -.2
+	p.camera.make_current()
 	await _frames(22)
 	_key(KEY_E)
 	await _frames()

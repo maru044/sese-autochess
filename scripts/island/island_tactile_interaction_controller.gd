@@ -1,5 +1,7 @@
 extends Node3D
 
+signal sound_contact(avatar: Node3D, actor: String)
+signal sound_end
 signal resident_contact_requested(id: int)
 signal resident_contact_held(id: int, delta: float)
 signal speech_contact_cue(kind: String, avatar: Node3D, source: Node, owner_id: int)
@@ -258,6 +260,7 @@ func _press_at(pointer: Vector2, camera: Camera3D) -> bool:
 	_pointer_travel = 0.0
 	_sticky_remaining = TACTILE_STICKY_TIME
 	target.component.begin_external_grab(int(hit.index), hit.point, camera, pointer)
+	sound_contact.emit(target.avatar,str(target.owner_id))
 	_player.set_tactile_contact(target.component.get_active_contact_point())
 	_update_cursor()
 	return true
@@ -265,12 +268,14 @@ func _press_at(pointer: Vector2, camera: Camera3D) -> bool:
 
 func _on_speech_climax(target: Target) -> void:
 	if _current == target:
+		sound_contact.emit(target.avatar,str(target.owner_id))
 		speech_contact_cue.emit("tactile_climax", target.avatar, target.source, target.owner_id)
 
 
 func _release_button() -> void:
 	if _current == null or _current.component.held < 0:
 		return
+	sound_end.emit()
 	_current.component.release_external()
 	_sticky_remaining = TACTILE_STICKY_TIME
 	_player.set_tactile_contact({})
@@ -316,6 +321,7 @@ func _process(delta: float) -> void:
 func interrupt() -> void:
 	if _current == null:
 		return
+	sound_end.emit()
 	var target := _current
 	_current = null
 	target.speech_held_seconds = 0.0

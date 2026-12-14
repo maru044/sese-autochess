@@ -116,8 +116,8 @@ func _ride() -> void:
 	check(not master.is_physics_processing() and master.collision_mask==0 and master.collision_layer==0,"disable master")
 	tick(115)
 	check(rider.stage==STAGE.RIDING,"mounted")
-	master.camera_pivot.rotation.y = mount.rotation.y
-	master.test_move = Vector2.DOWN
+	master.camera_pivot.rotation.y = mount.rotation.y + PI
+	master.test_move = Vector2.UP
 	tick(15)
 	check(mount.velocity.length()>2 and mount.rig.active_mode==1 and mount.global_position.distance_to(shore)>0.2,"walk")
 	_modal()
@@ -146,7 +146,7 @@ func _ride() -> void:
 	tick(20)
 	check(mount.active() and rider.stage==STAGE.RIDING and not mount._braking and "左边" in mount._message,"wall")
 	rock.free()
-	master.test_move = Vector2.DOWN
+	master.test_move = Vector2.UP
 	tick(10)
 	key(KEY_E)
 	check(mount._braking and rider.stage==STAGE.RIDING,"brake before exit")

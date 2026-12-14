@@ -1181,17 +1181,20 @@ func _use_item(item_id: String, target_id: int) -> void:
 		"dessert":
 			if _autonomous != null and _autonomous.desire != null:
 				var next_d := _autonomous.desire.add_desire(str(target_id), 45.0, 95.0)
+				get_tree().call_group(&"sea_glass_audio", &"play_ui", "gift_give")
 				_queue_speech(target_id, "谢谢，甜点很好吃。")
 				_show_feedback("🍰 已喂食催情小甜点，当前性欲升至 %d%%！" % int(round(next_d)))
 		"mint_water":
 			if _autonomous != null and _autonomous.desire != null:
 				var cleared := _autonomous.desire.clear_sage(str(target_id))
+				get_tree().call_group(&"sea_glass_audio", &"play_ui", "gift_give")
 				if cleared:
 					_queue_speech(target_id, "好清爽，谢谢。")
 				_show_feedback("🧊 已喝下冰镇薄荷水，贤者时间已清除！" if cleared else "🧊 她喝了口冰镇薄荷水，现在本来就精力充沛哦~")
 		"remote_egg":
 			if not logic.token_store.is_unlocked(item_id):
 				return
+			get_tree().call_group(&"sea_glass_audio", &"play_ui", "token_buy")
 			if logic.remote_eggs.has(target_id):
 				logic.remote_eggs.erase(target_id)
 			else:
@@ -1199,6 +1202,7 @@ func _use_item(item_id: String, target_id: int) -> void:
 		"collar":
 			if not logic.token_store.is_unlocked("bitch_duty_collar"):
 				return
+			get_tree().call_group(&"sea_glass_audio", &"play_ui", "token_buy")
 			var next_duty := not logic.is_bitch_duty(target_id)
 			logic.set_bitch_duty(target_id, next_duty)
 			_queue_speech(target_id, "我知道了。" if next_duty else "嗯，收好了。")
@@ -1530,4 +1534,5 @@ func _make_menu_button(caption: String, callback: Callable) -> Button:
 	btn.add_theme_stylebox_override("hover", hover)
 	btn.add_theme_stylebox_override("pressed", hover)
 	btn.pressed.connect(callback)
+	HUD.GLASS.connect_click(btn)
 	return btn

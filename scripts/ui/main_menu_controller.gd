@@ -31,6 +31,10 @@ var _previous_aa: Viewport.ScreenSpaceAA
 
 
 func _ready() -> void:
+	var audio := preload("res://scripts/audio/island_audio_manager.gd").new()
+	add_child(audio)
+	audio.add_to_group(&"sea_glass_audio")
+	audio.set_environment("inside")
 	var args := OS.get_cmdline_user_args()
 	var startup := get_node("/root/DisplayStartup")
 	var skip := "--skip-menu" in args or "--skip-menu" in OS.get_cmdline_args() or "--autochess-continue" in args

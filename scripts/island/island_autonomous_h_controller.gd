@@ -1,5 +1,6 @@
 extends Node3D
 
+signal pulse_started(kind: String, resident_id: int, event_uid: String)
 signal speech_activity_started(kind: String, resident_id: int, event_uid: String)
 signal speech_activity_ended(event_uid: String)
 signal speech_bug_cue(kind: String, id: int, target_name: String)
@@ -173,7 +174,9 @@ func _start_presentation(id: int, performance: ActorPresentation, state: int) ->
 		return
 	if state == DESIRE.State.ENDURE_PAUSE:
 		play_endure_reaction(id)
-		if not desire.actors[str(id)].remote_reaction:
+		if desire.actors[str(id)].remote_reaction:
+			_start_speech_activity("remote_pulse", id, performance)
+		else:
 			_start_speech_activity("endure_pause", id, performance)
 	elif state == DESIRE.State.SOLO_MASTURBATE:
 		var seated := _home.autonomous_is_seated(id)
@@ -190,7 +193,10 @@ func _start_presentation(id: int, performance: ActorPresentation, state: int) ->
 func _start_speech_activity(kind: String, id: int, performance: ActorPresentation) -> void:
 	_speech_serial += 1
 	performance.speech_uid = "resident:%d:%d" % [id, _speech_serial]
-	speech_activity_started.emit(kind, id, performance.speech_uid)
+	if kind == "remote_pulse":
+		pulse_started.emit(kind,id,performance.speech_uid)
+	else:
+		speech_activity_started.emit(kind, id, performance.speech_uid)
 
 
 func _end_speech_activity(performance: ActorPresentation) -> void:

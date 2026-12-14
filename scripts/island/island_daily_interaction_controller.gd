@@ -253,7 +253,10 @@ func step_logic(delta: float) -> void:
 			interrupt()
 		return
 	if _transition != null:
+		var before := _transition.walk_distance
 		var remaining := _transition.step(delta)
+		if floori(before / 0.78) < floori(_transition.walk_distance / 0.78):
+			_player.stride.emit(_transition.position, false, false)
 		_player.visual.global_position = _transition.position
 		_player.visual.global_rotation.y = _transition.yaw
 		if _transition.stage == null:

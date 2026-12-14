@@ -22,6 +22,7 @@ static func button(parent: Control, text: String, rect: Rect2, action: Callable,
 	var mat := GLASS.hud_surface(item, 16, pink)
 	item.mouse_entered.connect(mat.set_shader_parameter.bind("border", 3.0))
 	item.mouse_exited.connect(mat.set_shader_parameter.bind("border", 1.6))
+	GLASS.connect_click(item)
 	item.pressed.connect(action)
 	return item
 
