@@ -16,6 +16,8 @@ const FLIRTY_CHAR_IDS := [
 ]
 
 var followers: Array[int] = []
+var token_store := preload("res://scripts/autochess/autochess_token_store.gd").new()
+var remote_eggs := {}
 var bitch_duty: Dictionary = {}
 var daily_consent: Dictionary = {}
 var tactile_memory: Dictionary = {}
@@ -106,7 +108,7 @@ func other_follower_for(target_id: int) -> int:
 
 
 func set_bitch_duty(id: int, active: bool) -> void:
-	if active:
+	if active and token_store.is_unlocked("bitch_duty_collar"):
 		bitch_duty[id] = true
 	else:
 		bitch_duty.erase(id)
@@ -118,6 +120,7 @@ func is_bitch_duty(id: int) -> bool:
 
 func clear_bitch_duty() -> void:
 	bitch_duty.clear()
+	remote_eggs.clear()
 
 
 func reset_run() -> void:
@@ -160,6 +163,10 @@ func compute_honban_wil(actor_info: Dictionary, day_index: int, now_sec: float) 
 	var base_wil := FLIRTY_HONBAN_WIL if char_id in FLIRTY_CHAR_IDS else BASE_HONBAN_WIL
 	var mods: Array[Dictionary] = []
 	var total := base_wil
+	var bonus := token_store.get_honban_bonus(char_id)
+	if bonus > 0:
+		mods.append({"label":"精致礼盒", "delta":bonus})
+		total += bonus
 
 	var desire := float(actor_info.get("desire", 0.0))
 	var is_sage := bool(actor_info.get("is_sage", false))

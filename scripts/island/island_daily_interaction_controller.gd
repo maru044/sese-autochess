@@ -97,7 +97,7 @@ func _has_sight(target: Vector3) -> bool:
 
 
 func press_daily() -> void:
-	if _slots == null or not is_instance_valid(_player) or _player.is_h_performance_view_active():
+	if _slots == null or not is_instance_valid(_player) or _player.is_riding_amber or _player.is_h_performance_view_active():
 		return
 	if state == State.OCCUPY:
 		if _slot.activity_type in ["sit", "dine"]:
@@ -117,7 +117,7 @@ func press_daily() -> void:
 
 
 func request_slot(id: String, stage_at_approach := false) -> bool:
-	if state != State.IDLE or _player.is_h_performance_view_active():
+	if state != State.IDLE or _player.is_riding_amber or _player.is_h_performance_view_active():
 		return false
 	var token := _slots.reserve(id, SLOTS.PLAYER_ID, 12.0)
 	if token == 0:

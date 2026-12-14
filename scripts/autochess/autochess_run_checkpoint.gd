@@ -112,7 +112,8 @@ static func capture(shop: SHOP, phase: DAY, ai: AI) -> Dictionary:
 		"offers": shop.offers.duplicate(true), "bench": shop.bench.duplicate(true),
 		"board": shop.board.duplicate(true), "battle_outcomes": shop._battle_outcomes.duplicate(true),
 	}
-	return {"schema": SCHEMA, "phase": stage, "player": player, "opponent": ai.snapshot()}
+	return {"schema": SCHEMA, "phase": stage, "player": player, "opponent": ai.snapshot(),
+		"token_store": shop.token_store.capture_snapshot()}
 
 
 static func _latest_for_budget(turn: Dictionary, budget: int) -> Dictionary:
@@ -284,6 +285,7 @@ static func restore_startup(payload: Dictionary, shop: SHOP, phase: DAY) -> AI:
 	shop.board.assign(saved.board.duplicate(true))
 	shop._battle_outcomes = saved.battle_outcomes.duplicate(true)
 	shop.battle_roster_locked = false
+	shop.token_store.restore_snapshot(payload.get("token_store", {}))
 	phase.reset_to_morning(shop.day)
 	phase.set_phase(stage)
 	return ai

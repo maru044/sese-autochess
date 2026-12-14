@@ -213,6 +213,8 @@ func _live() -> void:
 	_proposal(client,stream,"stop_h_performance",{"anchor_id":SOFA},"确认停止")
 	client.confirm_action()
 	check(h.get_active_group_count()==0,"stop committed")
+	shop.token_store.tokens = 2
+	shop.token_store.buy("bitch_duty_collar")
 	var duty := {"actor":"甘雨","enabled":true}
 	_proposal(client,stream,"set_bitch_duty",duty,"确认设置")
 	check(not f.logic.is_bitch_duty(a),"duty waits")

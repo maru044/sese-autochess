@@ -39,6 +39,7 @@ const SHARED_MOTION := preload("res://scripts/characters/shared_humanoid_motion.
 var respawn_transform := Transform3D.IDENTITY
 var automation_enabled := false
 var tactical_input_locked := false
+var is_riding_amber := false
 var _corpse_carry_mode: StringName
 var _board_ots_support: Callable
 var daily_walk_target := Vector3.INF
@@ -100,7 +101,7 @@ func set_tactical_input_locked(locked: bool) -> void:
 
 func autonomous_invitation_context() -> Dictionary:
 	var forward := visual.global_basis.z.slide(Vector3.UP).normalized()
-	var available := not tactical_input_locked and not dragging_camera and not corpse_dragging and not has_board_ots_pose() \
+	var available := not is_riding_amber and not tactical_input_locked and not dragging_camera and not corpse_dragging and not has_board_ots_pose() \
 		and not _tactile_point.is_finite() and not is_h_performance_view_active() and not daily_walk_target.is_finite() \
 		and actor.state == &"idle" and velocity.slide(Vector3.UP).length_squared() < 0.01
 	return {"position": global_position, "approach": global_position + forward * 1.2, "available": available}

@@ -72,6 +72,8 @@ func _test_coc_d100_checks() -> void:
 	_check(int(flirty.target_wil) == 25, "flirty base WIL is 25")
 
 	# Stack desire + bitch duty + climax tactile + follower + revived
+	logic.token_store.tokens = 2
+	logic.token_store.buy("bitch_duty_collar")
 	logic.set_bitch_duty(101, true)
 	logic.record_tactile(101, true, 10.0)
 	logic.add_follower(101)
@@ -176,6 +178,8 @@ func _test_controller_and_llm_context() -> void:
 		"F controller builds UI, LlmPanel, and ApiSettings cleanly")
 
 	# Verify dynamic worldbook context injection with 角色与场景.md
+	ctrl.logic.token_store.tokens = 2
+	ctrl.logic.token_store.buy("bitch_duty_collar")
 	ctrl.logic.set_bitch_duty(301, true)
 	ctrl.logic.record_tactile(301, true, 0.0)
 	var llm_ctx := ctrl.build_llm_context({
@@ -306,6 +310,8 @@ func _test_live_villa() -> void:
 		await _test_live_carry(ctrl, spa, phase, shop, player)
 		ctrl.logic.grant_daily_consent(ids[0], 1)
 		ctrl.logic.record_tactile(ids[0], true, 0.0)
+		ctrl.logic.token_store.tokens = 2
+		ctrl.logic.token_store.buy("bitch_duty_collar")
 		ctrl.logic.set_bitch_duty(ids[0], true)
 		shop.start_new_run(202)
 		_check(ctrl.logic.daily_consent.is_empty() and ctrl.logic.tactile_memory.is_empty()

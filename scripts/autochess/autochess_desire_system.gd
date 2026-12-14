@@ -5,6 +5,13 @@ extends RefCounted
 signal endurance_passed(actor_id: String)
 signal pair_walk_timed_out(actor_id: String, partner_id: String)
 
+var aroma_active := false:
+	set(enabled):
+		if enabled != aroma_active:
+			for actor: ActorState in actors.values():
+				actor.check_cooldown *= 0.6 if enabled else 1.0 / 0.6
+		aroma_active = enabled
+
 enum State { IDLE, ENDURE_PAUSE, APPROACH_PLAYER, SOLO_MASTURBATE, PAIR_WALK_TO_ANCHOR, PAIRED_H, SAGE }
 
 const AURA_RADIUS := 6.0
@@ -31,6 +38,7 @@ class ActorState:
 	var anchor_id := ""
 	var pending_attracted_by := ""
 	var invitation_reached := false
+	var remote_reaction := false
 
 
 var actors: Dictionary[String, ActorState] = {}
@@ -145,9 +153,10 @@ func step(delta: float, positions: Dictionary, eligible: Dictionary, anchors: Di
 func _advance_clock(actor: ActorState, delta: float, solo_id: String) -> void:
 	match actor.state:
 		State.IDLE, State.ENDURE_PAUSE:
-			actor.desire += (actor.base_rate + (0.55 if not solo_id.is_empty() else 0.0)) * delta
+			var speed := 1.8 if aroma_active else 1.0
+			actor.desire += speed * (actor.base_rate + (0.55 if not solo_id.is_empty() else 0.0)) * delta
 			if rng.randf() < 1.0 - pow(0.90, delta):
-				actor.desire += rng.randf_range(1.5, 4.5)
+				actor.desire += speed * rng.randf_range(1.5, 4.5)
 			actor.pending_attracted_by = solo_id if actor.state == State.IDLE else ""
 			if actor.state == State.IDLE:
 				actor.check_cooldown = maxf(0.0, actor.check_cooldown - delta)
@@ -305,8 +314,19 @@ func _release_pair(actor: ActorState) -> ActorState:
 	return partner
 
 
+func remote_pulse(id: String) -> bool:
+	var actor: ActorState = actors.get(id)
+	if actor == null or actor.state != State.IDLE:
+		return false
+	actor.desire = minf(100.0, actor.desire + rng.randf_range(6.0, 10.0))
+	_enter(actor, State.ENDURE_PAUSE, ENDURE_TIME)
+	actor.remote_reaction = true
+	endurance_passed.emit(id)
+	return true
+
+
 func _check_delay() -> float:
-	return 12.0 * rng.randf_range(0.85, 1.15)
+	return (7.2 if aroma_active else 12.0) * rng.randf_range(0.85, 1.15)
 
 
 func _idle(actor: ActorState) -> void:
@@ -322,6 +342,7 @@ func _sage(actor: ActorState) -> void:
 
 func _enter(actor: ActorState, state: State, seconds: float) -> void:
 	actor.state = state
+	actor.remote_reaction = false
 	actor.state_timer = seconds
 	actor.pending_attracted_by = ""
 	actor.invitation_reached = false

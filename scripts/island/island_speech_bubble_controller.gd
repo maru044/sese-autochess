@@ -130,12 +130,16 @@ func _blocked() -> bool:
 		or get_tree().paused or (_ui_blocked.is_valid() and _ui_blocked.call()))
 
 
-func request_interaction_line(id: int, line: String) -> void:
+func request_interaction_line(id: int, line: String, happy := false, immediate := false) -> void:
 	if _blocked():
 		return
 	var row := _home.speech_actor(id)
 	if not row.is_empty() and _in_view(row.avatar):
-		_attach(director.request_interaction(row, line), row.avatar)
+		_attach(director.request_interaction(row, line, happy or immediate), row.avatar)
+		if happy:
+			_start_reaction(row, "gift")
+			_reactions[row.actor_id].channel = "happy"
+			_reactions[row.actor_id].strength = 0.75
 
 
 func _on_resident_activity(kind: String, id: int, event_uid: String) -> void:

@@ -255,6 +255,8 @@ func _offer(turn: Dictionary, label: String, detail: String, command: Dictionary
 
 
 func _duty(args: Dictionary, turn: Dictionary) -> Dictionary:
+	if not _f.logic.token_store.is_unlocked("bitch_duty_collar"):
+		return {"error":"尚未在令牌商店解锁当番项圈"}
 	var people := _people()
 	var id := _resolve(args.actor, people)
 	if not people.has(id) or _f._phase.get_phase() == PHASE.BATTLE:
@@ -353,7 +355,7 @@ func _valid(command: Dictionary) -> bool:
 			return is_instance_valid(root) and root.get_instance_id() == command.stage
 		"duty":
 			var person: Dictionary = _people().get(command.actor,{})
-			return not person.is_empty() and person.char_id == command.character and person.duty != command.enabled
+			return _f.logic.token_store.is_unlocked("bitch_duty_collar") and not person.is_empty() and person.char_id == command.character and person.duty != command.enabled
 		"start":
 			var people := _people()
 			for i in command.ids.size():

@@ -173,7 +173,8 @@ func _start_presentation(id: int, performance: ActorPresentation, state: int) ->
 		return
 	if state == DESIRE.State.ENDURE_PAUSE:
 		play_endure_reaction(id)
-		_start_speech_activity("endure_pause", id, performance)
+		if not desire.actors[str(id)].remote_reaction:
+			_start_speech_activity("endure_pause", id, performance)
 	elif state == DESIRE.State.SOLO_MASTURBATE:
 		var seated := _home.autonomous_is_seated(id)
 		performance.seat_hips = avatar._daily_bone_world("Hips") if seated else Vector3.INF
@@ -222,6 +223,18 @@ func _sample_endure(actor: DESIRE.ActorState, performance: ActorPresentation, de
 	avatar.apply_pose_blend(delta)
 	var fraction := clampf(1.0 - actor.state_timer / DESIRE.ENDURE_TIME, 0.0, 1.0)
 	var pulse := sin(PI * fraction)
+	if actor.remote_reaction:
+		# Nudge both knees inward on the sampled pose while keeping the ankles planted.
+		var rig := avatar.skeleton
+		var bones := avatar.semantic_bones
+		var down := (rig.global_basis.inverse() * Vector3.DOWN).normalized()
+		var center := rig.get_bone_global_pose(avatar.pelvis).origin
+		for side in ["Left", "Right"]:
+			var hip := rig.get_bone_global_pose(bones[side + "UpperLeg"]).origin
+			var knee := rig.get_bone_global_pose(bones[side + "LowerLeg"]).origin
+			var inward := (center - hip).slide(down).normalized()
+			var amount := pulse * (0.04 + 0.005 * sin(9.0 * TAU * fraction))
+			avatar._place_seated_foot(side, Vector3.ZERO, down, knee - hip + inward * amount)
 	_overlay_face(avatar, 0.34 * pulse, 0.26 * pulse)
 
 

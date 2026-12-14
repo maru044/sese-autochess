@@ -7,6 +7,8 @@ const DEPLOY_ROWS := 5
 
 signal state_changed
 signal board_changed
+var token_store := preload("res://scripts/autochess/autochess_token_store.gd").new()
+
 signal transaction_finished(operation: StringName, result: Dictionary)
 
 var day := 0
@@ -65,6 +67,7 @@ func start_new_run(seed := -1) -> Dictionary:
 			pool_counts[char_id] = int(_rules.pool_copies_by_cost[cost - 1])
 		_cost_ids.append(ids)
 	_draw_offers()
+	token_store.restore_snapshot({})
 	return _finish(&"start_new_run", true, &"", {}, true)
 
 

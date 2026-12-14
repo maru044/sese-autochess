@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/clover_island.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/clover_island/clover_island.glb" id="2"]
@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://scenes/island/l2_northwest_viewing_connector.tscn" id="23_northwest_connector"]
 [ext_resource type="PackedScene" path="res://assets/clover_island/west_bridge_guardrail.glb" id="24_west_bridge_guardrail"]
 [ext_resource type="PackedScene" path="res://scenes/ui/performance_monitor.tscn" id="25_performance_monitor"]
+
+[ext_resource type="PackedScene" path="res://scenes/island/hillside_token_shop.tscn" id="26_token_shop"]
 
 [sub_resource type="ShaderMaterial" id="Material_sand_flight"]
 shader = ExtResource("11")
@@ -91,6 +93,9 @@ position = Vector3(51.2, 0, 51.2)
 pavilion = NodePath("../Pavilion")
 
 [node name="NorthwestViewingConnector" parent="Landscape/Structures" instance=ExtResource("23_northwest_connector")]
+position = Vector3(51.2, 0, 51.2)
+
+[node name="HillsideTokenShop" parent="Landscape/Structures" instance=ExtResource("26_token_shop")]
 position = Vector3(51.2, 0, 51.2)
 
 [node name="ShoreSpawn" type="Marker3D" parent="Landscape/Structures"]

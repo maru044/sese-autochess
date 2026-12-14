@@ -185,8 +185,8 @@ func request_corpse_carry(speaker: Dictionary) -> Dictionary:
 		{"target": String(speaker.get("target_name", "")), "zone_id": String(speaker.get("zone_id", "b1_spa"))}, true)
 
 
-func request_interaction(speaker: Dictionary, line: String) -> Dictionary:
-	if not can_request(str(speaker.get("actor_id", ""))):
+func request_interaction(speaker: Dictionary, line: String, immediate := false) -> Dictionary:
+	if not can_request(str(speaker.get("actor_id", "")), immediate):
 		return {}
 	return _show(speaker, "", line, "calm", {}, true)
 

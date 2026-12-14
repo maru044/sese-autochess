@@ -77,6 +77,7 @@ var _time_in_deep_water := 0.0
 @onready var island_model: Node3D = $Landscape/IslandGeometry
 @onready var vegetation: ISLAND_VEGETATION = $Landscape/Vegetation
 @onready var pavilion: Node3D = $Landscape/Structures/Pavilion
+@onready var hillside_token_shop = $Landscape/Structures/HillsideTokenShop
 @onready var shore_spawn: Marker3D = $Landscape/Structures/ShoreSpawn
 @onready var central_courtyard: Node3D = get_node_or_null("Landscape/Structures/CentralCourtyard")
 @onready var sand_grains: SAND_GRAINS = $Gameplay/SandGrains
@@ -84,6 +85,7 @@ var _time_in_deep_water := 0.0
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
+		ground_samples = FileAccess.get_file_as_bytes(ISLAND_BED).to_float32_array()
 		set_process(false)
 		set_physics_process(false)
 		player = PLAYER_SCENE.instantiate()
@@ -131,11 +133,33 @@ func _exit_tree() -> void:
 	super._exit_tree()
 
 
+func _on_token_transaction(operation: StringName, result: Dictionary, controller: SUMMONING_SHOP, phase: AUTOCHESS_DAY_PHASE) -> void:
+	if not result.ok:
+		return
+	if operation == &"start_new_run" and _escape_menu.token_shop_open():
+		_escape_menu.token_shop_keeper.dismiss()
+	if operation == &"record_battle_outcome" and result.applied and result.won:
+		var shop := controller.shop_system
+		if phase.get_phase() == AUTOCHESS_DAY_PHASE.Phase.BATTLE or shop.battle_roster_locked:
+			shop.token_store.award_battle_victory(shop.day)
+
+
+func _sync_aroma(autonomous: AUTONOMOUS_H, controller: SUMMONING_SHOP) -> void:
+	autonomous.desire.aroma_active = controller.shop_system.token_store.aroma_enabled
+
+
+func _show_token_reward(_day: int, _total: int) -> void:
+	_escape_menu.show_checkpoint_notice("战斗胜利 · 获得 1 枚四叶草令牌")
+
+
 func _attach_autochess() -> void:
 	var controller := $Landscape/Structures/SummoningShop/ShopController as SUMMONING_SHOP
 	controller.bind_player(player)
 	var shop := controller.shop_system
 	var day_phase := AUTOCHESS_DAY_PHASE.new()
+	shop.transaction_finished.connect(_on_token_transaction.bind(controller, day_phase))
+	shop.token_store.token_awarded.connect(_show_token_reward)
+	_escape_menu.bind_debug_console(shop.token_store)
 	var flags := OS.get_cmdline_user_args()
 	var fixed_waves := flags.has("--fixed-waves") or flags.has("--fixed-wave")
 	for flag in flags:
@@ -183,6 +207,7 @@ func _attach_autochess() -> void:
 				if result.ok:
 					_queue_autochess_save())
 			day_phase.phase_changed.connect(func(_previous, _next, _day): _queue_autochess_save())
+			shop.token_store.changed.connect(_queue_autochess_save)
 			board_view.enemy_difficulty_changed.connect(_queue_autochess_save)
 			if launch.mode == "new_game":
 				_queue_autochess_save()
@@ -258,11 +283,15 @@ func _attach_autochess() -> void:
 		_h_interaction.assignment_changed.connect(func(active):
 			_spa_recovery.set_external_input_lock(active or terminal.is_open()))
 	var f_interact := F_INTERACTION.new()
+	var mount := ESCAPE_MENU.MOUNT.new()
+	mount.name = "IslandCentaurMount"
+	add_child(mount)
+	_escape_menu.mount = mount
 	var board_carry := BOARD_CARRY.new()
 	board_carry.name = "IslandBoardCarry"
 	add_child(board_carry)
 	board_carry.bind(shop, board_view, residents, day_phase, player, func() -> bool:
-		return (terminal.is_open() or _h_interaction.assignment_active or _escape_menu.is_open()
+		return (mount.active() or terminal.is_open() or _h_interaction.assignment_active or _escape_menu.blocks_world_input()
 			or f_interact.is_ui_open() or (is_instance_valid(_daily_interaction) and _daily_interaction.has_activity())))
 	_escape_menu.board_carry = board_carry
 	terminal.open_changed.connect(func(open: bool):
@@ -277,7 +306,7 @@ func _attach_autochess() -> void:
 	add_child(tactile)
 	tactile.bind(player, residents, day_phase, [residents, controller, _battle_director, _h_interaction],
 		func() -> bool:
-			return (terminal.is_open() or _h_interaction.assignment_active or _escape_menu.is_open()
+			return (mount.active() or terminal.is_open() or _h_interaction.assignment_active or _escape_menu.blocks_world_input()
 				or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()))
 	terminal.open_changed.connect(func(open: bool):
 		if open:
@@ -289,8 +318,10 @@ func _attach_autochess() -> void:
 	var autonomous := AUTONOMOUS_H.new()
 	autonomous.name = "IslandAutonomousH"
 	add_child(autonomous)
+	shop.token_store.changed.connect(_sync_aroma.bind(autonomous, controller))
+	autonomous.desire.aroma_active = shop.token_store.aroma_enabled
 	autonomous.bind(residents, _h_interaction, tactile, day_phase, shop, player,
-		func() -> bool: return terminal.is_open() or _escape_menu.is_open() or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open())
+		func() -> bool: return mount.active() or terminal.is_open() or _escape_menu.blocks_world_input() or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open())
 
 	var speech := SPEECH_BUBBLES.new()
 	speech.name = "IslandSpeechBubbles"
@@ -300,7 +331,7 @@ func _attach_autochess() -> void:
 	add_child(f_interact)
 	f_interact.bind(player, residents, _h_interaction, autonomous, day_phase, shop,
 		controller, _spa_recovery, tactile, speech,
-		func() -> bool: return terminal.is_open() or _escape_menu.is_open() or board_carry.is_busy() or signal_mag.is_open(), _battle_director)
+		func() -> bool: return terminal.is_open() or _escape_menu.blocks_world_input() or board_carry.is_busy() or signal_mag.is_open(), _battle_director)
 	_escape_menu.f_interaction = f_interact
 	var tools := ASSISTANT_TOOLS.new()
 	tools.name = "IslandAssistantTools"
@@ -320,15 +351,28 @@ func _attach_autochess() -> void:
 	controller.assistant_requested.connect(f_interact.open_assistant)
 	_escape_menu.assistant_requested.connect(f_interact.open_assistant)
 	_escape_menu.signal_magazine = signal_mag
+	var keeper := ESCAPE_MENU.KEEPER.new()
+	keeper.name = "TokenShopKeeper"
+	hillside_token_shop.add_child(keeper)
+	mount.bind(player, day_phase, shop.token_store, _mount_floor, func() -> bool:
+		return terminal.is_open() or _escape_menu.blocks_world_input() or f_interact.is_ui_open() or _h_interaction.assignment_active \
+			or board_carry.is_busy() or signal_mag.is_open() or signal_mag.has_active_task() or _h_interaction.master_service_committed() or tactile.has_contact_session() \
+			or (is_instance_valid(_daily_interaction) and _daily_interaction.has_activity()))
+	keeper.summon_amber = mount.recall
+	keeper.bind(player, day_phase, func() -> bool:
+		return (mount.active() or terminal.is_open() or _escape_menu.blocks_world_input() or _h_interaction.assignment_active
+			or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()
+			or (is_instance_valid(_daily_interaction) and _daily_interaction.has_activity())), shop.token_store)
+	_escape_menu.token_shop_keeper = keeper
 	signal_mag.bind(player, residents, _h_interaction, autonomous, day_phase, _daily_interaction, f_interact,
 		func() -> bool:
-			return (terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active
+			return (mount.active() or terminal.is_open() or _escape_menu.blocks_world_input() or _h_interaction.assignment_active
 				or f_interact.is_ui_open() or board_carry.is_busy()),
 		speech)
 	tactile.resident_contact_requested.connect(signal_mag.on_tactile_requested)
-	controller.f_ui_blocked = func() -> bool: return f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()
+	controller.f_ui_blocked = func() -> bool: return _escape_menu.token_shop_open() or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()
 	_battle_director.f_ui_blocked = func() -> bool:
-		return terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active or f_interact.is_ui_open() or signal_mag.is_open()
+		return terminal.is_open() or _escape_menu.blocks_world_input() or _h_interaction.assignment_active or f_interact.is_ui_open() or signal_mag.is_open()
 	signal_mag.open_changed.connect(func(open: bool):
 		if open:
 			tactile.interrupt()
@@ -355,7 +399,7 @@ func _attach_autochess() -> void:
 
 	speech.bind(residents, autonomous, _h_interaction, tactile, _spa_recovery, player, day_phase, shop,
 		func() -> bool:
-			return (terminal.is_open() or _escape_menu.is_open() or _h_interaction.assignment_active
+			return (terminal.is_open() or _escape_menu.blocks_world_input() or _h_interaction.assignment_active
 				or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()))
 	board_carry.unit_placed.connect(func(id: int): speech.request_interaction_line(id, "这格正合适。"))
 	terminal.open_changed.connect(func(open: bool):
@@ -1159,6 +1203,8 @@ func _build_ground(sand: ShaderMaterial, _sand_palette: Dictionary) -> void:
 		"dynamic_water": true,
 	})
 	for mesh: MeshInstance3D in island_model.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name == &"IslandTerrain":
+			hillside_token_shop.cut_terrain_mesh(mesh)
 		mesh.create_trimesh_collision()
 		if mesh.name == &"IslandTerrain":
 			mesh.material_override = sand
@@ -1403,7 +1449,8 @@ func _build_footprint_surface(terrain: MeshInstance3D, sand: ShaderMaterial) -> 
 	heights.resize(side * side)
 	for row in side:
 		for column in side:
-			heights[row * side + column] = _ground_height(Vector2(column, row) * TERRAIN_GRID_STEP)
+			var point := Vector2(column, row) * TERRAIN_GRID_STEP
+			heights[row * side + column] = hillside_token_shop.fit_footprint_height(point, _ground_height(point))
 	for surface in terrain.mesh.get_surface_count():
 		var arrays := terrain.mesh.surface_get_arrays(surface)
 		if arrays[Mesh.ARRAY_COLOR] == null:
@@ -1487,12 +1534,21 @@ func _update_footprint_surface() -> void:
 
 func _build_scenery() -> void:
 	vegetation.build(_ground_height, ISLAND_SIZE, island_sand_material, pavilion, coast_paint)
+	hillside_token_shop.reseat_planting(vegetation, _ground_height)
+	hillside_token_shop.fit_existing_grass(vegetation.get_node("Grass"), _ground_height)
 
 
 func _player_spawn() -> Vector2:
 	if shore_spawn != null:
 		return Vector2(shore_spawn.global_position.x, shore_spawn.global_position.z)
 	return Vector2(53.94, 48.29)
+
+
+func _mount_floor(point: Vector2) -> float:
+	var y: float = hillside_token_shop.fit_footprint_height(point, _ground_height(point))
+	if DisplayServer.get_name() != "headless" and y < simulation.tide + 0.05:
+		return -INF
+	return y
 
 
 func _ground_height(point: Vector2) -> float:

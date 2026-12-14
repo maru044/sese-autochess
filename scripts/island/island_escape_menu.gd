@@ -16,6 +16,12 @@ signal assistant_requested
 var daily_interaction: DAILY
 var spa_recovery: SPA_RECOVERY
 var board_carry: BOARD_CARRY
+const KEEPER := preload("res://scripts/island/token_shop_keeper.gd")
+var token_shop_keeper: KEEPER
+const DEBUG_CONSOLE := preload("res://scripts/island/island_debug_console.gd")
+var _debug_console: DEBUG_CONSOLE
+const MOUNT := preload("res://scripts/island/island_centaur_mount_controller.gd")
+var mount: MOUNT
 var f_interaction: Node = null
 var signal_magazine: SIGNAL_MAGAZINE
 var _player: PLAYER
@@ -39,6 +45,7 @@ var _slots: Array[Control] = []
 var _cover: Control
 var _time: Label
 var _economy: Label
+var _aroma: Button
 var _status: Label
 var _save_status: Label
 var _save_toast: Control
@@ -70,7 +77,31 @@ func is_open() -> bool:
 	return is_instance_valid(_screen) and _screen.visible
 
 
+func bind_debug_console(store) -> void:
+	if not OS.is_debug_build():
+		return
+	_debug_console = DEBUG_CONSOLE.new()
+	_debug_console.name = "DebugConsole"
+	# Stay above the merchant modal (110) while keeping one hotkey router.
+	var overlay := CanvasLayer.new()
+	overlay.name = "DebugConsoleOverlay"
+	overlay.layer = 150
+	add_child(overlay)
+	overlay.add_child(_debug_console)
+	_debug_console.bind(store)
+
+
+func blocks_world_input() -> bool:
+	return is_open() or token_shop_open() or (is_instance_valid(_debug_console) and _debug_console.visible)
+
+
+func token_shop_open() -> bool:
+	return is_instance_valid(token_shop_keeper) and token_shop_keeper.is_open()
+
+
 func toggle_tactics() -> void:
+	if token_shop_open():
+		return
 	if not is_instance_valid(_terminal) or is_open():
 		return
 	if not _terminal.is_open():
@@ -86,11 +117,44 @@ func toggle_tactics() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_debug_console):
+		if event is InputEventKey:
+			var toggle: bool = event.physical_keycode == KEY_QUOTELEFT or event.keycode in [KEY_QUOTELEFT, KEY_ASCIITILDE] or event.unicode == 126
+			if toggle or (_debug_console.visible and event.is_action("ui_cancel")):
+				get_viewport().set_input_as_handled()
+				if event.pressed and not event.echo:
+					if _debug_console.visible:
+						_debug_console.close()
+					elif not is_instance_valid(f_interaction) or not f_interaction.is_ui_open():
+						if is_instance_valid(_player):
+							_player.dragging_camera = false
+						_debug_console.open()
+				return
+		if _debug_console.visible:
+			return # Let the console's text field and buttons handle GUI input.
 	if _route_cancel(event, get_viewport()):
+		return
+	if token_shop_open():
+		if event is InputEventKey or (event is InputEventMouseButton and event.button_index != MOUSE_BUTTON_LEFT):
+			get_viewport().set_input_as_handled()
 		return
 	if is_open():
 		_menu_input(event)
 		return
+	if is_instance_valid(mount) and mount.active():
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and not _terminal.is_open() and not f_interaction.is_ui_open():
+			var hotkey: Key = event.physical_keycode if event.physical_keycode else event.keycode
+			if hotkey in [KEY_F, KEY_Q, KEY_H, KEY_E, KEY_SPACE, KEY_R, KEY_G, KEY_X]:
+				if event.pressed and not event.echo:
+					if hotkey == KEY_E:
+						mount.interact()
+					elif hotkey == KEY_SPACE:
+						mount.jump()
+				get_viewport().set_input_as_handled()
+				return
 	if is_instance_valid(signal_magazine) and signal_magazine.route_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -129,6 +193,9 @@ func _input(event: InputEvent) -> void:
 		assistant_requested.emit()
 		get_viewport().set_input_as_handled()
 		return
+	if key == KEY_E and is_instance_valid(mount) and mount.interact():
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(board_carry) and board_carry.handle_key(key):
 		get_viewport().set_input_as_handled()
 		return
@@ -139,6 +206,9 @@ func _input(event: InputEvent) -> void:
 		if key == KEY_Q and spa_recovery.master_body != 0:
 			get_viewport().set_input_as_handled()
 			return
+	if key == KEY_E and is_instance_valid(token_shop_keeper) and token_shop_keeper.press_interact():
+		get_viewport().set_input_as_handled()
+		return
 	if not is_instance_valid(daily_interaction):
 		return
 	if is_instance_valid(_interaction) and (_interaction.assignment_active or not _interaction.get_master_anchor().is_empty()):
@@ -164,6 +234,9 @@ func _route_cancel(event: InputEvent, viewport: Viewport) -> bool:
 
 
 func _back() -> void:
+	if token_shop_open():
+		token_shop_keeper.dismiss()
+		return
 	if is_open():
 		_resume()
 		return
@@ -173,6 +246,9 @@ func _back() -> void:
 		return
 	if is_instance_valid(_terminal) and _terminal.is_open():
 		_terminal.set_open(false)
+		return
+	if is_instance_valid(mount) and mount.active():
+		_show_confirmation()
 		return
 	if is_instance_valid(board_carry) and board_carry.interrupt():
 		return
@@ -324,6 +400,8 @@ func _build_help(page: Control) -> void:
 	])
 	_help_group(stack, "03  商店、布阵与战斗", [
 		["T", "进入下一时段；也可点击右上角按钮"],
+		["骑乘安柏", "E 上下马，S 倒退，W / A / D 移动，Shift 疾驰，空格跳跃"],
+		["令牌商店：E", "在柜台外面向砂糖，打开四叶草令牌商店"],
 		["商店：E / F", "刷新台：E 刷新，F 买经验；对准商品按 E 购买"],
 		["Tab", "打开或关闭布阵面板；也可点击右上的「布阵」"],
 		["棋盘：Q", "空棋格打开备战席速选；有棋子则搬起，再按 Q 放置"],
@@ -364,6 +442,8 @@ func _build_pause(page: Control) -> void:
 	_economy = STYLE.title(page, "", 425, 135, 320, 42, 22, UI.SECONDARY)
 	UI.button(page, "继续游戏", Rect2(425,195,323,58), _resume, 28, UI.PINK, false, 19).name = "ContinueGame"
 	UI.button(page, "游戏助手 [M]", Rect2(425,260,323,50), _resume_assistant, 23).name = "OpenAssistant"
+	_aroma = UI.button(page, "", Rect2(8,245,192,44), _toggle_aroma, 19)
+	_aroma.hide()
 	STYLE.line(page, Rect2(0,318,748,1))
 	STYLE.title(page, "返回标题时会自动保存进度", 0,335,720,40,21,UI.SECONDARY)
 	UI.button(page, "返回标题界面", Rect2(0,390,370,68), title_requested.emit, 26).name = "ReturnTitle"
@@ -378,7 +458,18 @@ func _resume_assistant() -> void:
 	assistant_requested.emit()
 
 
+func _toggle_aroma() -> void:
+	if not is_instance_valid(token_shop_keeper):
+		return
+	var store := token_shop_keeper.store
+	store.set_aroma_enabled(not store.aroma_enabled)
+	_update_pause()
+
+
 func _update_pause() -> void:
+	_aroma.visible = is_instance_valid(token_shop_keeper) and token_shop_keeper.store.is_unlocked("aphrodisiac_aroma")
+	if _aroma.visible:
+		_aroma.text = "关闭催情香薰" if token_shop_keeper.store.aroma_enabled else "开启催情香薰"
 	var phase := 0
 	if is_instance_valid(_terminal) and _terminal._shop and _terminal._day_phase:
 		var shop := _terminal._shop

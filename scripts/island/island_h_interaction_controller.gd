@@ -164,6 +164,8 @@ func can_assign() -> bool:
 
 
 func set_assignment_mode(active: bool) -> bool:
+	if active and is_instance_valid(_player) and _player.is_riding_amber:
+		return false
 	if active and (not can_assign() or (_terminal != null and _terminal.is_open())):
 		return false
 	if assignment_active == active:
@@ -372,6 +374,8 @@ func _prepare_performance(anchor_id: String, anim_id: String, operator_ids: Arra
 	if fit.is_empty():
 		return {"ok": false, "reason": "incompatible"}
 	var wants_master := MASTER_ID in operator_ids
+	if wants_master and is_instance_valid(_player) and _player.is_riding_amber:
+		return {"ok":false,"reason":"master_busy"}
 	var replacing_master := wants_master and not _master_anchor.is_empty() and _master_anchor != anchor_id
 	if not _has_manual_capacity(anchor_id, replacing_master):
 		return {"ok": false, "reason": "capacity"}

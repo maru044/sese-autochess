@@ -1185,7 +1185,7 @@ func _scan_aim(player_point: Vector3, origin: Vector3, direction: Vector3, check
 func can_begin_master_carry(id: int) -> bool:
 	var body: Body = bodies.get(id)
 	return (_running and master_body == 0 and body != null and is_instance_valid(body.model)
-		and not body.transfer_from.is_finite() and body.wet_time <= 0.0 and is_instance_valid(_player)
+		and not body.transfer_from.is_finite() and body.wet_time <= 0.0 and is_instance_valid(_player) and not _player.is_riding_amber
 		and body.model.get_hips_world_position().distance_to(_player.global_position + Vector3.UP * 0.45) <= DRAG_RANGE)
 
 
@@ -1291,7 +1291,7 @@ func set_external_input_lock(active: bool) -> void:
 
 func _input_blocked() -> bool:
 	return _external_input_lock or (_shop_interact.is_valid() and bool(_shop_interact.call())) or (
-		is_instance_valid(_player) and (_player.tactical_input_locked or _player.is_h_performance_view_active()
+		is_instance_valid(_player) and (_player.is_riding_amber or _player.tactical_input_locked or _player.is_h_performance_view_active()
 			or _player.daily_walk_target.is_finite()))
 
 

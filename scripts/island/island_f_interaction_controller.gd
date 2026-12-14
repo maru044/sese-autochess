@@ -88,6 +88,8 @@ func bind(player: PLAYER, residents: RESIDENTS, h_interaction: H_CTRL, autonomou
 	_autonomous = autonomous
 	_phase = phase
 	_shop = shop
+	if shop != null:
+		logic.token_store = shop.token_store
 	_shop_controller = shop_controller
 	_spa_recovery = spa_recovery
 	_tactile = tactile
@@ -157,6 +159,11 @@ func close_interaction_ui() -> void:
 
 func _on_phase_changed(_old_phase: int, new_phase: int, _day_index: int) -> void:
 	close_interaction_ui()
+	if is_instance_valid(_autonomous):
+		for id: int in logic.remote_eggs:
+			var actor: DESIRE.ActorState = _autonomous.desire.actors.get(str(id))
+			if actor != null and actor.remote_reaction:
+				_autonomous.interrupt_actor(id)
 	logic.clear_bitch_duty()
 	if new_phase in [DAY_PHASE.Phase.BATTLE_PREP, DAY_PHASE.Phase.BATTLE, DAY_PHASE.Phase.MORNING_SHOP]:
 		release_all_followers()
@@ -233,6 +240,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_poll_tactile_memory()
 	_step_bitch_duty_desire(delta)
+	_step_remote_eggs(delta)
 	_prune_followers()
 
 	if _menu_open or (is_instance_valid(llm_panel) and llm_panel.visible):
@@ -277,6 +285,8 @@ func _process(delta: float) -> void:
 
 
 func _is_externally_blocked() -> bool:
+	if is_instance_valid(_player) and _player.is_riding_amber:
+		return true
 	if is_instance_valid(_shop_controller) and _shop_controller.has_refresh_focus():
 		return true
 	if _external_blocked.is_valid() and bool(_external_blocked.call()):
@@ -305,6 +315,31 @@ func _poll_tactile_memory() -> void:
 		logic.record_tactile(owner_id, false, _clock)
 		_prior_tactile_id = owner_id
 	_prior_tactile_climax = is_climax
+
+
+func _step_remote_eggs(delta: float) -> void:
+	if logic.remote_eggs.is_empty() or not is_instance_valid(_autonomous):
+		return
+	if _phase.get_phase() == DAY_PHASE.Phase.BATTLE:
+		logic.remote_eggs.clear()
+		return
+	var roster := {}
+	for id: int in logic.remote_eggs.keys():
+		var egg: Dictionary = logic.remote_eggs[id]
+		egg.remaining -= delta
+		if egg.remaining > 0:
+			continue
+		egg.remaining = logic.rng.randf_range(8.0, 12.0)
+		if roster.is_empty():
+			roster = _residents.autonomous_roster()
+		var row: Dictionary = roster.get(id, {})
+		if row.is_empty() or row.char_id != egg.char_id:
+			logic.remote_eggs.erase(id)
+			continue
+		if not row.present or not row.eligible or row.control_owner != &"" or not _h_interaction.find_actor_group(id).is_empty():
+			continue
+		if _autonomous.desire.remote_pulse(str(id)) and is_instance_valid(_speech):
+			_speech.request_interaction_line(id, "唔，等我缓一缓。", false, true)
 
 
 func _step_bitch_duty_desire(delta: float) -> void:
@@ -755,6 +790,10 @@ func _lookup_unit_catalog(char_id: String) -> Dictionary:
 
 
 func open_menu_for_target(target: Dictionary) -> void:
+	if is_instance_valid(_player) and _player.is_riding_amber:
+		return
+	if _external_blocked.is_valid() and _external_blocked.call():
+		return
 	var live := _resolve_live_target(target,true)
 	if live.is_empty():
 		_hover_target = {}
@@ -906,7 +945,13 @@ func _refresh_menu_ui(rebuild := true) -> void:
 		if act.id == "honban_h":
 			_honban_button = btn
 
+	if _can_give_gift(_active_target):
+		_action_box.add_child(_make_menu_button("赠送精致礼盒（余 %d）" % logic.token_store.gift_count, _use_item.bind("gift_box", id)))
 	_rebuild_items_drawer(id)
+
+
+func _can_give_gift(target: Dictionary) -> bool:
+	return logic.token_store.gift_count > 0 and target.get("mode") in ["villa_resident", "board_unit"] and _phase.get_phase() != DAY_PHASE.Phase.BATTLE and int(target.instance_id) > 0
 
 
 func _rebuild_items_drawer(id: int) -> void:
@@ -918,6 +963,11 @@ func _rebuild_items_drawer(id: int) -> void:
 		return
 	_items_box.add_child(_make_menu_button("🍰 催情小甜点（性欲 +45）", _use_item.bind("dessert", id)))
 	_items_box.add_child(_make_menu_button("🧊 冰镇薄荷水（清除贤者时间）", _use_item.bind("mint_water", id)))
+	if logic.token_store.is_unlocked("remote_egg"):
+		var caption := "关闭跳蛋" if logic.remote_eggs.has(id) else "开启跳蛋"
+		_items_box.add_child(_make_menu_button(caption, _use_item.bind("remote_egg", id)))
+	if not logic.token_store.is_unlocked("bitch_duty_collar"):
+		return
 	var collar_lbl := "🎀 摘下当番项圈（结束母狗当番）" if logic.is_bitch_duty(id) else "🎀 佩戴当番项圈（母狗当番 · 本番 +50）"
 	_items_box.add_child(_make_menu_button(collar_lbl, _use_item.bind("collar", id)))
 
@@ -1114,7 +1164,16 @@ func _trigger_matchmake_yuri(partner_id: int, target_id: int, pos: Vector3) -> v
 
 func _use_item(item_id: String, target_id: int) -> void:
 	var live := _resolve_live_target(_active_target,true)
-	if live.is_empty() or target_id <= 0 or live.instance_id != target_id or live.mode != "villa_resident":
+	if live.is_empty() or target_id <= 0 or live.instance_id != target_id or _phase.get_phase() == DAY_PHASE.Phase.BATTLE:
+		close_menu()
+		return
+	if item_id == "gift_box":
+		if _can_give_gift(live) and logic.token_store.consume_gift(live.char_id, _shop.day):
+			_queue_speech(target_id, "好漂亮的礼盒，谢谢主人！", true)
+			_show_feedback("%s收下了礼盒，本番配合度加成已达 +%d。" % [live.display_name, logic.token_store.get_honban_bonus(live.char_id)])
+			_refresh_menu_ui()
+		return
+	if live.mode != "villa_resident":
 		close_menu()
 		return
 	_active_target = live
@@ -1130,7 +1189,16 @@ func _use_item(item_id: String, target_id: int) -> void:
 				if cleared:
 					_queue_speech(target_id, "好清爽，谢谢。")
 				_show_feedback("🧊 已喝下冰镇薄荷水，贤者时间已清除！" if cleared else "🧊 她喝了口冰镇薄荷水，现在本来就精力充沛哦~")
+		"remote_egg":
+			if not logic.token_store.is_unlocked(item_id):
+				return
+			if logic.remote_eggs.has(target_id):
+				logic.remote_eggs.erase(target_id)
+			else:
+				logic.remote_eggs[target_id] = {"char_id":live.char_id, "remaining":logic.rng.randf_range(8.0,12.0)}
 		"collar":
+			if not logic.token_store.is_unlocked("bitch_duty_collar"):
+				return
 			var next_duty := not logic.is_bitch_duty(target_id)
 			logic.set_bitch_duty(target_id, next_duty)
 			_queue_speech(target_id, "我知道了。" if next_duty else "嗯，收好了。")
@@ -1138,16 +1206,16 @@ func _use_item(item_id: String, target_id: int) -> void:
 	_refresh_menu_ui()
 
 
-func _queue_speech(id: int, line: String) -> void:
-	if is_instance_valid(_speech):
-		_pending_speech = {"id": id, "line": line, "expires": _clock + 7.0}
+func _queue_speech(id: int, line: String, happy := false) -> void:
+	if is_instance_valid(_speech) and (happy or not _pending_speech.get("happy", false)):
+		_pending_speech = {"id": id, "line": line, "happy":happy, "expires": _clock + 7.0}
 
 
 func _flush_speech() -> void:
 	if _pending_speech.is_empty():
 		return
-	if _clock < float(_pending_speech.expires) and is_instance_valid(_speech):
-		_speech.request_interaction_line(int(_pending_speech.id), str(_pending_speech.line))
+	if (_pending_speech.happy or _clock < float(_pending_speech.expires)) and is_instance_valid(_speech):
+		_speech.request_interaction_line(int(_pending_speech.id), str(_pending_speech.line), _pending_speech.happy)
 	_pending_speech.clear()
 
 
@@ -1200,6 +1268,7 @@ func build_llm_context(target: Dictionary) -> Dictionary:
 		"dialogue_location": loc,
 		"current_activity": str(target.get("activity_label", "")),
 		"desire_state": desire_desc,
+		"gift_memory": "今天刚收到主人送的精致礼盒，对主人的亲密提议格外配合。" if _shop != null and logic.token_store.recent_gift_chars.get(target.get("char_id", ""), 0) == _shop.day and _shop.day > 0 else "",
 		"bitch_duty_state": "当前佩戴当番项圈，处于【母狗当番】发情配合状态" if logic.is_bitch_duty(id) else "",
 		"h_partner_and_action": h_desc,
 		"recent_tactile_memory": tac_desc,
