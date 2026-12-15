@@ -52,6 +52,13 @@ const AMBIENCE := {"outside": Vector2(-9,-14), "terrace":Vector2(-12,-16),
 	"inside":Vector2(-20,-25), "basement":Vector2(-32,-38)}
 const H_VOICE_MAX_DIST := 22.0
 const H_VOICE_MAX_DIST_SQ := 484.0
+const VOICE_ROOT := "res://assets/audio/voice/"
+const VOICE_INDEX_PATH := "res://data/autochess/villa_bubble_tts.json"
+const VOICE_GAIN_DB := 0.0
+const VOICE_MAX_DIST := 18.0
+const VOICE_MAX_DIST_SQ := 324.0
+const VOICE_CONCURRENCY := 2
+const VOICE_CACHE_LIMIT := 96
 const SILENCE := -72.0
 const SPEAKER_TARGET_LUFS := -22.0
 const SPEAKER_PAUSE_MIN := 25.0
@@ -80,6 +87,10 @@ var _available := {}
 var _active: Array[Dictionary] = []
 var _loops := {}
 var _speakers := {}
+var _voice_index := {}
+var _voice_cache := {}
+var _voice_cache_order: Array[String] = []
+var _bubble_voices: Array[Dictionary] = []
 var _cooldowns := {}
 var _variants := {}
 var _clock := 0.0
@@ -221,6 +232,7 @@ func set_phase(next: int) -> void:
 	in_battle = next == DAY.Phase.BATTLE
 	if in_battle:
 		_voices.clear()
+		stop_bubble_voices(true)
 		for slot in _active:
 			if slot.family == "h":
 				slot.fading = true
@@ -561,6 +573,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(listener) and is_instance_valid(residents):
 		_world_step(delta)
 	_speaker_step(delta)
+	_bubble_voice_step(delta)
 	_voice_step()
 	for key in _cooldowns.keys():
 		if _clock>=_cooldowns[key]:
@@ -587,6 +600,7 @@ func stop_all() -> void:
 		_release(slot)
 	for loop in _loops.values():
 		_release(loop)
+	stop_bubble_voices(false)
 	for sp in _speakers.values():
 		sp.player.stop()
 		sp.player.volume_db = SILENCE
@@ -632,3 +646,154 @@ func audition(key: String) -> bool:
 	if key == "board_glass":
 		_shot("glass",Vector3.INF,0.0,"",true)
 	return _shot(key,Vector3.INF,0.0,"",true)
+
+
+func _ensure_voice_index() -> void:
+	if not _voice_index.is_empty():
+		return
+	if not FileAccess.file_exists(VOICE_INDEX_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(VOICE_INDEX_PATH))
+	if not parsed is Dictionary:
+		return
+	var sections: Dictionary = parsed.get("sections", {})
+	for arr in sections.values():
+		if not arr is Array:
+			continue
+		for item in arr:
+			if item is Dictionary and item.has("bubble") and item.has("id"):
+				_voice_index[String(item.bubble)] = String(item.id)
+
+
+func _load_voice_stream(path: String) -> AudioStream:
+	if _voice_cache.has(path):
+		_voice_cache_order.erase(path)
+		_voice_cache_order.append(path)
+		return _voice_cache[path]
+	if not ResourceLoader.exists(path):
+		return null
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return null
+	if stream is AudioStreamOggVorbis:
+		stream.loop = false
+	_voice_cache[path] = stream
+	_voice_cache_order.append(path)
+	while _voice_cache_order.size() > VOICE_CACHE_LIMIT:
+		var oldest: String = _voice_cache_order.pop_front()
+		_voice_cache.erase(oldest)
+	return stream
+
+
+func play_bubble_voice(char_id: String, actor_id: String, raw_text: String, avatar: Node3D = null) -> bool:
+	if in_battle or char_id.is_empty() or raw_text.is_empty():
+		return false
+	_ensure_voice_index()
+	var line_id: String = _voice_index.get(raw_text, "")
+	if line_id.is_empty():
+		if ResourceLoader.exists(VOICE_ROOT + char_id + "/" + raw_text + ".ogg"):
+			line_id = raw_text
+		else:
+			return false
+	var spatial := is_instance_valid(avatar)
+	if spatial and is_instance_valid(listener):
+		if avatar.global_position.distance_squared_to(listener.global_position) > VOICE_MAX_DIST_SQ:
+			return false
+	var path := VOICE_ROOT + char_id + "/" + line_id + ".ogg"
+	var stream := _load_voice_stream(path)
+	if stream == null:
+		return false
+	for i in range(_bubble_voices.size() - 1, -1, -1):
+		if String(_bubble_voices[i].actor_id) == actor_id and not actor_id.is_empty():
+			var old_slot: Dictionary = _bubble_voices[i]
+			if is_instance_valid(old_slot.player):
+				old_slot.player.stop()
+				old_slot.player.queue_free()
+			_bubble_voices.remove_at(i)
+	if _bubble_voices.size() >= VOICE_CONCURRENCY:
+		return false
+	var player: Node
+	if spatial:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.bus = &"Voice"
+		p3.max_distance = VOICE_MAX_DIST
+		p3.unit_size = 6.5
+		p3.max_db = VOICE_GAIN_DB + 3.0
+		p3.volume_db = VOICE_GAIN_DB
+		p3.position = avatar.global_position + Vector3(0.0, 1.45, 0.0)
+		p3.stream = stream
+		add_child(p3)
+		if not _headless:
+			p3.play()
+		player = p3
+	else:
+		var p2 := AudioStreamPlayer.new()
+		p2.bus = &"Voice"
+		p2.volume_db = VOICE_GAIN_DB
+		p2.stream = stream
+		add_child(p2)
+		if not _headless:
+			p2.play()
+		player = p2
+	_bubble_voices.append({
+		"player": player,
+		"avatar": avatar,
+		"actor_id": actor_id,
+		"char_id": char_id,
+		"line_id": line_id,
+		"remaining": maxf(0.2, stream.get_length()),
+		"fading": false,
+	})
+	played.emit("voice:" + char_id + ":" + line_id, path, VOICE_GAIN_DB)
+	return true
+
+
+func stop_bubble_voices(fade := true) -> void:
+	for i in range(_bubble_voices.size() - 1, -1, -1):
+		var slot: Dictionary = _bubble_voices[i]
+		if fade and not _headless:
+			slot.fading = true
+		else:
+			if is_instance_valid(slot.player):
+				slot.player.stop()
+				slot.player.queue_free()
+			_bubble_voices.remove_at(i)
+
+
+func _bubble_voice_step(delta: float) -> void:
+	for i in range(_bubble_voices.size() - 1, -1, -1):
+		var slot: Dictionary = _bubble_voices[i]
+		var player: Node = slot.player
+		if not is_instance_valid(player):
+			_bubble_voices.remove_at(i)
+			continue
+		slot.remaining = float(slot.remaining) - delta
+		if player is AudioStreamPlayer3D and is_instance_valid(slot.avatar):
+			player.position = slot.avatar.global_position + Vector3(0.0, 1.45, 0.0)
+		if bool(slot.fading) or in_battle:
+			player.volume_db = float(player.volume_db) - delta * 240.0
+		var done: bool = float(player.volume_db) <= SILENCE \
+			or (_headless and float(slot.remaining) <= 0.0) \
+			or (not _headless and not player.playing)
+		if done:
+			player.stop()
+			player.queue_free()
+			_bubble_voices.remove_at(i)
+
+
+func preview_voice(char_id: String, line_id := "") -> String:
+	var target_id := line_id
+	if target_id.is_empty():
+		var dir_path := VOICE_ROOT + char_id
+		if not DirAccess.dir_exists_absolute(dir_path):
+			return ""
+		var files := DirAccess.get_files_at(dir_path)
+		var oggs: Array[String] = []
+		for f in files:
+			if f.ends_with(".ogg"):
+				oggs.append(f.get_basename())
+		if oggs.is_empty():
+			return ""
+		target_id = oggs[_rng.randi_range(0, oggs.size() - 1)]
+	stop_bubble_voices(false)
+	return target_id if play_bubble_voice(char_id, "preview:" + char_id, target_id, null) else ""

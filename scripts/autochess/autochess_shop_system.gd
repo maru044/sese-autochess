@@ -7,6 +7,8 @@ const DEPLOY_ROWS := 5
 
 signal state_changed
 signal board_changed
+signal tutorial_seen(id: String)
+var tutorial_flags: Dictionary = {}
 var token_store := preload("res://scripts/autochess/autochess_token_store.gd").new()
 
 signal transaction_finished(operation: StringName, result: Dictionary)
@@ -37,6 +39,18 @@ func _init(catalog: CATALOG = null) -> void:
 	_catalog = catalog if catalog != null else CATALOG.new()
 
 
+func mark_tutorial_seen(id: String) -> bool:
+	if id.strip_edges().is_empty() or has_tutorial_seen(id):
+		return false
+	tutorial_flags[id] = true
+	tutorial_seen.emit(id)
+	return true
+
+
+func has_tutorial_seen(id: String) -> bool:
+	return tutorial_flags.get(id, false) == true
+
+
 func start_new_run(seed := -1) -> Dictionary:
 	if not _catalog.loaded and not _catalog.load_data():
 		return _finish(&"start_new_run", false, &"invalid_catalog", {"detail": _catalog.last_error})
@@ -59,6 +73,7 @@ func start_new_run(seed := -1) -> Dictionary:
 	win_streak = 0
 	loss_streak = 0
 	_battle_outcomes.clear()
+	tutorial_flags.clear()
 	for cost in range(1, 6):
 		var ids: Array[String] = []
 		for unit in _catalog.get_units_by_cost(cost):

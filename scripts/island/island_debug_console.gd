@@ -122,6 +122,7 @@ func _sfx_list() -> String:
 		if family=="ambient":
 			options.append_array(PackedStringArray(AUDIO.AMBIENCE.keys()))
 		lines.append("sfx %s   %s" % [family,"  ".join(options)])
+	lines.append("sfx voice   <角色ID> [句ID]  例如 sfx voice keqing")
 	return "\n".join(lines)
 
 
@@ -130,7 +131,10 @@ func _sfx(words: PackedStringArray) -> void:
 		preview.stop_all()
 		_status.text = "试听已停止。"
 	elif words.size()==2 and words[1]=="list":
-		_status.text = "从下方任选一项，例如 sfx step sand。输入 sfx stop 停止试听。"
+		_status.text = "从下方任选一项，例如 sfx step sand 或 sfx voice keqing。输入 sfx stop 停止试听。"
+	elif words.size() in [3,4] and words[1]=="voice":
+		var line_id := preview.preview_voice(words[2], words[3] if words.size()==4 else "")
+		_status.text = ("正在试听语音：%s / %s" % [words[2], line_id]) if not line_id.is_empty() else "没找到该角色语音。请输入角色 ID，例如 sfx voice keqing。"
 	elif words.size()==3 and words[1]=="ambient" and words[2] in AUDIO.AMBIENCE:
 		preview.preview(words[2])
 		var gains: Vector2 = AUDIO.AMBIENCE[words[2]]

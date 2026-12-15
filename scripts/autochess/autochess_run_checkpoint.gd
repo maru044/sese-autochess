@@ -113,6 +113,7 @@ static func capture(shop: SHOP, phase: DAY, ai: AI) -> Dictionary:
 		"board": shop.board.duplicate(true), "battle_outcomes": shop._battle_outcomes.duplicate(true),
 	}
 	return {"schema": SCHEMA, "phase": stage, "player": player, "opponent": ai.snapshot(),
+		"tutorial_flags": shop.tutorial_flags.duplicate(true),
 		"token_store": shop.token_store.capture_snapshot()}
 
 
@@ -285,6 +286,12 @@ static func restore_startup(payload: Dictionary, shop: SHOP, phase: DAY) -> AI:
 	shop.board.assign(saved.board.duplicate(true))
 	shop._battle_outcomes = saved.battle_outcomes.duplicate(true)
 	shop.battle_roster_locked = false
+	shop.tutorial_flags.clear()
+	var flags: Variant = payload.get("tutorial_flags", {})
+	if flags is Dictionary:
+		for id in flags:
+			if id is String and not id.strip_edges().is_empty() and flags[id] is bool:
+				shop.tutorial_flags[id] = flags[id]
 	shop.token_store.restore_snapshot(payload.get("token_store", {}))
 	phase.reset_to_morning(shop.day)
 	phase.set_phase(stage)

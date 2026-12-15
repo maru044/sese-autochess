@@ -35,6 +35,8 @@ func _assets() -> void:
 		files[AUDIO.SPEAKERS[key][1]] = key
 	check(files.size() == 80, "track count including sea depth variants and 4 spatial speakers")
 	for folder in DirAccess.get_directories_at(AUDIO.ROOT):
+		if folder == "voice":
+			continue
 		for filename in DirAccess.get_files_at(AUDIO.ROOT+folder):
 			if filename.get_extension() not in ["mp3","wav","ogg"]:
 				continue

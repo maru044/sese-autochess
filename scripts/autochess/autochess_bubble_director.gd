@@ -278,8 +278,8 @@ func _show(speaker: Dictionary, event_uid: String, raw: String, theme: String,
 		return {}
 	var id: String = speaker.actor_id
 	var duration := FADE_IN + rng.randf_range(3.2, 4.2) + FADE_OUT
-	var bubble := {"bubble_id": _next_id, "actor_id": id, "event_uid": event_uid,
-		"text": text, "raw_text": raw, "theme": theme, "remaining": duration, "duration": duration}
+	var bubble := {"bubble_id": _next_id, "actor_id": id, "char_id": String(speaker.get("char_id", "")),
+		"event_uid": event_uid, "text": text, "raw_text": raw, "theme": theme, "remaining": duration, "duration": duration}
 	_next_id += 1
 	active_bubbles.append(bubble)
 	actor_cooldowns[id] = maxf(actor_cooldowns.get(id, 0.0), clock + rng.randf_range(14.0, 20.0))

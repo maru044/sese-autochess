@@ -1,6 +1,9 @@
 extends Node3D
 ## Projects dialogue above the current speaking avatar and listens to villa activity.
 
+signal bubble_spoken(char_id: String, actor_id: String, raw_text: String, avatar: Node3D)
+signal bubbles_cleared
+
 const BUBBLES := preload("res://scripts/autochess/autochess_bubble_director.gd")
 const MOTION := preload("res://scripts/characters/shared_humanoid_motion.gd")
 const HOME := preload("res://scripts/autochess/autochess_home_residents.gd")
@@ -227,7 +230,11 @@ func _process(delta: float) -> void:
 	for bubble: Dictionary in director.active_bubbles:
 		var id := int(bubble.bubble_id)
 		if not _speakers.has(id):
-			_speakers[id] = _event_avatar(bubble.actor_id, bubble.event_uid)
+			var av := _event_avatar(bubble.actor_id, bubble.event_uid)
+			_speakers[id] = av
+			if is_instance_valid(av):
+				bubble_spoken.emit(String(bubble.get("char_id", "")), String(bubble.get("actor_id", "")),
+					String(bubble.get("raw_text", "")), av)
 	_step_events(true)
 	if director.clock >= _next_scan:
 		_next_scan = director.clock + SCAN_INTERVAL
@@ -399,6 +406,8 @@ static func _zone(zone_id: String) -> String:
 func _attach(bubble: Dictionary, avatar: MOTION) -> void:
 	if not bubble.is_empty():
 		_speakers[int(bubble.bubble_id)] = avatar
+		bubble_spoken.emit(String(bubble.get("char_id", "")), String(bubble.get("actor_id", "")),
+			String(bubble.get("raw_text", "")), avatar)
 
 
 func _event_avatar(actor_id: String, event_uid: String) -> MOTION:
@@ -562,6 +571,7 @@ func _build_view(bubble: Dictionary) -> BubbleView:
 
 
 func clear_all() -> void:
+	var had_any := not director.active_bubbles.is_empty() or not _speakers.is_empty()
 	director.clear_all()
 	_speakers.clear()
 	for id: String in _reactions.keys():
@@ -572,6 +582,8 @@ func clear_all() -> void:
 	_views.clear()
 	if is_instance_valid(_layer):
 		_layer.hide()
+	if had_any:
+		bubbles_cleared.emit()
 
 
 func _exit_tree() -> void:

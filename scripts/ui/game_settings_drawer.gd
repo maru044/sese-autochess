@@ -49,9 +49,10 @@ func _show_tab(index: int) -> void:
 			_slider("音乐音量", "music", 527)
 			_toggle("垂直同步", "vsync", 585)
 		1:
-			_slider("主音量", "master", 214)
-			_slider("音乐音量", "music", 315)
-			_slider("音效音量", "sfx", 416)
+			_slider("主音量", "master", 206)
+			_slider("音乐音量", "music", 296)
+			_slider("音效音量", "sfx", 386)
+			_slider("语音音量", "voice", 476)
 		2:
 			_slider("鼠标灵敏度", "sensitivity", 214)
 			_toggle("反转 Y 轴", "invert_y", 315)

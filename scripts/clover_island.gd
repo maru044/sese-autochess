@@ -208,6 +208,7 @@ func _attach_autochess() -> void:
 					_queue_autochess_save())
 			day_phase.phase_changed.connect(func(_previous, _next, _day): _queue_autochess_save())
 			shop.token_store.changed.connect(_queue_autochess_save)
+			shop.tutorial_seen.connect(func(_id): _queue_autochess_save())
 			board_view.enemy_difficulty_changed.connect(_queue_autochess_save)
 			if launch.mode == "new_game":
 				_queue_autochess_save()
@@ -365,6 +366,8 @@ func _attach_autochess() -> void:
 	autonomous.speech_activity_ended.connect(audio.stop_voice)
 	tactile.sound_contact.connect(audio.start_tactile_voice)
 	tactile.sound_end.connect(audio.stop_tactile_voice)
+	speech.bubble_spoken.connect(audio.play_bubble_voice)
+	speech.bubbles_cleared.connect(audio.stop_bubble_voices)
 	var keeper := ESCAPE_MENU.KEEPER.new()
 	keeper.name = "TokenShopKeeper"
 	hillside_token_shop.add_child(keeper)
@@ -415,6 +418,20 @@ func _attach_autochess() -> void:
 		func() -> bool:
 			return (terminal.is_open() or _escape_menu.blocks_world_input() or _h_interaction.assignment_active
 				or f_interact.is_ui_open() or board_carry.is_busy() or signal_mag.is_open()))
+	var tips := preload("res://scripts/island/island_tutorial_tips_controller.gd").new()
+	tips.name = "IslandTutorialTips"
+	add_child(tips)
+	tips.bind(player, shop, day_phase, residents, board_view, _daily_interaction, _h_interaction,
+		_spa_recovery, keeper, func() -> bool:
+			return (terminal.is_open() or _escape_menu.blocks_world_input() or _h_interaction.assignment_active
+				or f_interact.is_ui_open() or board_carry.is_picker_open() or signal_mag.is_open()))
+	tactile.sound_contact.connect(func(_avatar, _id): tips.complete("npc_interact_f"))
+	terminal.open_changed.connect(func(open):
+		if open:
+			tips.complete("board_deploy"))
+	f_interact.llm_panel.visibility_changed.connect(func():
+		if f_interact.llm_panel.visible and f_interact.llm_panel.client.route == F_INTERACTION.LLM_CLIENT.ASSISTANT:
+			tips.complete("assistant_m"))
 	board_carry.unit_placed.connect(func(id: int): speech.request_interaction_line(id, "这格正合适。"))
 	terminal.open_changed.connect(func(open: bool):
 		if open:

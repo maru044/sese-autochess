@@ -5,7 +5,7 @@ const RESOLUTIONS := [Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 
 const MODES := [Window.MODE_WINDOWED, Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
 const DEFAULTS := {
 	"mode": 1, "resolution": 2, "quality": 1, "vsync": true,
-	"master": 85, "music": 70, "sfx": 85,
+	"master": 85, "music": 70, "sfx": 85, "voice": 90,
 	"sensitivity": 1.0, "invert_y": false, "smooth": true
 }
 
@@ -28,7 +28,7 @@ func read(path := PATH) -> bool:
 		match key:
 			"mode", "resolution", "quality":
 				values[key] = clampi(value, 0, 2)
-			"master", "music", "sfx":
+			"master", "music", "sfx", "voice":
 				values[key] = clampi(value, 0, 100)
 			"sensitivity":
 				if is_finite(value):
@@ -46,7 +46,7 @@ func save(path := PATH) -> bool:
 
 
 func apply(window: Window, resize := true) -> void:
-	for bus in ["Master", "Music", "SFX"]:
+	for bus in ["Master", "Music", "SFX", "Voice"]:
 		var index := AudioServer.get_bus_index(bus)
 		if index >= 0:
 			var volume := float(values[bus.to_lower()]) / 100.0

@@ -58,12 +58,12 @@ func _show_tab(index: int) -> void:
 			_segments("画质预设", "quality", ["中", "高", "极致"], 184)
 			_toggle("垂直同步", "vsync", 306)
 		1:
-			var y := 22
-			for bus: String in ["Master", "Music", "SFX"]:
+			var y := 18
+			for bus: String in ["Master", "Music", "SFX", "Voice"]:
 				if AudioServer.get_bus_index(bus) >= 0:
-					var caption: String = {"Master":"主音量", "Music":"音乐音量", "SFX":"音效音量"}[bus]
+					var caption: String = {"Master":"主音量", "Music":"音乐音量", "SFX":"音效音量", "Voice":"语音音量"}[bus]
 					_slider(caption, bus.to_lower(), y)
-					y += 94
+					y += 88
 		2:
 			_slider("鼠标灵敏度", "sensitivity", 22)
 			_toggle("反转 Y 轴", "invert_y", 116)
